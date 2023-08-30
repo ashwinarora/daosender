@@ -1,8 +1,11 @@
+import Web3Provider from "../context/Web3Provider"
 import Home from "./Home"
 
 function App() {
   return (
-    <Home />
+    <Web3Provider>
+      <Home />
+    </Web3Provider>
   )
 }
 

@@ -1,10 +1,11 @@
-import React, { useState } from 'react';
+import React, { useContext } from 'react';
+import { Web3Context } from '../context/Web3Provider';
 
 const Navbar: React.FC = () => {
-  const [walletAddress, setWalletAddress] = useState<string>('');
+  const { address, connectWallet } = useContext(Web3Context)
 
   const copyToClipboard = () => {
-    navigator.clipboard.writeText(walletAddress);
+    navigator.clipboard.writeText(address);
   };
 
   const truncateAddress = (address: string) => `${address.substring(0, 6)}...${address.substring(address.length - 4)}`;
@@ -16,13 +17,13 @@ const Navbar: React.FC = () => {
           Dao Sender
         </div>
         <div className="flex items-center">
-          {walletAddress ? (
+          {address ? (
             <div className="relative">
               <input 
                 type="text" 
                 className="px-4 py-2 w-36 border rounded text-gray-700"
                 readOnly
-                value={truncateAddress(walletAddress)}
+                value={truncateAddress(address)}
               />
               <button 
                 className="absolute right-2 top-1/2 transform -translate-y-1/2 text-gray-700"
@@ -34,7 +35,7 @@ const Navbar: React.FC = () => {
           ) : (
             <button 
               className="bg-green-500 hover:bg-green-700 text-white font-bold py-2 px-4 rounded"
-              // onClick={connectWallet}
+              onClick={connectWallet}
             >
               Connect Wallet
             </button>
