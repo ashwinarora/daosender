@@ -4,7 +4,7 @@ import Web3 from "web3";
 interface IWeb3Context {
   address: string;
   chainId: number;
-  web3: Web3 | null ;
+  web3?: Web3;
   connectWallet: () => void;
 }
 
@@ -12,13 +12,12 @@ export const Web3Context = createContext<IWeb3Context>({
   address: "",
   chainId: 0,
   connectWallet: () => {},
-  web3: null,
 });
 
 const Web3Provider = ({ children }: { children: React.ReactNode }) => {
   const [address, setAddress] = useState<string>("");
   const [chainId, setChainId] = useState<number>(0);
-  const [web3, setWeb3] = useState<Web3 | null>(null);
+  const [web3, setWeb3] = useState<Web3>();
   const [currentProvider, setCurrentProvider] = useState<any>();
   console.log(address, chainId);
 
