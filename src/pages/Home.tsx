@@ -4,9 +4,10 @@ import Navbar from "../components/Navbar"
 import TokenInput from "../components/TokenInput"
 import { Web3Context } from "../context/Web3Provider"
 import allChains from "../chainConfig"
-import { ITokenData, fetchFeeTokenData, fetchWhitelistAllowance, fetchWhitelistInfo, zeroAdddress } from "../utils/utils"
+import { ITokenData, fetchFeeTokenData, fetchMsFee, fetchUserBalance, fetchWhitelistAllowance, fetchWhitelistInfo, zeroAdddress } from "../utils/utils"
 import BigNumber from "bignumber.js"
 import DataHandler from "../components/DataHandler"
+import FeeDisplay from "../components/FeeDisplay"
 
 export interface IWhitelistInfo {
   address: string,
@@ -19,9 +20,14 @@ export interface IRow {
 }
 
 const Home = () => {
+  const [tokenAddress, setTokenAddress] = useState<string>("");
+  const [tokenData, setTokenData] = useState<ITokenData | null>(null);
+  const [balance, setBalance] = useState<BigNumber | null>(null);
   const [activeChain, setActiveChain] = useState<IChainConfig>()
   const [whitelistInfo, setWhitelistInfo] = useState<IWhitelistInfo>()
   const [credits, setCredits] = useState<BigNumber>(new BigNumber(0))
+  const [fee, setFee] = useState<BigNumber>(new BigNumber(0))
+  const [feeBalance, setFeeBalance] = useState<BigNumber>(new BigNumber(0))
   const [feeToken, setFeeToken] = useState<ITokenData>()
   const [rows, setRows] = useState<IRow[]>([]);
   const [totalAmount, setTotalAmount] = useState<BigNumber>(new BigNumber(0));
@@ -45,7 +51,11 @@ const Home = () => {
     }
     const fetchFeeToken = async () => {
       const token = await fetchFeeTokenData(web3, activeChain.multiSenderAddress)
+      const balance = await fetchUserBalance(web3, token.address, address)
+      const fees = await fetchMsFee(web3, activeChain.multiSenderAddress)
+      setFeeBalance(balance)
       setFeeToken(token)
+      setFee(fees)
     }
     fetchWhitelist()
     fetchFeeToken()
@@ -62,17 +72,31 @@ const Home = () => {
     }
     fetchCredits()
   }, [whitelistInfo])
-
   
   return (
     <>
       <Navbar />
-      <TokenInput credits={credits} creditSymbol={feeToken?.symbol}/>
+      <TokenInput
+        tokenAddress={tokenAddress}
+        setTokenAddress={setTokenAddress}
+        tokenData={tokenData}
+        setTokenData={setTokenData}
+        balance={balance}
+        setBalance={setBalance}
+        credits={credits}
+        creditSymbol={feeToken?.symbol}
+      />
       <DataHandler 
         rows={rows}
         setRows={setRows}
         totalAmount={totalAmount}
         setTotalAmount={setTotalAmount}
+      />
+      <FeeDisplay
+        balance={feeBalance}
+        credits={credits}
+        msFee={fee}
+        token={feeToken}
       />
     </>
   )

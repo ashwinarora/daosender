@@ -8,6 +8,7 @@ import { IWhitelistInfo } from "../pages/Home";
 export interface ITokenData {
   name: string;
   symbol: string;
+  address: string;
   decimals: number;
 }
 
@@ -17,7 +18,7 @@ const getContract = (web3: Web3, abi: any, address: string) => {
 
 export const zeroAdddress = "0x0000000000000000000000000000000000000000"
 
-export const toHumanNumber = (value: BigNumber, decimals: number): string => {
+export const toHumanNumber = (value: BigNumber, decimals: number = 18): string => {
   const numString = value.dividedBy(new BigNumber(10).pow(decimals)).toString();
   return new Intl.NumberFormat("en-US", {
     maximumFractionDigits: 18,
@@ -26,10 +27,10 @@ export const toHumanNumber = (value: BigNumber, decimals: number): string => {
 
 export const fetchTokenData = async (
   web3: Web3,
-  address: string
+  tokenAddress: string
 ): Promise<ITokenData> => {
   try {
-    const tokenContract = getContract(web3, ERC20.abi, address);
+    const tokenContract = getContract(web3, ERC20.abi, tokenAddress);
 
     const name = await tokenContract.methods.name().call();
     const symbol = await tokenContract.methods.symbol().call();
@@ -38,6 +39,7 @@ export const fetchTokenData = async (
     return {
       name,
       symbol,
+      address: tokenAddress,
       decimals: parseInt(decimals),
     };
   } catch (error) {
@@ -49,11 +51,11 @@ export const fetchTokenData = async (
 
 export const fetchUserBalance = async (
   web3: Web3,
-  address: string,
+  tokenAddress: string,
   userAccount: string
 ): Promise<BigNumber> => {
   try {
-    const tokenContract = getContract(web3, ERC20.abi, address);
+    const tokenContract = getContract(web3, ERC20.abi, tokenAddress);
     const balance = await tokenContract.methods.balanceOf(userAccount).call();
     return new BigNumber(balance);
   } catch (error) {
@@ -102,6 +104,19 @@ export const fetchFeeTokenData = async (web3: Web3, msAddress: string): Promise<
     console.log(error)
     throw new Error(
       "Failed to fetch fee token data. Make sure you are connected to the correct network."
+    );
+  }
+}
+
+export const fetchMsFee = async (web3: Web3, msAddress: string): Promise<BigNumber> => {
+  try {
+    const msContract = getContract(web3, MultiSender.abi, msAddress);
+    const fee = await msContract.methods.Fee().call();
+    return new BigNumber(fee);
+  } catch (error) {
+    console.log(error)
+    throw new Error(
+      "Failed to fetch fee. Make sure you are connected to the correct network."
     );
   }
 }

@@ -4,14 +4,26 @@ import { ITokenData, fetchTokenData, fetchUserBalance, toHumanNumber } from "../
 import { Web3Context } from "../context/Web3Provider";
 
 interface ITokenInputProps {
+  tokenAddress: string;
+  setTokenAddress: React.Dispatch<React.SetStateAction<string>>;
+  tokenData: ITokenData | null;
+  setTokenData: React.Dispatch<React.SetStateAction<ITokenData | null>>;
+  balance: BigNumber | null;
+  setBalance: React.Dispatch<React.SetStateAction<BigNumber | null>>;
   credits: BigNumber;
   creditSymbol?: string;
 }
 
-const TokenInput = ({credits, creditSymbol}: ITokenInputProps) => {
-  const [tokenAddress, setTokenAddress] = useState<string>("");
-  const [tokenData, setTokenData] = useState<ITokenData | null>(null);
-  const [balance, setBalance] = useState<BigNumber | null>(null);
+const TokenInput = ({
+  tokenAddress,
+  setTokenAddress,
+  tokenData,
+  setTokenData,
+  balance,
+  setBalance,
+  credits, 
+  creditSymbol
+}: ITokenInputProps) => {
   const [error, setError] = useState<string | null>(null);
   const { web3, address } = useContext(Web3Context);
 
