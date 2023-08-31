@@ -5,7 +5,7 @@ import { Web3Context } from "../context/Web3Provider";
 
 interface ITokenInputProps {
   credits: BigNumber;
-  creditSymbol: string;
+  creditSymbol?: string;
 }
 
 const TokenInput = ({credits, creditSymbol}: ITokenInputProps) => {
