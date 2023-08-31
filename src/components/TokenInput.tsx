@@ -1,9 +1,14 @@
-import React, { useState, useEffect, useContext } from "react";
+import { useState, useEffect, useContext } from "react";
 import BigNumber from "bignumber.js";
 import { ITokenData, fetchTokenData, fetchUserBalance, toHumanNumber } from "../utils/utils";
 import { Web3Context } from "../context/Web3Provider";
 
-const TokenInput: React.FC = () => {
+interface ITokenInputProps {
+  credits: BigNumber;
+  creditSymbol: string;
+}
+
+const TokenInput = ({credits, creditSymbol}: ITokenInputProps) => {
   const [tokenAddress, setTokenAddress] = useState<string>("");
   const [tokenData, setTokenData] = useState<ITokenData | null>(null);
   const [balance, setBalance] = useState<BigNumber | null>(null);
@@ -36,14 +41,14 @@ const TokenInput: React.FC = () => {
     fetchTokenInfo();
   }, [tokenAddress]); 
   
-
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen bg-gray-100">
+    <div className="flex flex-col items-center justify-center mt-24 bg-gray-100">
       <div className="bg-white p-8 rounded-xl shadow-lg w-2/3">
         <input 
           type="text"
           className="border-b-2 border-gray-200 focus:border-blue-500 p-2 w-full text-lg outline-none"
           placeholder="Enter ERC20 Token Address"
+          disabled={!address}
           onChange={(e) => setTokenAddress(e.target.value)}
         />
         {error && (
@@ -52,7 +57,7 @@ const TokenInput: React.FC = () => {
           </div>
         )}
         {tokenData && balance && !error && (<>
-          <div className="mt-8 grid grid-cols-3 gap-4 text-lg">
+          <div className="mt-4 grid grid-cols-3 gap-4 text-lg">
             <div className="bg-blue-100 p-4 rounded-md">
               <strong>Name: </strong>{tokenData.name}
             </div>
@@ -63,8 +68,11 @@ const TokenInput: React.FC = () => {
               <strong>Decimals: </strong>{tokenData.decimals}
             </div>
           </div>
-          <div className="mt-8 bg-blue-100 p-4 rounded-md text-lg">
-            <strong>Your Balance: </strong>{toHumanNumber(balance, tokenData?.decimals)}
+          <div className="mt-4 bg-blue-100 p-4 rounded-md text-lg">
+            <strong>Your Balance: </strong>{toHumanNumber(balance, tokenData?.decimals)} {tokenData.symbol}
+          </div>
+          <div className="mt-4 bg-blue-100 p-4 rounded-md text-lg">
+            <strong>Credits: </strong>{toHumanNumber(credits, tokenData?.decimals)} {creditSymbol}
           </div>
           </>
         )}
