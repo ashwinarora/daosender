@@ -22,7 +22,7 @@ const FeeDisplay: React.FC<FeeDisplayProps> = ({ balance, credits, msFee, token 
         <span className="text-xl font-semibold">{toHumanNumber(credits, token?.decimals)} {token?.symbol}</span>
       </div>
       <div className="flex justify-between items-center border-b-2 pb-4 mb-4">
-        <span className="text-xl font-semibold">MS Fee:</span>
+        <span className="text-xl font-semibold">Dao Sender Fee:</span>
         <span className="text-xl font-semibold">{toHumanNumber(msFee, token?.decimals)} {token?.symbol}</span>
       </div>
       <div className="flex justify-between items-center">
