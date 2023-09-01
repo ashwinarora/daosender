@@ -117,7 +117,7 @@ const DataHandler= ({
       </div>
       <div className="mt-8">
         <p className="font-semibold">Total Indexes: {rows.length}</p>
-        <p className="font-semibold">Total Amount: {totalAmount.toString()}</p>
+        <p className="font-semibold">Total Amount: {toHumanNumber(totalAmount)}</p>
       </div>
     </div>
   );
