@@ -129,6 +129,14 @@ const ButtonBuilder = ({
 
   const getButton = () => {
     // debugger
+    if(tokenBalance?.isLessThan(totalAmount)) {
+      return (
+        <button className="main-button" disabled>
+          Insufficient {token?.symbol} Balance
+        </button>
+      )
+    }
+
     if(fee.isGreaterThan(credits.plus(feeBalance)) ) {
       return (
         <button className="main-button" disabled>
