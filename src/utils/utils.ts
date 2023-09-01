@@ -25,6 +25,10 @@ export const toHumanNumber = (value: BigNumber, decimals: number = 18): string =
   }).format(parseFloat(numString));
 }
 
+export const toRealNumber = (value: string, decimals: number = 18): BigNumber => {
+  return new BigNumber(value).multipliedBy(new BigNumber(10).pow(decimals));
+}
+
 export const fetchTokenData = async (
   web3: Web3,
   tokenAddress: string
@@ -62,6 +66,31 @@ export const fetchUserBalance = async (
     throw new Error(
       "Failed to fetch balance. Make sure you are connected to the correct network."
     );
+  }
+};
+
+export const fetchTokenAllowance = async (web3: Web3, tokenAddress: string, ownerAddress: string, spenderAddress: string): Promise<BigNumber> => {
+  try {
+    const tokenContract = getContract(web3, ERC20.abi, tokenAddress);
+    const allowance = await tokenContract.methods.allowance(ownerAddress, spenderAddress).call();
+    return new BigNumber(allowance);
+  } catch (error) {
+    console.error("An error occurred:", error);
+    throw new Error(
+      "Failed to fetch allowance. Make sure you are connected to the correct network."
+    );
+  }
+}
+
+export const sendMaxApproval = async (web3: Web3,tokenAddress: string, ownerAddress: string, spenderAddress: string): Promise<void> => {
+  const tokenContract = getContract(web3, ERC20.abi, tokenAddress);
+  const maxApproval = '115792089237316195423570985008687907853269984665640564039457584007913129639935';
+  try {
+    await tokenContract.methods
+      .approve(spenderAddress, maxApproval)
+      .send({ from: ownerAddress });
+  } catch (error) {
+    console.error("An error occurred:", error);
   }
 };
 
@@ -118,5 +147,38 @@ export const fetchMsFee = async (web3: Web3, msAddress: string): Promise<BigNumb
     throw new Error(
       "Failed to fetch fee. Make sure you are connected to the correct network."
     );
+  }
+}
+
+export const fetchMsUserLimit = async (web3: Web3, msAddress: string): Promise<BigNumber> => {
+  try {
+    const msContract = getContract(web3, MultiSender.abi, msAddress);
+    const userLimit = await msContract.methods.UserLimit().call();
+    return new BigNumber(userLimit);
+  } catch (error) {
+    console.log(error)
+    throw new Error(
+      "Failed to fetch user limit. Make sure you are connected to the correct network."
+    );
+  }
+}
+
+
+export const MultiSend = async (
+  web3: Web3,
+  msAddress: string,
+  tokenAddress: string,
+  recipients: string[],
+  amounts: BigNumber[],
+  senderAccount: string
+): Promise<void> => {
+  try {
+    const msContract = getContract(web3, MultiSender.abi, msAddress);
+    const stringAmounts = amounts.map((amount) => amount.toString(10));
+    await msContract.methods
+      .MultiSendERC20(tokenAddress, recipients, stringAmounts)
+      .send({ from: senderAccount });
+  } catch (error) {
+    console.error("An error occurred:", error);
   }
 }

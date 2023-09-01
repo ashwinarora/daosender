@@ -2,12 +2,14 @@ import React, { useState } from 'react';
 import Papa from 'papaparse';
 import { IRow } from '../pages/Home';
 import BigNumber from 'bignumber.js';
+import { toHumanNumber, toRealNumber } from '../utils/utils';
 
 interface IDataHandlerProps {
   rows: IRow[];
   setRows: React.Dispatch<React.SetStateAction<IRow[]>>;
   totalAmount: BigNumber;
   setTotalAmount: React.Dispatch<React.SetStateAction<BigNumber>>;
+  tokenDecimal?: number;
 }
 
 const DataHandler= ({
@@ -15,6 +17,7 @@ const DataHandler= ({
   setRows,
   totalAmount,
   setTotalAmount,
+  tokenDecimal,
 }: IDataHandlerProps) => {
   const [dragging, setDragging] = useState<boolean>(false);
 
@@ -45,7 +48,7 @@ const DataHandler= ({
         const data: IRow[] = result.data.map((data: any) => {
           return {
             address: data[0],
-            amount: new BigNumber(data[1]),
+            amount: toRealNumber(data[1], tokenDecimal),
           };
         })
         processData(data);
@@ -57,6 +60,8 @@ const DataHandler= ({
     console.log(newRows)
     setRows(newRows);
     const newTotalAmount = newRows.reduce((acc, row) => acc.plus(row.amount), new BigNumber(0));
+    console.log(newTotalAmount.toString())
+    console.log(toHumanNumber(newTotalAmount, tokenDecimal))
     setTotalAmount(newTotalAmount);
   };
 
@@ -106,7 +111,7 @@ const DataHandler= ({
             key={index}
             className={`p-1 ${index % 2 === 0 ? 'bg-gray-100' : 'bg-white'}`}
           >
-            {index + 1}. {row.address}, {row.amount.toString()}
+            {index + 1}. {row.address}, {toHumanNumber(row.amount, tokenDecimal)}
           </div>
         ))}
       </div>

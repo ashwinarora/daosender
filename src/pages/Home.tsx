@@ -8,6 +8,7 @@ import { ITokenData, fetchFeeTokenData, fetchMsFee, fetchUserBalance, fetchWhite
 import BigNumber from "bignumber.js"
 import DataHandler from "../components/DataHandler"
 import FeeDisplay from "../components/FeeDisplay"
+import ButtonBuilder from "../components/ButtonBuilder"
 
 export interface IWhitelistInfo {
   address: string,
@@ -22,7 +23,7 @@ export interface IRow {
 const Home = () => {
   const [tokenAddress, setTokenAddress] = useState<string>("");
   const [tokenData, setTokenData] = useState<ITokenData | null>(null);
-  const [balance, setBalance] = useState<BigNumber | null>(null);
+  const [tokenBalance, setTokenBalance] = useState<BigNumber | null>(null);
   const [activeChain, setActiveChain] = useState<IChainConfig>()
   const [whitelistInfo, setWhitelistInfo] = useState<IWhitelistInfo>()
   const [credits, setCredits] = useState<BigNumber>(new BigNumber(0))
@@ -81,8 +82,8 @@ const Home = () => {
         setTokenAddress={setTokenAddress}
         tokenData={tokenData}
         setTokenData={setTokenData}
-        balance={balance}
-        setBalance={setBalance}
+        balance={tokenBalance}
+        setBalance={setTokenBalance}
         credits={credits}
         creditSymbol={feeToken?.symbol}
       />
@@ -91,12 +92,24 @@ const Home = () => {
         setRows={setRows}
         totalAmount={totalAmount}
         setTotalAmount={setTotalAmount}
+        tokenDecimal={tokenData?.decimals}
       />
       <FeeDisplay
         balance={feeBalance}
         credits={credits}
         msFee={fee}
         token={feeToken}
+      />
+      <ButtonBuilder
+        rows={rows}
+        token={tokenData}
+        totalAmount={totalAmount}
+        tokenBalance={tokenBalance}
+        feeToken={feeToken}
+        fee={fee}
+        activeChain={activeChain}
+        feeBalance={feeBalance}
+        credits={credits}
       />
     </>
   )
