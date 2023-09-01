@@ -19,7 +19,6 @@ const Web3Provider = ({ children }: { children: React.ReactNode }) => {
   const [chainId, setChainId] = useState<number>(0);
   const [web3, setWeb3] = useState<Web3>();
   const [currentProvider, setCurrentProvider] = useState<any>();
-  console.log(address, chainId);
 
   useEffect(() => {
     setCurrentProvider(Web3.givenProvider);
