@@ -110,6 +110,7 @@ const Home = () => {
         activeChain={activeChain}
         feeBalance={feeBalance}
         credits={credits}
+        whitelist={whitelistInfo}
       />
     </>
   )

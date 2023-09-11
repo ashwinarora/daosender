@@ -1,11 +1,12 @@
 import BigNumber from "bignumber.js";
-import { IRow } from "../pages/Home";
+import { IRow, IWhitelistInfo } from "../pages/Home";
 import {
   ITokenData,
   MultiSend,
   fetchMsUserLimit,
   fetchTokenAllowance,
   sendMaxApproval,
+  zeroAdddress,
 } from "../utils/utils";
 import { useContext, useEffect, useState } from "react";
 import { Web3Context } from "../context/Web3Provider";
@@ -21,6 +22,7 @@ interface IButtonBuilderProps {
   feeBalance: BigNumber;
   credits: BigNumber;
   activeChain?: IChainConfig;
+  whitelist?: IWhitelistInfo
 }
 
 const Spinner = ({isLoading}: {isLoading: boolean}) => {
@@ -41,6 +43,7 @@ const ButtonBuilder = ({
   feeBalance,
   credits,
   activeChain,
+  whitelist
 }: IButtonBuilderProps) => {
   const [tokenAllowance, setTokenAllowance] = useState<BigNumber>(new BigNumber(0));
   const [feeTokenAllowance, setFeeTokenAllowance] = useState<BigNumber>(new BigNumber(0));
@@ -127,6 +130,13 @@ const ButtonBuilder = ({
     return rows.slice(startIndex, endIndex)
   }
 
+  const isFeeApprovalNeeded = () => {
+    if (!whitelist) return false
+    if (whitelist.address === zeroAdddress) return false
+    if (whitelist.id === "0") return false
+    return fee.isGreaterThan(credits.plus(feeTokenAllowance))
+  }
+
   const getButton = () => {
     // debugger
     if(tokenBalance?.isLessThan(totalAmount)) {
@@ -145,7 +155,7 @@ const ButtonBuilder = ({
       )
     }
 
-    if(fee.isGreaterThan(credits.plus(feeTokenAllowance))){
+    if(isFeeApprovalNeeded()){
       return (
         <button className="main-button" onClick={() => handleTokenApproval(feeToken)} >
           Approve {feeToken?.symbol} to Pay Fee

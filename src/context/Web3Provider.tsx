@@ -50,6 +50,7 @@ const Web3Provider = ({ children }: { children: React.ReactNode }) => {
         method: "eth_chainId",
       });
       setAddress(accounts[0]);
+      // setAddress(""); // for testing
       setChainId(parseInt(chainId, 16));
     }
   };
