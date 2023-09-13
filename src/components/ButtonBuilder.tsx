@@ -11,6 +11,7 @@ import {
 import { useContext, useEffect, useState } from "react";
 import { Web3Context } from "../context/Web3Provider";
 import IChainConfig from "../chainConfig/IChainConfig";
+import Spinner from "../utils/Spinner";
 
 interface IButtonBuilderProps {
   rows: IRow[];
@@ -24,14 +25,6 @@ interface IButtonBuilderProps {
   activeChain?: IChainConfig;
   whitelist?: IWhitelistInfo
 }
-
-const Spinner = ({isLoading}: {isLoading: boolean}) => {
-  if (!isLoading) return null
-  return (
-    <span className="ml-2 inline-block animate-spin rounded-full border-2 border-transparent border-t-2 border-white h-5 w-5"></span>
-  )
-}
-
 
 const ButtonBuilder = ({
   rows,
