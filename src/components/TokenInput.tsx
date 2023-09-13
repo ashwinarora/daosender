@@ -2,7 +2,6 @@ import { useState, useEffect, useContext } from "react";
 import BigNumber from "bignumber.js";
 import { ITokenData, fetchTokenData, fetchUserBalance, toHumanNumber } from "../utils/utils";
 import { Web3Context } from "../context/Web3Provider";
-import Spinner from "../utils/Spinner";
 
 interface ITokenInputProps {
   tokenAddress: string;
