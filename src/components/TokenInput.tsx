@@ -2,6 +2,7 @@ import { useState, useEffect, useContext } from "react";
 import BigNumber from "bignumber.js";
 import { ITokenData, fetchTokenData, fetchUserBalance, toHumanNumber } from "../utils/utils";
 import { Web3Context } from "../context/Web3Provider";
+import Spinner from "../utils/Spinner";
 
 interface ITokenInputProps {
   tokenAddress: string;
@@ -10,8 +11,6 @@ interface ITokenInputProps {
   setTokenData: React.Dispatch<React.SetStateAction<ITokenData | null>>;
   balance: BigNumber | null;
   setBalance: React.Dispatch<React.SetStateAction<BigNumber | null>>;
-  credits: BigNumber;
-  creditSymbol?: string;
 }
 
 const TokenInput = ({
@@ -21,8 +20,6 @@ const TokenInput = ({
   setTokenData,
   balance,
   setBalance,
-  credits, 
-  creditSymbol
 }: ITokenInputProps) => {
   const [error, setError] = useState<string | null>(null);
   const { web3, address } = useContext(Web3Context);
@@ -51,46 +48,42 @@ const TokenInput = ({
     }
 
     fetchTokenInfo();
-  }, [tokenAddress]); 
-  
+  }, [tokenAddress]);
+
+  const getTokenString = (tokenAddress: string, tokenData: ITokenData | null) => {
+    if (!tokenAddress) return "";
+    if (!tokenData) return tokenAddress;
+    return `${tokenData.name}, ${tokenData.symbol} - ${tokenData.address} (${tokenData.decimals} decimals)`;
+  }
+
   return (
-    <div className="flex flex-col items-center justify-center mt-24 bg-gray-100">
-      <div className="bg-white p-8 rounded-xl shadow-lg w-2/3">
-        <input 
+    <div className="flex flex-col items-center justify-center mt-20">
+      <div className="bg-white p-8 rounded-xl w-full md:w-2/3 lg:w-1/2">
+        <div className="flex justify-between items-center">
+          <div className="text-2xl font-semibold">Enter Token Address</div>
+          {tokenData && balance && !error && (
+            <div className="text-sm text-blue-900 font-medium p-2 border-2 border-blue-300 bg-blue-100">
+              Balance: {toHumanNumber(balance, tokenData?.decimals)} {tokenData.symbol}
+            </div>
+          )}
+        </div>
+        <input
           type="text"
-          className="border-b-2 border-gray-200 focus:border-blue-500 p-2 w-full text-lg outline-none"
+          className="flex mt-2 border-b-2 transition duration-200 ease-in-out border-gray-300 focus:border-blue-500 px-3 py-2 w-full text-lg outline-none"
           placeholder="Enter ERC20 Token Address"
           disabled={!address}
+          value={getTokenString(tokenAddress, tokenData)}
           onChange={(e) => setTokenAddress(e.target.value)}
-        />
+        >
+        </input>
         {error && (
-          <div className="mt-4 text-red-500 text-lg">
+          <div className="mt-4 text-red-600 text-lg">
             {error}
           </div>
-        )}
-        {tokenData && balance && !error && (<>
-          <div className="mt-4 grid grid-cols-3 gap-4 text-lg">
-            <div className="bg-blue-100 p-4 rounded-md">
-              <strong>Name: </strong>{tokenData.name}
-            </div>
-            <div className="bg-blue-100 p-4 rounded-md">
-              <strong>Symbol: </strong>{tokenData.symbol}
-            </div>
-            <div className="bg-blue-100 p-4 rounded-md">
-              <strong>Decimals: </strong>{tokenData.decimals}
-            </div>
-          </div>
-          <div className="mt-4 bg-blue-100 p-4 rounded-md text-lg">
-            <strong>Your Balance: </strong>{toHumanNumber(balance, tokenData?.decimals)} {tokenData.symbol}
-          </div>
-          <div className="mt-4 bg-blue-100 p-4 rounded-md text-lg">
-            <strong>Credits: </strong>{toHumanNumber(credits, tokenData?.decimals)} {creditSymbol}
-          </div>
-          </>
-        )}
+        )}  
       </div>
     </div>
-  );
+  );  
   
 };
 

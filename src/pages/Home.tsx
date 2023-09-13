@@ -35,10 +35,6 @@ const Home = () => {
   const { address, chainId, web3 } = useContext(Web3Context)
 
   useEffect(() => {
-    console.log(whitelistInfo)
-  }, [whitelistInfo])
-
-  useEffect(() => {
     if (!chainId) return
     setActiveChain(allChains[chainId])
   }, [chainId])
@@ -84,8 +80,6 @@ const Home = () => {
         setTokenData={setTokenData}
         balance={tokenBalance}
         setBalance={setTokenBalance}
-        credits={credits}
-        creditSymbol={feeToken?.symbol}
       />
       <DataHandler 
         rows={rows}

@@ -1,8 +1,13 @@
-import React, { useContext } from 'react';
+import React, { useContext, useEffect } from 'react';
 import { Web3Context } from '../context/Web3Provider';
 
 const Navbar: React.FC = () => {
-  const { address, connectWallet } = useContext(Web3Context)
+  const { address, connectWallet, web3 } = useContext(Web3Context)
+
+  useEffect(() => {
+    if (!web3) return;
+    connectWallet()
+  }, [web3])
 
   const copyToClipboard = () => {
     navigator.clipboard.writeText(address);
