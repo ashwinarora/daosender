@@ -2,12 +2,18 @@ import React, { useContext, useEffect } from 'react';
 import { Web3Context } from '../context/Web3Provider';
 
 const Navbar: React.FC = () => {
-  const { address, connectWallet, web3 } = useContext(Web3Context)
+  const { address, connectWallet, web3, chainId, supportedChains, switchChain } = useContext(Web3Context)
 
   useEffect(() => {
     if (!web3) return;
     connectWallet()
   }, [web3])
+
+  useEffect(() => {
+    if (!web3) return;
+    if (!address) return;
+    
+  }, [chainId])
 
   const copyToClipboard = () => {
     navigator.clipboard.writeText(address);
@@ -22,6 +28,16 @@ const Navbar: React.FC = () => {
           Dao Sender
         </div>
         <div className="flex items-center">
+          {
+            chainId && !supportedChains.includes(chainId) && (
+              <button 
+                className="bg-green-500 hover:bg-green-700 text-white font-bold py-2 px-4 mr-4 rounded"
+                onClick={switchChain}
+              >
+              Switch To BSC
+            </button>
+            )
+          }
           {address ? (
             <div className="relative">
               <input 

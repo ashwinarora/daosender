@@ -1,17 +1,23 @@
 import { useState, useEffect, createContext } from "react";
 import Web3 from "web3";
 
+const supportedChains = [56, 97]
+
 interface IWeb3Context {
   address: string;
   chainId: number;
   web3?: Web3;
   connectWallet: () => void;
+  supportedChains: number[];
+  switchChain: () => void;
 }
 
 export const Web3Context = createContext<IWeb3Context>({
   address: "",
   chainId: 0,
   connectWallet: () => {},
+  supportedChains: supportedChains,
+  switchChain: () => {},
 });
 
 const Web3Provider = ({ children }: { children: React.ReactNode }) => {
@@ -55,8 +61,16 @@ const Web3Provider = ({ children }: { children: React.ReactNode }) => {
     }
   };
 
+  const switchChain = async () => {
+    if (!currentProvider) return;
+    await currentProvider.request({
+      method: "wallet_switchEthereumChain",
+      params: [{ chainId: "0x38" }],
+    });
+  }
+
   return (
-    <Web3Context.Provider value={{ address, chainId, connectWallet, web3 }}>
+    <Web3Context.Provider value={{ address, chainId, connectWallet, web3, supportedChains, switchChain }}>
       {children}
     </Web3Context.Provider>
   );
