@@ -86,7 +86,7 @@ const DataHandler= ({
   };
 
   return (
-    <div className="mt-8 p-8 w-6/12 mx-auto">
+    <div className="mt-8">
       <div className='flex flex-row justify-between'>
         <div
           className={`border p-2 w-full h-14 ${dragging ? 'bg-gray-200' : 'bg-white'}`}

@@ -44,46 +44,46 @@ const ButtonBuilder = ({
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const { address, web3 } = useContext(Web3Context);
 
-  // useeffect to check if approve is needed
   useEffect(() => {
-    if (!feeToken) return;
-    if (!token) return;
-    if (!web3) return;
-    if (!activeChain) return;
-    const getAllowance = async () => {
-      const allowance = await fetchTokenAllowance(
-        web3,
-        token.address,
-        address,
-        activeChain.multiSenderAddress
-      );
-      const feeAllowance = await fetchTokenAllowance(
-        web3,
-        feeToken.address,
-        address,
-        activeChain.multiSenderAddress
-      );
-      setTokenAllowance(allowance);
-      setFeeTokenAllowance(feeAllowance);
-    };
-    const getUserLimit = async () => {
-      const limit = await fetchMsUserLimit(web3, activeChain.multiSenderAddress)
-      setUserLimit(limit)
-    }
     getUserLimit()
-    getAllowance();
+    getTokenAllowance(token).then((allowance) => {
+      setTokenAllowance(new BigNumber(allowance ? allowance : 0))
+    })
+    getTokenAllowance(feeToken).then((allowance) => {
+      setFeeTokenAllowance(new BigNumber(allowance ? allowance : 0))
+    })
   }, [feeToken, token, address, activeChain]);
 
-  const handleTokenApproval = async (token?: ITokenData | null) => {
+  const getUserLimit = async () => {
     if (!web3) return;
-    if (!token) return;
+    if (!activeChain) return;
+    const limit = await fetchMsUserLimit(web3, activeChain.multiSenderAddress)
+    setUserLimit(limit)
+  }
+
+  const getTokenAllowance = async (tokenData?: ITokenData | null) => {
+    if (!tokenData) return;
+    if (!web3) return;
+    if (!activeChain) return;
+    const allowance = await fetchTokenAllowance(
+      web3,
+      tokenData.address,
+      address,
+      activeChain.multiSenderAddress
+    );
+    return allowance
+  }
+
+  const handleTokenApproval = async (tokenData?: ITokenData | null) => {
+    if (!web3) return;
+    if (!tokenData) return;
     if (!address) return;
     if (!activeChain) return;
     try {
       setIsLoading(true);
       await sendMaxApproval(
         web3,
-        token.address,
+        tokenData.address,
         address,
         activeChain.multiSenderAddress
       );
@@ -131,7 +131,6 @@ const ButtonBuilder = ({
   }
 
   const getButton = () => {
-    // debugger
     if(tokenBalance?.isLessThan(totalAmount)) {
       return (
         <button className="main-button" disabled>
@@ -150,7 +149,11 @@ const ButtonBuilder = ({
 
     if(isFeeApprovalNeeded()){
       return (
-        <button className="main-button" onClick={() => handleTokenApproval(feeToken)} >
+        <button className="main-button" onClick={async () => {
+          await  handleTokenApproval(feeToken)
+          const allowance = await getTokenAllowance(feeToken)
+          setFeeTokenAllowance(new BigNumber(allowance ? allowance : 0))
+        }} >
           Approve {feeToken?.symbol} to Pay Fee
           <Spinner isLoading={isLoading} />
         </button>
@@ -159,7 +162,11 @@ const ButtonBuilder = ({
 
     if (tokenAllowance.isLessThan(totalAmount)) {
       return (
-        <button className="main-button" onClick={() => handleTokenApproval(token)} >
+        <button className="main-button" onClick={ async () => {
+          await  handleTokenApproval(token)
+          const allowance = await getTokenAllowance(token)
+          setTokenAllowance(new BigNumber(allowance ? allowance : 0))
+        }} >
           Approve {token?.symbol}
           <Spinner isLoading={isLoading} />
         </button>

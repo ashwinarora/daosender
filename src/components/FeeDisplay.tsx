@@ -8,29 +8,36 @@ interface FeeDisplayProps {
   token?: ITokenData
 }
 
+
 const FeeDisplay: React.FC<FeeDisplayProps> = ({ balance, credits, msFee, token }) => {
   const feeToPay = msFee.minus(credits);
 
   return (
-    <div className="max-w-lg mx-auto p-8">
-      <div className="flex justify-between items-center border-b-2 pb-4 mb-4">
-        <span className="text-xl font-semibold">Your Balance:</span>
-        <span className="text-xl font-semibold">{toHumanNumber(balance, token?.decimals)} {token?.symbol}</span>
-      </div>
-      <div className="flex justify-between items-center border-b-2 pb-4 mb-4">
-        <span className="text-xl font-semibold">Your Credits:</span>
-        <span className="text-xl font-semibold">{toHumanNumber(credits, token?.decimals)} {token?.symbol}</span>
-      </div>
-      <div className="flex justify-between items-center border-b-2 pb-4 mb-4">
-        <span className="text-xl font-semibold">Dao Sender Fee:</span>
-        <span className="text-xl font-semibold">{toHumanNumber(msFee, token?.decimals)} {token?.symbol}</span>
-      </div>
-      <div className="flex justify-between items-center">
-        <span className="text-xl font-semibold">Fee to Pay:</span>
-        <span className="text-xl font-semibold">{toHumanNumber(feeToPay, token?.decimals)} {token?.symbol}</span>
+    <div className="mt-12">
+      <div className="grid grid-cols-2 gap-4">
+        <div className="p-4 border rounded-lg shadow-md border-b-4 border-b-sky-300">
+          <p className="text-2xl text-right">{toHumanNumber(balance, token?.decimals)} {token?.symbol}</p>
+          <h2 className="text-lg">Your Balance</h2>
+        </div>
+
+        <div className="p-4 border rounded-lg shadow-md border-b-4 border-b-sky-300">
+          <p className="text-2xl text-right">{toHumanNumber(credits, token?.decimals)} {token?.symbol}</p>
+          <h2 className="text-lg">Your Credits</h2>
+        </div>
+
+        <div className="p-4 border rounded-lg shadow-md border-b-4 border-b-sky-300">
+          <p className="text-2xl text-right">{toHumanNumber(msFee, token?.decimals)} {token?.symbol} / Tx</p>
+          <h2 className="text-lg">Dao Sender Fee</h2>
+        </div>
+
+        <div className="p-4 border rounded-lg shadow-md border-b-4 border-b-sky-300">
+          <p className="text-2xl text-right">{toHumanNumber(feeToPay, token?.decimals)} {token?.symbol}</p>
+          <h2 className="text-lg">Fee to Pay</h2>
+        </div>
       </div>
     </div>
   );
+
 };
 
 export default FeeDisplay;

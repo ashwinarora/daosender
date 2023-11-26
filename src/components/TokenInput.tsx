@@ -49,40 +49,34 @@ const TokenInput = ({
     fetchTokenInfo();
   }, [tokenAddress]);
 
-  const getTokenString = (tokenAddress: string, tokenData: ITokenData | null) => {
-    if (!tokenAddress) return "";
-    if (!tokenData) return tokenAddress;
-    return `${tokenData.name}, ${tokenData.symbol} - ${tokenData.address} (${tokenData.decimals} decimals)`;
-  }
-
   return (
-    <div className="flex flex-col items-center justify-center mt-20">
-      <div className="bg-white p-8 rounded-xl w-full md:w-2/3 lg:w-1/2">
-        <div className="flex justify-between items-center">
-          <div className="text-2xl font-semibold">Enter Token Address</div>
-          {tokenData && balance && !error && (
-            <div className="text-sm text-blue-900 font-medium p-2 border-2 border-blue-300 bg-blue-100">
-              Balance: {toHumanNumber(balance, tokenData?.decimals)} {tokenData.symbol}
-            </div>
-          )}
-        </div>
-        <input
-          type="text"
-          className="flex mt-2 border-b-2 transition duration-200 ease-in-out border-gray-300 focus:border-blue-500 px-3 py-2 w-full text-lg outline-none"
-          placeholder="Enter ERC20 Token Address"
-          disabled={!address}
-          value={getTokenString(tokenAddress, tokenData)}
-          onChange={(e) => setTokenAddress(e.target.value)}
-        >
-        </input>
-        {error && (
-          <div className="mt-4 text-red-600 text-lg">
+    <div className="flex flex-col justify-start w-full mx-auto text-lg mt-24">
+      <div className="flex justify-between">
+        <h2>{"Input Token Addrress"}</h2>
+        {tokenData && balance && (
+          <span className="space-x-6 bg-blue-100 rounded-lg pl-2">
+            <span>{tokenData?.name}</span>
+            <span>{tokenData?.decimals} Decimals</span>
+            <span className="bg-green-100 px-3 py-[0.12rem] rounded-lg">
+              {toHumanNumber(balance, tokenData.decimals)}{" "}
+              {tokenData?.symbol}
+            </span>
+          </span>
+        )}
+      </div>
+      <input
+        type="text"
+        className="px-4 py-2 mt-1 border border-solid border-gray-500 rounded-md"
+        value={tokenAddress}
+        onChange={(e) => setTokenAddress(e.target.value)}
+      />
+      {error && (
+          <div className="mt-0 text-red-600 text-lg">
             {error}
           </div>
         )}  
-      </div>
     </div>
-  );  
+  )
   
 };
 

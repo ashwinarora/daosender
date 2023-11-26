@@ -29,7 +29,7 @@ const Navbar: React.FC = () => {
         </div>
         <div className="flex items-center">
           {
-            chainId && !supportedChains.includes(chainId) && (
+            !!chainId && !supportedChains.includes(chainId) && (
               <button 
                 className="bg-green-500 hover:bg-green-700 text-white font-bold py-2 px-4 mr-4 rounded"
                 onClick={switchChain}

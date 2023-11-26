@@ -23,3 +23,8 @@
 .main-button {
   @apply bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 w-96 rounded flex items-center justify-center;
 }
+
+/* debug border */
+.db {
+  @apply border border-solid border-red-600;
+}
