@@ -1,5 +1,6 @@
 import React, { useContext, useEffect } from 'react';
 import { Web3Context } from '../context/Web3Provider';
+import { truncateAddress } from '../utils/utils';
 
 const Navbar: React.FC = () => {
   const { address, connectWallet, web3, chainId, supportedChains, switchChain } = useContext(Web3Context)
@@ -18,8 +19,6 @@ const Navbar: React.FC = () => {
   const copyToClipboard = () => {
     navigator.clipboard.writeText(address);
   };
-
-  const truncateAddress = (address: string) => `${address.substring(0, 6)}...${address.substring(address.length - 4)}`;
 
   return (
     <div className="fixed top-0 left-0 right-0 bg-blue-500 text-white p-4">

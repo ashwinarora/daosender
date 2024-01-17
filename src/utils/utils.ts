@@ -182,3 +182,5 @@ export const MultiSend = async (
     console.error("An error occurred:", error);
   }
 }
+
+export const truncateAddress = (address: string) => `${address.substring(0, 6)}...${address.substring(address.length - 4)}`;
