@@ -1,7 +1,6 @@
 import React, { useEffect, useRef } from "react";
 import { IUniSat } from "./UniSat";
 import { truncateAddress } from "../../utils/utils";
-import { toBTC } from "./utils";
 
 interface IUnisatNavbar {
   unisat: IUniSat;
@@ -91,8 +90,6 @@ const Navbar = ({ unisat, setUnisat }: IUnisatNavbar) => {
     }
     checkUnisat().then();
   }, []);
-
-  console.log(unisat);
 
   return (
     <div className="fixed top-0 left-0 right-0 bg-blue-500 text-white p-4">
