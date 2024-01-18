@@ -7,8 +7,8 @@ export const toSats = (value: number): number => {
 };
 
 export interface InscriptionData {
-  op: string;
   tick: string;
+  op: string;
   amt?: string;
   lim?: string;
   decimal?: string;

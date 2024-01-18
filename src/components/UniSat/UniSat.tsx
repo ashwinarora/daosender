@@ -3,8 +3,9 @@ import Navbar from "./NavBar";
 import { IRow } from "../../pages/Home";
 import BigNumber from "bignumber.js";
 import DataHandler from "./DataHandler";
-import { BRC20Info, UserBRC20Data } from "./utils";
+import { BRC20Info, InscriptionData, TransferableInscription, UserBRC20Data } from "./utils";
 import TokenSelection from "./TokenSelection";
+import { truncateAddress } from "../../utils/utils";
 
 export interface IUniSat {
   unisatInstalled: boolean;
@@ -35,17 +36,16 @@ const UniSat = () => {
     network: "livenet",
   });
 
-  const [inscriptions, setIncriptions] = useState<any>();
-  const [inscriptionData, setIncryptionData] = useState<any[]>([]);
+  // const [inscriptions, setIncriptions] = useState<any>();
+  const [inscriptionData, setIncryptionData] = useState<InscriptionData[]>([]);
   const [allUserBrc20, setAllUserBrc20] = useState<UserBRC20Data[]>([]);
   const [tokenInfo, setTokenInfo] = useState(new Map<string, BRC20Info>());
 
   const [selectedToken, setSelectedToken] = useState<UserBRC20Data>();
 
-
   const [rows, setRows] = useState<IRow[]>([]);
   const [totalAmount, setTotalAmount] = useState<BigNumber>(new BigNumber(0));
-  const [transferInscriptions, setTransferInscriptions] = useState(new Map<string, any>());
+  const [transferInscriptions, setTransferInscriptions] = useState(new Map<string, TransferableInscription>());
 
   useEffect(() => {
     const getInscriptions = async () => {
@@ -58,10 +58,8 @@ const UniSat = () => {
         const jsonEnd = text.lastIndexOf("}")
         const info = JSON.parse(text.substring(jsonStart, jsonEnd + 1))
         return info;
-      }))
-      // console.log(inscriptions)
-      // console.log(data)
-      setIncriptions(inscriptions);
+      })) as InscriptionData[]
+      console.log(data)
       setIncryptionData(data);
     }
     getInscriptions().then();
@@ -107,6 +105,24 @@ const UniSat = () => {
     getBrc20().then();
   }, [inscriptionData])
 
+  useEffect(() => {
+    if(!allUserBrc20.length) return
+    if(!rows.length) return
+    if(!selectedToken) return
+    const inscriptionMap = new Map<string, TransferableInscription>()
+    const newRows = [...rows]
+    selectedToken.transferableInscriptions.forEach((item: TransferableInscription) => {
+      const amount = item.data.amt
+      if(!amount) return
+      const rowItem = newRows.find((row: IRow) => row.amount.toFixed() === amount)
+      const rowIndex = newRows.findIndex((row: IRow) => row.amount.toFixed() === amount)
+      if(!rowItem) return
+      inscriptionMap.set(rowItem.address, item)
+      newRows.splice(rowIndex, 1)
+    })
+    setTransferInscriptions(inscriptionMap)    
+  }, [rows, selectedToken])
+
   return (
     <div>
       <Navbar unisat={unisat} setUnisat={setUnisat} />
@@ -128,34 +144,45 @@ const UniSat = () => {
             rows.map((row, index) => {
               return (
                 <div key={index} className="flex flex-col items-center p-1 bg-gray-200 rounded-lg space-y-1">
-                  <button className="bg-blue-300 hover:bg-blue-500 text-lg rounded-lg w-2/3"
+                  <button className={`bg-blue-300 hover:bg-blue-500 text-lg rounded-lg w-2/3
+                    ${transferInscriptions.get(row.address) ? "opacity-50 cursor-not-allowed" : ""}
+                  `}
+                    disabled={!!transferInscriptions.get(row.address)}
                     onClick={async () => {
                       if(!selectedToken) return
-                      const unisat = (window as any).unisat;
-                      console.log(tokenInfo.get(selectedToken.ticker)?.decimal)
-                      const transfer = await unisat.inscribeTransfer(
-                        selectedToken.ticker,
-                        row.amount.toFixed(0)
-                      )
-                      setTransferInscriptions((prevIns) => {
-                        const newIns = new Map(prevIns)
-                        newIns.set(row.address, transfer)
-                        return newIns
-                      })
-                      console.log(transfer)
+                      try {
+                        const unisat = (window as any).unisat;
+                        console.log(tokenInfo.get(selectedToken.ticker)?.decimal)
+                        const transfer = await unisat.inscribeTransfer(
+                          selectedToken.ticker,
+                          row.amount.toFixed(0)
+                        )
+                        setTransferInscriptions((prevIns) => {
+                          const newIns = new Map(prevIns)
+                          newIns.set(row.address, transfer)
+                          return newIns
+                        })
+                        console.log(transfer)
+                      } catch (error) {
+                        console.log(error)
+                      }
                     }}
                   >
-                    Inscribe Transfer
+                    {transferInscriptions.get(row.address) ? "Inscribed" : `Inscribe to Transfer`} {row.amount.toFixed()} {selectedToken?.ticker}
                   </button>
                   <button className="bg-blue-300 hover:bg-blue-500 text-lg rounded-lg w-2/3"
                     onClick={async () => {
-                      const unisat = (window as any).unisat;
-                      const inscription = transferInscriptions.get(row.address)
-                      const send = await unisat.sendInscription(row.address, inscription.inscriptionId)
-                      console.log(send)
+                      try {
+                        const unisat = (window as any).unisat;
+                        const inscription = transferInscriptions.get(row.address)
+                        const send = await unisat.sendInscription(row.address, inscription?.inscriptionId)
+                        console.log(send)
+                      } catch (error) {
+                        console.log(error)
+                      }
                     }}
                   >
-                    Transfer
+                    Transfer to {truncateAddress(row.address)}
                   </button>
                 </div>
               )
