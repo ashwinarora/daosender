@@ -6,6 +6,7 @@ import DataHandler from "./DataHandler";
 import { BRC20Info, InscriptionData, TransferableInscription, UserBRC20Data } from "./utils";
 import TokenSelection from "./TokenSelection";
 import { truncateAddress } from "../../utils/utils";
+import useBitcoin from "./useBitcoin";
 
 export interface IUniSat {
   unisatInstalled: boolean;
@@ -47,6 +48,9 @@ const UniSat = () => {
   const [totalAmount, setTotalAmount] = useState<BigNumber>(new BigNumber(0));
   const [transferInscriptions, setTransferInscriptions] = useState(new Map<string, TransferableInscription>());
 
+  const { wallet } = useBitcoin();
+  // console.log(wallet)
+
   useEffect(() => {
     const getInscriptions = async () => {
       const unisat = (window as any).unisat;
@@ -59,7 +63,6 @@ const UniSat = () => {
         const info = JSON.parse(text.substring(jsonStart, jsonEnd + 1))
         return info;
       })) as InscriptionData[]
-      console.log(data)
       setIncryptionData(data);
     }
     getInscriptions().then();
@@ -81,7 +84,6 @@ const UniSat = () => {
         const info = await data.json()
         return info.data
       })) as UserBRC20Data[]
-      console.log(allTokens)
       const brc20Info = await Promise.all(allTokens.map(async (item: any) => {
         const data = await fetch(`https://open-api-testnet.unisat.io/v1/indexer/brc20/${item.ticker}/info`, {
           method: 'GET',
@@ -93,7 +95,6 @@ const UniSat = () => {
         const info = await data.json()
         return info.data
       })) as BRC20Info[]
-      console.log(brc20Info)
       const tokenMap = new Map<string, any>()
       brc20Info.forEach((item: BRC20Info) => {
         tokenMap.set(item.ticker, item)
@@ -126,71 +127,74 @@ const UniSat = () => {
   return (
     <div>
       <Navbar unisat={unisat} setUnisat={setUnisat} />
-      <div className="container mx-auto mt-20 p-4">
-      <div className="bg-white shadow-md rounded-lg overflow-hidden">
-        <TokenSelection
-          allUserBrc20={allUserBrc20}
-          selectedToken={selectedToken}
-          setSelectedToken={setSelectedToken}
-        />
-        <DataHandler
-          rows={rows}
-          setRows={setRows}
-          totalAmount={totalAmount}
-          setTotalAmount={setTotalAmount}
-        />
-        <div className="flex flex-col item space-y-2">
-          {
-            rows.map((row, index) => {
-              return (
-                <div key={index} className="flex flex-col items-center p-1 bg-gray-200 rounded-lg space-y-1">
-                  <button className={`bg-blue-300 hover:bg-blue-500 text-lg rounded-lg w-2/3
-                    ${transferInscriptions.get(row.address) ? "opacity-50 cursor-not-allowed" : ""}
-                  `}
-                    disabled={!!transferInscriptions.get(row.address)}
-                    onClick={async () => {
-                      if(!selectedToken) return
-                      try {
-                        const unisat = (window as any).unisat;
-                        console.log(tokenInfo.get(selectedToken.ticker)?.decimal)
-                        const transfer = await unisat.inscribeTransfer(
-                          selectedToken.ticker,
-                          row.amount.toFixed(0)
-                        )
-                        setTransferInscriptions((prevIns) => {
-                          const newIns = new Map(prevIns)
-                          newIns.set(row.address, transfer)
-                          return newIns
-                        })
-                        console.log(transfer)
-                      } catch (error) {
-                        console.log(error)
-                      }
-                    }}
-                  >
-                    {transferInscriptions.get(row.address) ? "Inscribed" : `Inscribe to Transfer`} {row.amount.toFixed()} {selectedToken?.ticker}
-                  </button>
-                  <button className="bg-blue-300 hover:bg-blue-500 text-lg rounded-lg w-2/3"
-                    onClick={async () => {
-                      try {
-                        const unisat = (window as any).unisat;
-                        const inscription = transferInscriptions.get(row.address)
-                        const send = await unisat.sendInscription(row.address, inscription?.inscriptionId)
-                        console.log(send)
-                      } catch (error) {
-                        console.log(error)
-                      }
-                    }}
-                  >
-                    Transfer to {truncateAddress(row.address)}
-                  </button>
-                </div>
-              )
-            })
-          }
+      <div className="container w-[65rem] mx-auto mt-20 p-4">
+        <div className="bg-white shadow-md rounded-lg overflow-hidden">
+          <TokenSelection
+            allUserBrc20={allUserBrc20}
+            selectedToken={selectedToken}
+            setSelectedToken={setSelectedToken}
+          />
+          <DataHandler
+            rows={rows}
+            setRows={setRows}
+            totalAmount={totalAmount}
+            setTotalAmount={setTotalAmount}
+          />
+          <div className="flex flex-col item space-y-2">
+            {
+              rows.map((row, index) => {
+                return (
+                  <div key={index} className="flex flex-col items-center p-1 bg-gray-200 rounded-lg space-y-1">
+                    <button className={`bg-blue-300 hover:bg-blue-500 text-lg rounded-lg w-2/3
+                      ${transferInscriptions.get(row.address) ? "opacity-50 cursor-not-allowed" : ""}
+                    `}
+                      disabled={!!transferInscriptions.get(row.address)}
+                      onClick={async () => {
+                        if(!selectedToken) return
+                        try {
+                          const unisat = (window as any).unisat;
+                          console.log(tokenInfo.get(selectedToken.ticker)?.decimal)
+                          const transfer = await unisat.inscribeTransfer(
+                            selectedToken.ticker,
+                            row.amount.toFixed(0)
+                          )
+                          console.log(transfer)
+                          setTransferInscriptions((prevIns) => {
+                            const newIns = new Map(prevIns)
+                            newIns.set(row.address, transfer)
+                            return newIns
+                          })
+                          console.log(transfer)
+                        } catch (error) {
+                          console.log(error)
+                        }
+                      }}
+                    >
+                      {transferInscriptions.get(row.address) ? "Inscribed" : `Inscribe to Transfer`} {row.amount.toFixed()} {selectedToken?.ticker}
+                    </button>
+                    <button className="bg-blue-300 hover:bg-blue-500 text-lg rounded-lg w-2/3"
+                      onClick={async () => {
+                        try {
+                          const unisat = (window as any).unisat;
+                          const inscription = transferInscriptions.get(row.address)
+                          console.log(inscription?.inscriptionId)
+                          const send = await unisat.sendInscription(row.address, inscription?.inscriptionId)
+                          // const send = await unisat.sendInscription(row.address, "c7a90543f869bbcbb0ae853a89d41328079c096ebc12410501dcb116ce55a0a2i0", {feeRate: 30})
+                          console.log(send)
+                        } catch (error) {
+                          console.log(error)
+                        }
+                      }}
+                    >
+                      Transfer to {truncateAddress(row.address)}
+                    </button>
+                  </div>
+                )
+              })
+            }
+          </div>
         </div>
       </div>
-    </div>
     </div>
   );
 };
