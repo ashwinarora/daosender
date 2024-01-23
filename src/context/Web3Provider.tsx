@@ -1,7 +1,8 @@
 import { useState, useEffect, createContext } from "react";
 import Web3 from "web3";
+import allChains from "../chainConfig";
 
-const supportedChains = [56, 97, 245022934, 40]
+const supportedChains = Object.keys(allChains).map((key) => Number(key));
 
 interface IWeb3Context {
   address: string;
