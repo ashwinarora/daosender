@@ -12,6 +12,7 @@ import { useContext, useEffect, useState } from "react";
 import { Web3Context } from "../context/Web3Provider";
 import IChainConfig from "../chainConfig/IChainConfig";
 import Spinner from "../utils/Spinner";
+import TxButton from "./TxButton";
 
 interface IButtonBuilderProps {
   rows: IRow[];
@@ -94,7 +95,7 @@ const ButtonBuilder = ({
     }
   };
 
-  const multiSendIndex = (index: number) => async () => {
+  const multiSendIndex = async (index: number) => {
     if (!web3) return;
     if (!token) return;
     if (!address) return;
@@ -179,13 +180,24 @@ const ButtonBuilder = ({
     return (
       <div className="flex flex-col space-y-5">
         {
-          buttonsArray.map((buttonNumber) => {
-            return (
-              <button className="main-button" key={buttonNumber} onClick={multiSendIndex(buttonNumber)}>
-                Send {buttonNumber} of {numberOfButtons} Transactions
-              </button>
-            )
-          })
+         buttonsArray.map((buttonNumber) => {
+          return (
+            <TxButton
+              key={buttonNumber}
+              asyncTask={async () => {
+                try {
+                  await multiSendIndex(buttonNumber)
+                  return true
+                } catch (error) {
+                  console.log(error)
+                }
+              }}
+              overrideStyles="main-button"
+            >
+              {`Send ${buttonNumber} of ${numberOfButtons} Transactions`}
+            </TxButton>
+          )
+        })
         }
       </div>
     )
