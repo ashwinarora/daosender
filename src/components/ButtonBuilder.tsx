@@ -66,6 +66,7 @@ const ButtonBuilder = ({
     if (!tokenData) return;
     if (!web3) return;
     if (!activeChain) return;
+    if (tokenData.address === zeroAdddress) return
     const allowance = await fetchTokenAllowance(
       web3,
       tokenData.address,
@@ -110,6 +111,7 @@ const ButtonBuilder = ({
         rowsOfIndex.map((row) => row.address),
         rowsOfIndex.map((row) => row.amount),
         address,
+        {value: feeToken?.address === zeroAdddress ? fee.toFixed() : "0"}
       );
       setIsLoading(false);
     } catch (error) {
@@ -125,6 +127,7 @@ const ButtonBuilder = ({
   }
 
   const isFeeApprovalNeeded = () => {
+    if (feeToken?.address === zeroAdddress) return false
     if (!whitelist) return false
     if (whitelist.address === zeroAdddress) return false
     if (whitelist.id === "0") return false
