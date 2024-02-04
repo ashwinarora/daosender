@@ -193,6 +193,6 @@ export const MultiSend = async (
       .MultiSendERC20(tokenAddress, recipients, stringAmounts)
       .send({ from: senderAccount, value: value});
   } catch (error) {
-    console.error("An error occurred:", error);
+    throw error;
   }
 }
