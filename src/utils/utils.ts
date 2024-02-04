@@ -186,13 +186,9 @@ export const MultiSend = async (
   senderAccount: string,
   {value}: {value?: string}
 ): Promise<void> => {
-  try {
-    const msContract = getContract(web3, MultiSender.abi, msAddress);
-    const stringAmounts = amounts.map((amount) => amount.toString(10));
-    await msContract.methods
-      .MultiSendERC20(tokenAddress, recipients, stringAmounts)
-      .send({ from: senderAccount, value: value});
-  } catch (error) {
-    throw error;
-  }
+  const msContract = getContract(web3, MultiSender.abi, msAddress);
+  const stringAmounts = amounts.map((amount) => amount.toString(10));
+  await msContract.methods
+    .MultiSendERC20(tokenAddress, recipients, stringAmounts)
+    .send({ from: senderAccount, value: value});
 }

@@ -101,23 +101,20 @@ const ButtonBuilder = ({
     if (!token) return;
     if (!address) return;
     if (!activeChain) return;
-    try {
-      setIsLoading(true);
-      const rowsOfIndex: IRow[] = getRowsByIndex(rows, index, userLimit.toNumber())
-      const feeToPay = fee.minus(credits).isNegative() ? new BigNumber(0) : fee.minus(credits);
-      await MultiSend(
-        web3,
-        activeChain.multiSenderAddress,
-        token.address,
-        rowsOfIndex.map((row) => row.address),
-        rowsOfIndex.map((row) => row.amount),
-        address,
-        {value: feeToken?.address === zeroAdddress ? feeToPay.toFixed(0) : "0"}
-      );
-      setIsLoading(false);
-    } catch (error) {
-      throw error;
-    }
+    setIsLoading(true);
+    const rowsOfIndex: IRow[] = getRowsByIndex(rows, index, userLimit.toNumber())
+    const feeToPay = fee.minus(credits).isNegative() ? new BigNumber(0) : fee.minus(credits);
+    await MultiSend(
+      web3,
+      activeChain.multiSenderAddress,
+      token.address,
+      rowsOfIndex.map((row) => row.address),
+      rowsOfIndex.map((row) => row.amount),
+      address,
+      {value: feeToken?.address === zeroAdddress ? feeToPay.toFixed(0) : "0"}
+    );
+    setIsLoading(false);
+
   }
 
   const getRowsByIndex = (rows: IRow[], index: number, userLimit: number) => {
