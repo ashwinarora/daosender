@@ -37,6 +37,7 @@ const Web3Provider = ({ children }: { children: React.ReactNode }) => {
     if(!currentProvider) return;
     currentProvider.on("accountsChanged", (accounts: string[]) => {
       setAddress(accounts[0]);
+      // setAddress(""); // for testing
     });
     currentProvider.on("chainChanged", (chainId: string) => {
       setChainId(parseInt(chainId, 16));

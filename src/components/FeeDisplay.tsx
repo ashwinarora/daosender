@@ -10,7 +10,7 @@ interface FeeDisplayProps {
 
 
 const FeeDisplay: React.FC<FeeDisplayProps> = ({ balance, credits, msFee, token }) => {
-  const feeToPay = msFee.minus(credits);
+  const feeToPay = msFee.minus(credits).isNegative() ? new BigNumber(0) : msFee.minus(credits);
 
   return (
     <div className="mt-12">
