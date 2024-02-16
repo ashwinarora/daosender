@@ -34,6 +34,15 @@ export const fetchTokenData = async (
   tokenAddress: string
 ): Promise<ITokenData> => {
   try {
+    console.log(tokenAddress)
+    if(tokenAddress === zeroAdddress) {
+      return {
+        name: "ETH",
+        symbol: "ETH",
+        address: zeroAdddress,
+        decimals: 18,
+      };
+    }
     const tokenContract = getContract(web3, ERC20.abi, tokenAddress);
 
     const name = await tokenContract.methods.name().call();
@@ -59,6 +68,10 @@ export const fetchUserBalance = async (
   userAccount: string
 ): Promise<BigNumber> => {
   try {
+    if(tokenAddress === zeroAdddress) {
+      const balance = await web3.eth.getBalance(userAccount);
+      return new BigNumber(balance);
+    }
     const tokenContract = getContract(web3, ERC20.abi, tokenAddress);
     const balance = await tokenContract.methods.balanceOf(userAccount).call();
     return new BigNumber(balance);
@@ -170,17 +183,14 @@ export const MultiSend = async (
   tokenAddress: string,
   recipients: string[],
   amounts: BigNumber[],
-  senderAccount: string
+  senderAccount: string,
+  {value}: {value?: string}
 ): Promise<void> => {
-  try {
-    const msContract = getContract(web3, MultiSender.abi, msAddress);
-    const stringAmounts = amounts.map((amount) => amount.toString(10));
-    await msContract.methods
-      .MultiSendERC20(tokenAddress, recipients, stringAmounts)
-      .send({ from: senderAccount });
-  } catch (error) {
-    console.error("An error occurred:", error);
-  }
+  const msContract = getContract(web3, MultiSender.abi, msAddress);
+  const stringAmounts = amounts.map((amount) => amount.toString(10));
+  await msContract.methods
+    .MultiSendERC20(tokenAddress, recipients, stringAmounts)
+    .send({ from: senderAccount, value: value});
 }
 
 export const truncateAddress = (address: string) => `${address.substring(0, 6)}...${address.substring(address.length - 4)}`;

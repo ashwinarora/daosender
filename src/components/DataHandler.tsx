@@ -57,11 +57,8 @@ const DataHandler= ({
   };
 
   const processData = (newRows: IRow[]) => {
-    console.log(newRows)
     setRows(newRows);
     const newTotalAmount = newRows.reduce((acc, row) => acc.plus(row.amount), new BigNumber(0));
-    console.log(newTotalAmount.toString())
-    console.log(toHumanNumber(newTotalAmount, tokenDecimal))
     setTotalAmount(newTotalAmount);
   };
 
@@ -117,7 +114,7 @@ const DataHandler= ({
       </div>
       <div className="mt-8">
         <p className="font-semibold">Total Indexes: {rows.length}</p>
-        <p className="font-semibold">Total Amount: {toHumanNumber(totalAmount)}</p>
+        <p className="font-semibold">Total Amount: {toHumanNumber(totalAmount, tokenDecimal)}</p>
       </div>
     </div>
   );

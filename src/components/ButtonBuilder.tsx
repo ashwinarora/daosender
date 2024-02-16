@@ -12,6 +12,7 @@ import { useContext, useEffect, useState } from "react";
 import { Web3Context } from "../context/Web3Provider";
 import IChainConfig from "../chainConfig/IChainConfig";
 import Spinner from "../utils/Spinner";
+import TxButton from "./TxButton";
 
 interface IButtonBuilderProps {
   rows: IRow[];
@@ -65,6 +66,7 @@ const ButtonBuilder = ({
     if (!tokenData) return;
     if (!web3) return;
     if (!activeChain) return;
+    if (tokenData.address === zeroAdddress) return
     const allowance = await fetchTokenAllowance(
       web3,
       tokenData.address,
@@ -94,27 +96,25 @@ const ButtonBuilder = ({
     }
   };
 
-  const multiSendIndex = (index: number) => async () => {
+  const multiSendIndex = async (index: number) => {
     if (!web3) return;
     if (!token) return;
     if (!address) return;
     if (!activeChain) return;
-    try {
-      setIsLoading(true);
-      const rowsOfIndex: IRow[] = getRowsByIndex(rows, index, userLimit.toNumber())
-      await MultiSend(
-        web3,
-        activeChain.multiSenderAddress,
-        token.address,
-        rowsOfIndex.map((row) => row.address),
-        rowsOfIndex.map((row) => row.amount),
-        address,
-      );
-      setIsLoading(false);
-    } catch (error) {
-      console.log(error);
-      setIsLoading(false);
-    }
+    setIsLoading(true);
+    const rowsOfIndex: IRow[] = getRowsByIndex(rows, index, userLimit.toNumber())
+    const feeToPay = fee.minus(credits).isNegative() ? new BigNumber(0) : fee.minus(credits);
+    await MultiSend(
+      web3,
+      activeChain.multiSenderAddress,
+      token.address,
+      rowsOfIndex.map((row) => row.address),
+      rowsOfIndex.map((row) => row.amount),
+      address,
+      {value: feeToken?.address === zeroAdddress ? feeToPay.toFixed(0) : "0"}
+    );
+    setIsLoading(false);
+
   }
 
   const getRowsByIndex = (rows: IRow[], index: number, userLimit: number) => {
@@ -124,6 +124,7 @@ const ButtonBuilder = ({
   }
 
   const isFeeApprovalNeeded = () => {
+    if (feeToken?.address === zeroAdddress) return false
     if (!whitelist) return false
     if (whitelist.address === zeroAdddress) return false
     if (whitelist.id === "0") return false
@@ -179,13 +180,24 @@ const ButtonBuilder = ({
     return (
       <div className="flex flex-col space-y-5">
         {
-          buttonsArray.map((buttonNumber) => {
-            return (
-              <button className="main-button" key={buttonNumber} onClick={multiSendIndex(buttonNumber)}>
-                Send {buttonNumber} of {numberOfButtons} Transactions
-              </button>
-            )
-          })
+         buttonsArray.map((buttonNumber) => {
+          return (
+            <TxButton
+              key={buttonNumber}
+              asyncTask={async () => {
+                try {
+                  await multiSendIndex(buttonNumber)
+                  return true
+                } catch (error) {
+                  console.log(error)
+                }
+              }}
+              overrideStyles="main-button"
+            >
+              {`Send ${buttonNumber} of ${numberOfButtons} Transactions`}
+            </TxButton>
+          )
+        })
         }
       </div>
     )
