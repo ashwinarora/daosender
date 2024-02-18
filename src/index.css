@@ -1,3 +1,4 @@
+@import '@poolzfinance/csvhandler/dist/style.css';
 @tailwind base;
 @tailwind components;
 @tailwind utilities;

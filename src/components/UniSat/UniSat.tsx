@@ -1,12 +1,10 @@
 import { useEffect, useState } from "react";
-import Navbar from "./NavBar";
-import { IRow } from "../../pages/Home";
+import Navbar from "./NavBar"
 import BigNumber from "bignumber.js";
-import DataHandler from "./DataHandler";
 import { BRC20Info, InscriptionData, TransferableInscription, UserBRC20Data } from "./utils";
 import TokenSelection from "./TokenSelection";
 import { truncateAddress } from "../../utils/utils";
-import useBitcoin from "./useBitcoin";
+import CSVHandler, { IRow, useRowsTotal } from "@poolzfinance/csvhandler"
 
 export interface IUniSat {
   unisatInstalled: boolean;
@@ -37,7 +35,6 @@ const UniSat = () => {
     network: "livenet",
   });
 
-  // const [inscriptions, setIncriptions] = useState<any>();
   const [inscriptionData, setIncryptionData] = useState<InscriptionData[]>([]);
   const [allUserBrc20, setAllUserBrc20] = useState<UserBRC20Data[]>([]);
   const [tokenInfo, setTokenInfo] = useState(new Map<string, BRC20Info>());
@@ -45,11 +42,9 @@ const UniSat = () => {
   const [selectedToken, setSelectedToken] = useState<UserBRC20Data>();
 
   const [rows, setRows] = useState<IRow[]>([]);
-  const [totalAmount, setTotalAmount] = useState<BigNumber>(new BigNumber(0));
   const [transferInscriptions, setTransferInscriptions] = useState(new Map<string, TransferableInscription>());
 
-  const { wallet } = useBitcoin();
-  // console.log(wallet)
+  const totalAmount = useRowsTotal({rows})
 
   useEffect(() => {
     const getInscriptions = async () => {
@@ -134,11 +129,11 @@ const UniSat = () => {
             selectedToken={selectedToken}
             setSelectedToken={setSelectedToken}
           />
-          <DataHandler
+          <CSVHandler 
             rows={rows}
             setRows={setRows}
-            totalAmount={totalAmount}
-            setTotalAmount={setTotalAmount}
+            isDeletable={true}
+            isEditable={true}
           />
           <div className="flex flex-col item space-y-2">
             {
@@ -179,7 +174,6 @@ const UniSat = () => {
                           const inscription = transferInscriptions.get(row.address)
                           console.log(inscription?.inscriptionId)
                           const send = await unisat.sendInscription(row.address, inscription?.inscriptionId)
-                          // const send = await unisat.sendInscription(row.address, "c7a90543f869bbcbb0ae853a89d41328079c096ebc12410501dcb116ce55a0a2i0", {feeRate: 30})
                           console.log(send)
                         } catch (error) {
                           console.log(error)

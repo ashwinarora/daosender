@@ -10,6 +10,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@poolzfinance/csvhandler": "^1.0.7",
     "bignumber.js": "^9.1.2",
     "bip32": "^4.0.0",
     "bitcoinjs-lib": "^6.1.5",
