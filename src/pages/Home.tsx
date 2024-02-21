@@ -8,7 +8,7 @@ import { ITokenData, fetchFeeTokenData, fetchMsFee, fetchUserBalance, fetchWhite
 import BigNumber from "bignumber.js"
 import FeeDisplay from "../components/FeeDisplay"
 import ButtonBuilder from "../components/ButtonBuilder"
-import CSVHandler, {IRow, useRowsTotal, getTokenDecimalFormatters } from "@poolzfinance/csvhandler"
+import CSVHandler, {IRow, useRowsTotal } from "@poolzfinance/csvhandler"
 
 export interface IWhitelistInfo {
   address: string,
@@ -83,7 +83,7 @@ const Home = () => {
           setRows={setRows}
           isDeletable={true}
           isEditable={true}
-          formatters={tokenData ? getTokenDecimalFormatters(tokenData.decimals) : undefined}
+          tokenDecimal={tokenData?.decimals}
         />
         <FeeDisplay
           balance={feeBalance}

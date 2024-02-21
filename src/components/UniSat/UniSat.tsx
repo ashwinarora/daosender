@@ -1,10 +1,9 @@
 import { useEffect, useState } from "react";
 import Navbar from "./NavBar"
-import BigNumber from "bignumber.js";
 import { BRC20Info, InscriptionData, TransferableInscription, UserBRC20Data } from "./utils";
 import TokenSelection from "./TokenSelection";
 import { truncateAddress } from "../../utils/utils";
-import CSVHandler, { IRow, useRowsTotal } from "@poolzfinance/csvhandler"
+import CSVHandler, { IRow } from "@poolzfinance/csvhandler"
 
 export interface IUniSat {
   unisatInstalled: boolean;
@@ -43,8 +42,6 @@ const UniSat = () => {
 
   const [rows, setRows] = useState<IRow[]>([]);
   const [transferInscriptions, setTransferInscriptions] = useState(new Map<string, TransferableInscription>());
-
-  const totalAmount = useRowsTotal({rows})
 
   useEffect(() => {
     const getInscriptions = async () => {

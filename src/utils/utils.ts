@@ -34,7 +34,6 @@ export const fetchTokenData = async (
   tokenAddress: string
 ): Promise<ITokenData> => {
   try {
-    console.log(tokenAddress)
     if(tokenAddress === zeroAdddress) {
       return {
         name: "ETH",
