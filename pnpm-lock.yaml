@@ -6,8 +6,8 @@ settings:
 
 dependencies:
   '@poolzfinance/csvhandler':
-    specifier: ^1.1.0
-    version: 1.1.0
+    specifier: ^1.1.1
+    version: 1.1.1
   bignumber.js:
     specifier: ^9.1.2
     version: 9.1.2
@@ -815,8 +815,8 @@ packages:
       fastq: 1.15.0
     dev: true
 
-  /@poolzfinance/csvhandler@1.1.0:
-    resolution: {integrity: sha512-yC3zyvFUEFJYUzOdrjGHvwIBAuw6Io/5Tz20k3REDAkcrB9cgTsnXcBNb4Trotr83mSZX3zShtXrg3+wDE8kXg==}
+  /@poolzfinance/csvhandler@1.1.1:
+    resolution: {integrity: sha512-StbJt1uVtSlZ1cYTzIg6+N0VnTLdntZ/krzP+DCT5PkBSQPrXWRO9McfxXjWXZhTI+qQvNqdUkr6OvTck0cOTA==}
     dependencies:
       bignumber.js: 9.1.2
       papaparse: 5.4.1
