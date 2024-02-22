@@ -34,7 +34,6 @@ export const fetchTokenData = async (
   tokenAddress: string
 ): Promise<ITokenData> => {
   try {
-    console.log(tokenAddress)
     if(tokenAddress === zeroAdddress) {
       return {
         name: "ETH",
@@ -192,3 +191,5 @@ export const MultiSend = async (
     .MultiSendERC20(tokenAddress, recipients, stringAmounts)
     .send({ from: senderAccount, value: value});
 }
+
+export const truncateAddress = (address: string) => `${address.substring(0, 6)}...${address.substring(address.length - 4)}`;

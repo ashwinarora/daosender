@@ -1,5 +1,5 @@
 import BigNumber from "bignumber.js";
-import { IRow, IWhitelistInfo } from "../pages/Home";
+import { IWhitelistInfo } from "../pages/Home";
 import {
   ITokenData,
   MultiSend,
@@ -13,6 +13,7 @@ import { Web3Context } from "../context/Web3Provider";
 import IChainConfig from "../chainConfig/IChainConfig";
 import Spinner from "../utils/Spinner";
 import TxButton from "./TxButton";
+import { IRow } from "@poolzfinance/csvhandler";
 
 interface IButtonBuilderProps {
   rows: IRow[];

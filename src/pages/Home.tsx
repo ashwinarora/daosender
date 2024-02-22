@@ -6,19 +6,15 @@ import { Web3Context } from "../context/Web3Provider"
 import allChains from "../chainConfig"
 import { ITokenData, fetchFeeTokenData, fetchMsFee, fetchUserBalance, fetchWhitelistAllowance, fetchWhitelistInfo, zeroAdddress } from "../utils/utils"
 import BigNumber from "bignumber.js"
-import DataHandler from "../components/DataHandler"
 import FeeDisplay from "../components/FeeDisplay"
 import ButtonBuilder from "../components/ButtonBuilder"
+import CSVHandler, {IRow, useRowsTotal } from "@poolzfinance/csvhandler"
 
 export interface IWhitelistInfo {
   address: string,
   id: string,
 }
 
-export interface IRow {
-  address: string;
-  amount: BigNumber;
-}
 
 const Home = () => {
   const [tokenAddress, setTokenAddress] = useState<string>("");
@@ -31,8 +27,8 @@ const Home = () => {
   const [feeBalance, setFeeBalance] = useState<BigNumber>(new BigNumber(0))
   const [feeToken, setFeeToken] = useState<ITokenData>()
   const [rows, setRows] = useState<IRow[]>([]);
-  const [totalAmount, setTotalAmount] = useState<BigNumber>(new BigNumber(0));
   const { address, chainId, web3 } = useContext(Web3Context)
+  const totalAmount = useRowsTotal({rows})
 
   useEffect(() => {
     if (!chainId) return
@@ -82,13 +78,13 @@ const Home = () => {
           balance={tokenBalance}
           setBalance={setTokenBalance}
           />
-        <DataHandler 
+        <CSVHandler 
           rows={rows}
           setRows={setRows}
-          totalAmount={totalAmount}
-          setTotalAmount={setTotalAmount}
+          isDeletable={true}
+          isEditable={true}
           tokenDecimal={tokenData?.decimals}
-          />
+        />
         <FeeDisplay
           balance={feeBalance}
           credits={credits}
