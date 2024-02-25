@@ -6,14 +6,14 @@ const Navbar: React.FC = () => {
   const thePoolz = useThePoolz();
   const { account, chainId, balance } = thePoolz;
   const { connectMetamask } = useConnectWallet();
-  const [chainMainCoin, setChainInfo] = useState("")
+  const [chainMainCoin, setChainMainCoin] = useState("")
   const userMainCoinBalance = parseFloat(thePoolz.web3.utils.fromWei(balance)).toFixed(4)
 
   useEffect(() => {
     if (!account) return
     const initChainInfo = async () => {
       const chainInfo = await thePoolz.getChaincoinInfo()
-      if (chainInfo) setChainInfo(chainInfo.nativeCurrency?.symbol ?? chainInfo.chain)
+      if (chainInfo) setChainMainCoin(chainInfo.nativeCurrency?.symbol ?? chainInfo.chain)
     }
     initChainInfo()
   }, [account, chainId])
