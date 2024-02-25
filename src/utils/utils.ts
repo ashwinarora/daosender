@@ -152,11 +152,12 @@ export const MultiSend = async (
   amounts: BigNumber[],
   senderAccount: string,
   {value}: {value?: string}
-): Promise<void> => {
+) => {
   const stringAmounts = amounts.map((amount) => amount.toString(10));
-  await thePoolz.multiSenderContract?.contract.methods
+  const tx = await thePoolz.multiSenderContract?.contract.methods
     .MultiSendERC20(tokenAddress, recipients, stringAmounts)
     .send({ from: senderAccount, value: value});
+  return tx;
 }
 
 export const truncateAddress = (address: string) => `${address.substring(0, 6)}...${address.substring(address.length - 4)}`;
