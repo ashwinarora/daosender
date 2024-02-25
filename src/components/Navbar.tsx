@@ -1,23 +1,25 @@
-import React, { useContext, useEffect } from 'react';
-import { Web3Context } from '../context/Web3Provider';
+import React, {  useEffect, useState } from 'react';
+import { useThePoolz, useConnectWallet } from "@poolzfinance/reacthelper";
 import { truncateAddress } from '../utils/utils';
 
 const Navbar: React.FC = () => {
-  const { address, connectWallet, web3, chainId, supportedChains, switchChain } = useContext(Web3Context)
+  const thePoolz = useThePoolz();
+  const { account, chainId, balance } = thePoolz;
+  const { connectMetamask } = useConnectWallet();
+  const [chainMainCoin, setChainInfo] = useState("")
+  const userMainCoinBalance = parseFloat(thePoolz.web3.utils.fromWei(balance)).toFixed(4)
 
   useEffect(() => {
-    if (!web3) return;
-    connectWallet()
-  }, [web3])
-
-  useEffect(() => {
-    if (!web3) return;
-    if (!address) return;
-    
-  }, [chainId])
+    if (!account) return
+    const initChainInfo = async () => {
+      const chainInfo = await thePoolz.getChaincoinInfo()
+      if (chainInfo) setChainInfo(chainInfo.nativeCurrency?.symbol ?? chainInfo.chain)
+    }
+    initChainInfo()
+  }, [account, chainId])
 
   const copyToClipboard = () => {
-    navigator.clipboard.writeText(address);
+    navigator.clipboard.writeText(account ?? "");
   };
 
   return (
@@ -27,23 +29,19 @@ const Navbar: React.FC = () => {
           Dao Sender
         </div>
         <div className="flex items-center">
-          {
-            !!chainId && !supportedChains.includes(chainId) && (
-              <button 
-                className="bg-green-500 hover:bg-green-700 text-white font-bold py-2 px-4 mr-4 rounded"
-                onClick={switchChain}
-              >
-              Switch To BSC
-            </button>
-            )
-          }
-          {address ? (
-            <div className="relative">
+          {account ? (
+            <div className="relative ">
+              <input 
+                type="text" 
+                className="px-2 py-2 mr-1 w-28 border rounded text-gray-700"
+                readOnly
+                value={userMainCoinBalance + " " + chainMainCoin}
+              />
               <input 
                 type="text" 
                 className="px-4 py-2 w-36 border rounded text-gray-700"
                 readOnly
-                value={truncateAddress(address)}
+                value={truncateAddress(account)}
               />
               <button 
                 className="absolute right-2 top-1/2 transform -translate-y-1/2 text-gray-700"
@@ -55,7 +53,7 @@ const Navbar: React.FC = () => {
           ) : (
             <button 
               className="bg-green-500 hover:bg-green-700 text-white font-bold py-2 px-4 rounded"
-              onClick={connectWallet}
+              onClick={connectMetamask}
             >
               Connect Wallet
             </button>
