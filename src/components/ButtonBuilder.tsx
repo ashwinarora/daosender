@@ -5,6 +5,7 @@ import {
   fetchMsUserLimit,
   fetchTokenAllowance,
   sendMaxApproval,
+  toHumanNumber,
   zeroAdddress,
 } from "../utils/utils";
 import { useEffect, useState } from "react";
@@ -179,6 +180,8 @@ const ButtonBuilder = ({
       <div className="flex flex-col space-y-5 w-full">
         {
          buttonsArray.map((buttonNumber) => {
+          const rowsOfIndex: IRow[] = getRowsByIndex(rows, buttonNumber, userLimit.toNumber())
+          const totalAmount = rowsOfIndex.reduce((acc, row) => acc.plus(row.amount), new BigNumber(0))
           return (
             <div key={buttonNumber}>
               <TxButton
@@ -190,9 +193,9 @@ const ButtonBuilder = ({
                     console.log(error)
                   }
                 }}
-                overrideStyles="main-button"
+                overrideStyles="main-button relative"
               >
-                {`Send ${buttonNumber} of ${numberOfButtons} Transactions`}
+                {`Send ${toHumanNumber(totalAmount)} ${token?.symbol} to ${rowsOfIndex.length} Addresses`} {`${buttonNumber}/${numberOfButtons}`}
               </TxButton>
               {
                 txReceipts.has(buttonNumber) && 

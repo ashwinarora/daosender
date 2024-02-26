@@ -5,7 +5,7 @@ import { IERC20Info, IThePoolzInterface, UINT_MINUS_ONE } from "@poolzfinance/re
 export const zeroAdddress = "0x0000000000000000000000000000000000000000"
 
 export const toHumanNumber = (value: BigNumber, decimals: number = 18): string => {
-  const numString = value.dividedBy(new BigNumber(10).pow(decimals)).toString();
+  const numString = value.dividedBy(new BigNumber(10).pow(decimals)).toFixed();
   return new Intl.NumberFormat("en-US", {
     maximumFractionDigits: 18,
   }).format(parseFloat(numString));
