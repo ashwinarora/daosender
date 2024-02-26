@@ -1,13 +1,13 @@
-import { useState, useEffect, useContext } from "react";
+import { useState, useEffect } from "react";
 import BigNumber from "bignumber.js";
-import { ITokenData, fetchTokenData, fetchUserBalance, toHumanNumber } from "../utils/utils";
-import { Web3Context } from "../context/Web3Provider";
+import { fetchTokenData, fetchUserBalance, toHumanNumber } from "../utils/utils";
+import { IERC20Info, useThePoolz } from "@poolzfinance/reacthelper";
 
 interface ITokenInputProps {
   tokenAddress: string;
   setTokenAddress: React.Dispatch<React.SetStateAction<string>>;
-  tokenData: ITokenData | null;
-  setTokenData: React.Dispatch<React.SetStateAction<ITokenData | null>>;
+  tokenData: IERC20Info | null;
+  setTokenData: React.Dispatch<React.SetStateAction<IERC20Info | null>>;
   balance: BigNumber | null;
   setBalance: React.Dispatch<React.SetStateAction<BigNumber | null>>;
 }
@@ -21,7 +21,8 @@ const TokenInput = ({
   setBalance,
 }: ITokenInputProps) => {
   const [error, setError] = useState<string | null>(null);
-  const { web3, address } = useContext(Web3Context);
+  const thePoolz = useThePoolz();
+  const { account: address, web3 } = thePoolz;  
 
   useEffect(() => {
     if (!web3) return;
@@ -32,8 +33,9 @@ const TokenInput = ({
     }
     const fetchTokenInfo = async () => {
       try {
-        const fetchedTokenData = await fetchTokenData(web3, tokenAddress);
-        const fetchedBalance = await fetchUserBalance(web3, tokenAddress, address);
+        if(!address) return;
+        const fetchedTokenData = await fetchTokenData(thePoolz, tokenAddress);
+        const fetchedBalance = await fetchUserBalance(thePoolz, tokenAddress, address);
 
         setTokenData(fetchedTokenData);
         setBalance(fetchedBalance);
