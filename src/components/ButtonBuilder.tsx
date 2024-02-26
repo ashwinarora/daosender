@@ -5,6 +5,7 @@ import {
   fetchMsUserLimit,
   fetchTokenAllowance,
   sendMaxApproval,
+  toHumanNumber,
   zeroAdddress,
 } from "../utils/utils";
 import { useEffect, useState } from "react";
@@ -40,6 +41,7 @@ const ButtonBuilder = ({
   const [feeTokenAllowance, setFeeTokenAllowance] = useState<BigNumber>(new BigNumber(0));
   const [userLimit, setUserLimit] = useState<BigNumber>(new BigNumber(0));
   const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [txReceipts, setTxReceipts] = useState(new Map<number, string>());
   const thePoolz = useThePoolz();
   const { account: address } = thePoolz;
 
@@ -97,7 +99,7 @@ const ButtonBuilder = ({
     setIsLoading(true);
     const rowsOfIndex: IRow[] = getRowsByIndex(rows, index, userLimit.toNumber())
     const feeToPay = fee.minus(credits).isNegative() ? new BigNumber(0) : fee.minus(credits);
-    await MultiSend(
+    const tx = await MultiSend(
       thePoolz,
       token.address,
       rowsOfIndex.map((row) => row.address),
@@ -105,8 +107,13 @@ const ButtonBuilder = ({
       address,
       {value: feeToken?.address === zeroAdddress ? feeToPay.toFixed(0) : "0"}
     );
+    console.log(tx)
+    setTxReceipts((old) => {
+      const newMap = new Map(old);
+      newMap.set(index, tx.transactionHash);
+      return newMap;
+    })
     setIsLoading(false);
-
   }
 
   const getRowsByIndex = (rows: IRow[], index: number, userLimit: number) => {
@@ -170,24 +177,41 @@ const ButtonBuilder = ({
     const buttonsArray = Array.from({ length: numberOfButtons }, (_, index) => index + 1)
 
     return (
-      <div className="flex flex-col space-y-5">
+      <div className="flex flex-col space-y-5 w-full">
         {
          buttonsArray.map((buttonNumber) => {
+          const rowsOfIndex: IRow[] = getRowsByIndex(rows, buttonNumber, userLimit.toNumber())
+          const totalAmount = rowsOfIndex.reduce((acc, row) => acc.plus(row.amount), new BigNumber(0))
           return (
-            <TxButton
-              key={buttonNumber}
-              asyncTask={async () => {
-                try {
-                  await multiSendIndex(buttonNumber)
-                  return true
-                } catch (error) {
-                  console.log(error)
-                }
-              }}
-              overrideStyles="main-button"
-            >
-              {`Send ${buttonNumber} of ${numberOfButtons} Transactions`}
-            </TxButton>
+            <div key={buttonNumber}>
+              <TxButton
+                asyncTask={async () => {
+                  try {
+                    await multiSendIndex(buttonNumber)
+                    return true
+                  } catch (error) {
+                    console.log(error)
+                  }
+                }}
+                overrideStyles="main-button relative"
+              >
+                {`Send ${toHumanNumber(totalAmount)} ${token?.symbol} to ${rowsOfIndex.length} Addresses`} {`${buttonNumber}/${numberOfButtons}`}
+              </TxButton>
+              {
+                txReceipts.has(buttonNumber) && 
+                <div className="text-gray-600 flex flex-row justify-start space-x-8">
+                  <span>{txReceipts.get(buttonNumber)}</span>
+                  <button 
+                    className="text-gray-700"
+                    onClick={() => {
+                      navigator.clipboard.writeText(txReceipts.get(buttonNumber) ?? "");
+                    }}
+                  >
+                    📋
+                  </button>
+                </div>
+              }
+            </div>
           )
         })
         }
