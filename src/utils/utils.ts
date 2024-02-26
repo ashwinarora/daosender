@@ -5,7 +5,7 @@ import { IERC20Info, IThePoolzInterface, UINT_MINUS_ONE } from "@poolzfinance/re
 export const zeroAdddress = "0x0000000000000000000000000000000000000000"
 
 export const toHumanNumber = (value: BigNumber, decimals: number = 18): string => {
-  const numString = value.dividedBy(new BigNumber(10).pow(decimals)).toString();
+  const numString = value.dividedBy(new BigNumber(10).pow(decimals)).toFixed();
   return new Intl.NumberFormat("en-US", {
     maximumFractionDigits: 18,
   }).format(parseFloat(numString));
@@ -152,11 +152,12 @@ export const MultiSend = async (
   amounts: BigNumber[],
   senderAccount: string,
   {value}: {value?: string}
-): Promise<void> => {
+) => {
   const stringAmounts = amounts.map((amount) => amount.toString(10));
-  await thePoolz.multiSenderContract?.contract.methods
+  const tx = await thePoolz.multiSenderContract?.contract.methods
     .MultiSendERC20(tokenAddress, recipients, stringAmounts)
     .send({ from: senderAccount, value: value});
+  return tx;
 }
 
 export const truncateAddress = (address: string) => `${address.substring(0, 6)}...${address.substring(address.length - 4)}`;
