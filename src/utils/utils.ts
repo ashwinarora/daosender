@@ -1,25 +1,11 @@
 import BigNumber from "bignumber.js";
-import Web3 from "web3";
-import ERC20 from "../data/ERC20.json";
-import MultiSender from "../data/MultiSender.json";
-import Whitelist from "../data/WhiteList.json";
 import { IWhitelistInfo } from "../pages/Home";
-
-export interface ITokenData {
-  name: string;
-  symbol: string;
-  address: string;
-  decimals: number;
-}
-
-const getContract = (web3: Web3, abi: any, address: string) => {
-  return new web3.eth.Contract(abi, address);
-};
+import { IERC20Info, IThePoolzInterface, UINT_MINUS_ONE } from "@poolzfinance/reacthelper";
 
 export const zeroAdddress = "0x0000000000000000000000000000000000000000"
 
 export const toHumanNumber = (value: BigNumber, decimals: number = 18): string => {
-  const numString = value.dividedBy(new BigNumber(10).pow(decimals)).toString();
+  const numString = value.dividedBy(new BigNumber(10).pow(decimals)).toFixed();
   return new Intl.NumberFormat("en-US", {
     maximumFractionDigits: 18,
   }).format(parseFloat(numString));
@@ -30,31 +16,21 @@ export const toRealNumber = (value: string, decimals: number = 18): BigNumber =>
 }
 
 export const fetchTokenData = async (
-  web3: Web3,
+  thePoolz: IThePoolzInterface,
   tokenAddress: string
-): Promise<ITokenData> => {
+): Promise<IERC20Info> => {
   try {
-    console.log(tokenAddress)
     if(tokenAddress === zeroAdddress) {
+      const chainInfo = await thePoolz.getChaincoinInfo()
       return {
-        name: "ETH",
-        symbol: "ETH",
+        name: chainInfo?.nativeCurrency.name,
+        symbol: chainInfo?.nativeCurrency.symbol,
         address: zeroAdddress,
-        decimals: 18,
-      };
+        decimals: chainInfo?.nativeCurrency.decimals ?? 18,
+      }
     }
-    const tokenContract = getContract(web3, ERC20.abi, tokenAddress);
-
-    const name = await tokenContract.methods.name().call();
-    const symbol = await tokenContract.methods.symbol().call();
-    const decimals = await tokenContract.methods.decimals().call();
-
-    return {
-      name,
-      symbol,
-      address: tokenAddress,
-      decimals: parseInt(decimals),
-    };
+    const token = await thePoolz.ERC20Info(tokenAddress);
+    return token;
   } catch (error) {
     throw new Error(
       "Invalid token address or the contract does not comply with ERC20 standards."
@@ -63,18 +39,16 @@ export const fetchTokenData = async (
 };
 
 export const fetchUserBalance = async (
-  web3: Web3,
+  thePoolz: IThePoolzInterface,
   tokenAddress: string,
-  userAccount: string
+  userAddress: string
 ): Promise<BigNumber> => {
   try {
     if(tokenAddress === zeroAdddress) {
-      const balance = await web3.eth.getBalance(userAccount);
-      return new BigNumber(balance);
+      return new BigNumber(thePoolz.balance)
     }
-    const tokenContract = getContract(web3, ERC20.abi, tokenAddress);
-    const balance = await tokenContract.methods.balanceOf(userAccount).call();
-    return new BigNumber(balance);
+    const balance = await thePoolz.ERC20Balance(tokenAddress, userAddress);
+    return new BigNumber(balance)
   } catch (error) {
     throw new Error(
       "Failed to fetch balance. Make sure you are connected to the correct network."
@@ -82,10 +56,9 @@ export const fetchUserBalance = async (
   }
 };
 
-export const fetchTokenAllowance = async (web3: Web3, tokenAddress: string, ownerAddress: string, spenderAddress: string): Promise<BigNumber> => {
+export const fetchTokenAllowance = async (thePoolz: IThePoolzInterface, tokenAddress: string, ownerAddress: string, spenderAddress: string): Promise<BigNumber> => {
   try {
-    const tokenContract = getContract(web3, ERC20.abi, tokenAddress);
-    const allowance = await tokenContract.methods.allowance(ownerAddress, spenderAddress).call();
+    const allowance = await thePoolz.ERC20Allowance(tokenAddress, ownerAddress, spenderAddress);
     return new BigNumber(allowance);
   } catch (error) {
     console.error("An error occurred:", error);
@@ -95,23 +68,19 @@ export const fetchTokenAllowance = async (web3: Web3, tokenAddress: string, owne
   }
 }
 
-export const sendMaxApproval = async (web3: Web3,tokenAddress: string, ownerAddress: string, spenderAddress: string): Promise<void> => {
-  const tokenContract = getContract(web3, ERC20.abi, tokenAddress);
-  const maxApproval = '115792089237316195423570985008687907853269984665640564039457584007913129639935';
+export const sendMaxApproval = async (thePoolz: IThePoolzInterface, tokenAddress: string, ownerAddress: string, spenderAddress: string): Promise<void> => {
   try {
-    await tokenContract.methods
-      .approve(spenderAddress, maxApproval)
-      .send({ from: ownerAddress });
+    await thePoolz.ERC20Approve(tokenAddress, ownerAddress, spenderAddress, UINT_MINUS_ONE)
   } catch (error) {
     console.error("An error occurred:", error);
   }
 };
 
-export const fetchWhitelistInfo = async (web3: Web3, msAddress: string): Promise<IWhitelistInfo> => {
+export const fetchMultiSenderWhitelistInfo = async (thePoolz: IThePoolzInterface): Promise<IWhitelistInfo> => {
   try {
-    const msContract = getContract(web3, MultiSender.abi, msAddress);
-    const whitelistAddress = await msContract.methods.WhiteListAddress().call();
-    const whitelistId = await msContract.methods.WhiteListId().call();
+    
+    const whitelistAddress = await thePoolz.multiSenderContract?.contract.methods.WhiteListAddress().call();
+    const whitelistId = await thePoolz.multiSenderContract?.contract.methods.WhiteListId().call();
     return {
       address: whitelistAddress,
       id: whitelistId
@@ -124,10 +93,12 @@ export const fetchWhitelistInfo = async (web3: Web3, msAddress: string): Promise
   }
 }
 
-export const fetchWhitelistAllowance = async (web3: Web3, whitelistAddress: string, userAccount: string, whitelistId: string): Promise<BigNumber> => {
+export const fetchWhitelistAllowance = async (thePoolz: IThePoolzInterface, whitelistAddress: string, userAccount: string, whitelistId: string): Promise<BigNumber> => {
   try {
-    const whitelistContract = getContract(web3, Whitelist.abi, whitelistAddress);
-    const allowance = await whitelistContract.methods.Check(userAccount, whitelistId).call();
+    if(thePoolz.CWhiteList?.address !== whitelistAddress) {
+      throw new Error("Different Whitelist Addresses found on-chain and config")
+    }
+    const allowance = await thePoolz.CWhiteList?.contract.methods.Check(userAccount, whitelistId).call();
     return new BigNumber(allowance);
   } catch (error) {
     console.log(error)
@@ -137,11 +108,10 @@ export const fetchWhitelistAllowance = async (web3: Web3, whitelistAddress: stri
   }
 }
 
-export const fetchFeeTokenData = async (web3: Web3, msAddress: string): Promise<ITokenData> => {
+export const fetchFeeTokenData = async (thePoolz: IThePoolzInterface): Promise<IERC20Info> => {
   try {
-    const msContract = getContract(web3, MultiSender.abi, msAddress);
-    const feeTokenAddress = await msContract.methods.FeeToken().call();
-    return await fetchTokenData(web3, feeTokenAddress);
+    const feeTokenAddress = await thePoolz.multiSenderContract?.contract.methods.FeeToken().call();
+    return await fetchTokenData(thePoolz, feeTokenAddress);
   } catch (error) {
     console.log(error)
     throw new Error(
@@ -150,10 +120,9 @@ export const fetchFeeTokenData = async (web3: Web3, msAddress: string): Promise<
   }
 }
 
-export const fetchMsFee = async (web3: Web3, msAddress: string): Promise<BigNumber> => {
+export const fetchMsFee = async (thePoolz: IThePoolzInterface): Promise<BigNumber> => {
   try {
-    const msContract = getContract(web3, MultiSender.abi, msAddress);
-    const fee = await msContract.methods.Fee().call();
+    const fee = await thePoolz.multiSenderContract?.contract.methods.Fee().call();
     return new BigNumber(fee);
   } catch (error) {
     console.log(error)
@@ -163,10 +132,9 @@ export const fetchMsFee = async (web3: Web3, msAddress: string): Promise<BigNumb
   }
 }
 
-export const fetchMsUserLimit = async (web3: Web3, msAddress: string): Promise<BigNumber> => {
+export const fetchMsUserLimit = async (thePoolz: IThePoolzInterface): Promise<BigNumber> => {
   try {
-    const msContract = getContract(web3, MultiSender.abi, msAddress);
-    const userLimit = await msContract.methods.UserLimit().call();
+    const userLimit = await thePoolz.multiSenderContract?.contract.methods.UserLimit().call();
     return new BigNumber(userLimit);
   } catch (error) {
     console.log(error)
@@ -178,17 +146,18 @@ export const fetchMsUserLimit = async (web3: Web3, msAddress: string): Promise<B
 
 
 export const MultiSend = async (
-  web3: Web3,
-  msAddress: string,
+  thePoolz: IThePoolzInterface,
   tokenAddress: string,
   recipients: string[],
   amounts: BigNumber[],
   senderAccount: string,
   {value}: {value?: string}
-): Promise<void> => {
-  const msContract = getContract(web3, MultiSender.abi, msAddress);
+) => {
   const stringAmounts = amounts.map((amount) => amount.toString(10));
-  await msContract.methods
+  const tx = await thePoolz.multiSenderContract?.contract.methods
     .MultiSendERC20(tokenAddress, recipients, stringAmounts)
     .send({ from: senderAccount, value: value});
+  return tx;
 }
+
+export const truncateAddress = (address: string) => `${address.substring(0, 6)}...${address.substring(address.length - 4)}`;

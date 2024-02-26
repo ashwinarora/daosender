@@ -1,11 +1,22 @@
-import Web3Provider from "../context/Web3Provider"
+import { Routes, Route } from "react-router-dom"
 import Home from "./Home"
+import Unisat from "./Unisat"
+import Navbar from "../components/Navbar"
+import { ThePoolzProvider } from "@poolzfinance/reacthelper";
 
 function App() {
   return (
-    <Web3Provider>
-      <Home />
-    </Web3Provider>
+    <Routes>
+      <Route key="home" path="/" element={
+        <ThePoolzProvider>
+          <Navbar />
+          <Home />
+        </ThePoolzProvider>
+      } />
+      <Route key="unisat" path="/unisat" element={
+        <Unisat />
+      } />
+    </Routes>
   )
 }
 

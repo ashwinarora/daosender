@@ -1,3 +1,4 @@
+@import '@poolzfinance/csvhandler/dist/style.css';
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -21,7 +22,7 @@
 }
 
 .main-button {
-  @apply bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 w-96 rounded flex items-center justify-center;
+  @apply bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 w-full rounded flex items-center justify-center;
 }
 
 /* debug border */
