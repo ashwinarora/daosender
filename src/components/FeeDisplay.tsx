@@ -1,13 +1,13 @@
 import BigNumber from 'bignumber.js';
-import { ITokenData, toHumanNumber } from '../utils/utils';
+import { toHumanNumber } from '../utils/utils';
+import { IERC20Info } from '@poolzfinance/reacthelper';
 
 interface FeeDisplayProps {
   balance: BigNumber;
   credits: BigNumber;
   msFee: BigNumber;
-  token?: ITokenData
+  token?: IERC20Info
 }
-
 
 const FeeDisplay: React.FC<FeeDisplayProps> = ({ balance, credits, msFee, token }) => {
   const feeToPay = msFee.minus(credits).isNegative() ? new BigNumber(0) : msFee.minus(credits);
