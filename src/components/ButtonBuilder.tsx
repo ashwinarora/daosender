@@ -14,7 +14,7 @@ import TxButton from "./TxButton";
 import { IRow } from "@poolzfinance/csvhandler";
 import { IERC20Info, useThePoolz } from "@poolzfinance/reacthelper";
 
-interface IButtonBuilderProps {
+export interface IButtonBuilderProps {
   rows: IRow[];
   token: IERC20Info | null;
   totalAmount: BigNumber;
@@ -46,6 +46,7 @@ const ButtonBuilder = ({
   const { account: address } = thePoolz;
 
   useEffect(() => {
+    // console.log("####")
     getUserLimit()
     getTokenAllowance(token).then((allowance) => {
       setTokenAllowance(new BigNumber(allowance ? allowance : 0))
@@ -56,7 +57,9 @@ const ButtonBuilder = ({
   }, [feeToken, token, thePoolz]);
 
   const getUserLimit = async () => {
+    if (!thePoolz) return;
     const limit = await fetchMsUserLimit(thePoolz)
+    // console.log(limit)
     setUserLimit(limit)
   }
 
@@ -71,6 +74,7 @@ const ButtonBuilder = ({
       address,
       thePoolz.multiSenderContract.address
     );
+    // console.log(allowance.toString())
     return allowance
   }
 
@@ -94,12 +98,13 @@ const ButtonBuilder = ({
   };
 
   const multiSendIndex = async (index: number) => {
+    console.log("multisending")
     if (!token) return;
     if (!address) return;
     setIsLoading(true);
     const rowsOfIndex: IRow[] = getRowsByIndex(rows, index, userLimit.toNumber())
     const feeToPay = fee.minus(credits).isNegative() ? new BigNumber(0) : fee.minus(credits);
-    const tx = await MultiSend(
+    await MultiSend(
       thePoolz,
       token.address,
       rowsOfIndex.map((row) => row.address),
@@ -107,12 +112,12 @@ const ButtonBuilder = ({
       address,
       {value: feeToken?.address === zeroAdddress ? feeToPay.toFixed(0) : "0"}
     );
-    console.log(tx)
-    setTxReceipts((old) => {
-      const newMap = new Map(old);
-      newMap.set(index, tx.transactionHash);
-      return newMap;
-    })
+    // setTxReceipts((old) => {
+    //   if(!tx) return old;
+    //   const newMap = new Map(old);
+    //   newMap.set(index, tx.transactionHash);
+    //   return newMap;
+    // })
     setIsLoading(false);
   }
 
@@ -177,7 +182,7 @@ const ButtonBuilder = ({
     const buttonsArray = Array.from({ length: numberOfButtons }, (_, index) => index + 1)
 
     return (
-      <div className="flex flex-col space-y-5 w-full">
+      <div className="flex flex-col space-y-5 w-full" data-testid="buttons-container">
         {
          buttonsArray.map((buttonNumber) => {
           const rowsOfIndex: IRow[] = getRowsByIndex(rows, buttonNumber, userLimit.toNumber())
@@ -187,6 +192,7 @@ const ButtonBuilder = ({
               <TxButton
                 asyncTask={async () => {
                   try {
+                    console.log("&&&&&&&&")
                     await multiSendIndex(buttonNumber)
                     return true
                   } catch (error) {
