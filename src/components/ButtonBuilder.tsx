@@ -98,13 +98,12 @@ const ButtonBuilder = ({
   };
 
   const multiSendIndex = async (index: number) => {
-    console.log("multisending")
     if (!token) return;
     if (!address) return;
     setIsLoading(true);
     const rowsOfIndex: IRow[] = getRowsByIndex(rows, index, userLimit.toNumber())
     const feeToPay = fee.minus(credits).isNegative() ? new BigNumber(0) : fee.minus(credits);
-    await MultiSend(
+    const tx = await MultiSend(
       thePoolz,
       token.address,
       rowsOfIndex.map((row) => row.address),
@@ -112,12 +111,13 @@ const ButtonBuilder = ({
       address,
       {value: feeToken?.address === zeroAdddress ? feeToPay.toFixed(0) : "0"}
     );
-    // setTxReceipts((old) => {
-    //   if(!tx) return old;
-    //   const newMap = new Map(old);
-    //   newMap.set(index, tx.transactionHash);
-    //   return newMap;
-    // })
+    setTxReceipts((old) => {
+      console.log(tx)
+      if(!tx) return old;
+      const newMap = new Map(old);
+      newMap.set(index, tx.transactionHash);
+      return newMap;
+    })
     setIsLoading(false);
   }
 
@@ -192,7 +192,6 @@ const ButtonBuilder = ({
               <TxButton
                 asyncTask={async () => {
                   try {
-                    console.log("&&&&&&&&")
                     await multiSendIndex(buttonNumber)
                     return true
                   } catch (error) {

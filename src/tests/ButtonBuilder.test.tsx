@@ -6,16 +6,20 @@ import ButtonBuilder, { IButtonBuilderProps } from "../components/ButtonBuilder"
 import { toHumanNumber } from "../utils/utils.ts";
 import * as UtilsModule from "../utils/utils.ts";
 import userEvent from '@testing-library/user-event'
+import { act } from "react-dom/test-utils";
 
-const allRows = getRandomRows(500);
+const targetRows = 500;
+const allRows = getRandomRows(targetRows);
 const userAddress = getRandomAddress();
 const multiSenderAddress = getRandomAddress();
-const userLimit = getRandomNumberInRange(50, 300)
+const userLimit = getRandomNumberInRange(Math.floor(targetRows * 0.1), Math.floor(targetRows * 0.6))
+const tokenAddress = getRandomAddress()
+const feeAddress = getRandomAddress()
 
 const builderProps: IButtonBuilderProps = {
   rows: allRows,
   token: {
-    address: getRandomAddress(),
+    address: tokenAddress,
     decimals: 18,
     name: "TestToken",
     symbol: "TT"
@@ -23,7 +27,7 @@ const builderProps: IButtonBuilderProps = {
   totalAmount: getTotalOfRows(allRows),
   tokenBalance: getTotalOfRows(allRows).multipliedBy(2),
   feeToken: {
-    address: getRandomAddress(),
+    address: feeAddress,
     decimals: 18,
     name: "FeeToken",
     symbol: "FT"
@@ -95,15 +99,29 @@ describe("ButtonBuilder", () => {
     const container = screen.getByTestId("buttons-container")
     const spy = vi.spyOn(UtilsModule, "MultiSend")
     spy.mockImplementation(async () => {
-      return 5
+      return "0x1234567890"
     })
     for (let i = 0; i < buttonNeeded; i++) {
-      console.log(i)
       const button = container.children[i]
-      screen.debug(button.children[0])
-      await userEvent.click(button.children[0])
-      screen.debug()
+      const rowRange = getRangeOfRows(allRows, i * userLimit, (i + 1) * userLimit)
+      act(async () => {
+        await userEvent.click(button.children[0])
+      })
       expect(spy).toHaveBeenCalled()
+      expect(spy).toHaveBeenCalledWith(
+        {
+          account: userAddress,
+          multiSenderContract: {
+            address: multiSenderAddress,
+          }
+        },
+        tokenAddress,
+        rowRange.map((row) => row.address),
+        rowRange.map((row) => row.amount),
+        userAddress,
+        {value: "0"}
+      )
     }
+    expect(spy).toHaveBeenCalledTimes(buttonNeeded)
   })
 });
