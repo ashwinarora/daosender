@@ -74,6 +74,6 @@ describe("TokenInput", () => {
     expect(input).toHaveValue(tokenAddress);
     expect(screen.getByText("TestToken")).toBeInTheDocument();
     expect(screen.getByText(`${tokenDecimal} Decimals`)).toBeInTheDocument();
-    expect(screen.getByText(`${toHumanNumber(userBalance)} TT`)).toBeInTheDocument();
+    expect(screen.getByText(`${toHumanNumber(userBalance, tokenDecimal)} TT`)).toBeInTheDocument();
   })
 })

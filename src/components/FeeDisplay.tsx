@@ -13,7 +13,7 @@ const FeeDisplay: React.FC<FeeDisplayProps> = ({ balance, credits, msFee, token 
   const feeToPay = msFee.minus(credits).isNegative() ? new BigNumber(0) : msFee.minus(credits);
 
   return (
-    <div className="mt-12">
+    <div className="mt-12" data-testid="fee-display">
       <div className="grid grid-cols-2 gap-4">
         <div className="p-4 border rounded-lg shadow-md border-b-4 border-b-sky-300">
           <p className="text-2xl text-right">{toHumanNumber(balance, token?.decimals)} {token?.symbol}</p>
