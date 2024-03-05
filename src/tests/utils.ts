@@ -32,10 +32,6 @@ export const getTotalOfRows = (rows: IRow[]): BigNumber => {
   return rows.reduce((acc, row) => acc.plus(row.amount), new BigNumber(0));
 }
 
-// export const getTotalOfRowRange = (rows: IRow[], start: number, end: number): BigNumber => {
-//   return rows.slice(start, end).reduce((acc, row) => acc.plus(row.amount), new BigNumber(0));
-// }
-
 export const getRangeOfRows = (rows: IRow[], start: number, end: number): IRow[] => {
   return rows.slice(start, end);
 }
