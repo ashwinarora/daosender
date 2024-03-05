@@ -1,27 +1,47 @@
-# React + TypeScript + Vite
+# DaoSender
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Visit [daosender.com](https://daosender.com/)
 
-Currently, two official plugins are available:
+DaoSender is designed to facilitate the sending of ERC20 tokens to multiple addresses simultaneously across various blockchain networks. This project is live on the following blockchain networks:
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+- Ethereum (ETH)
+- Binance Smart Chain (BSC)
+- Polygon
+- Neon
+- Telos
+- ArbitriumOne
 
-## Expanding the ESLint configuration
 
-If you are developing a production application, we recommend updating the configuration to enable type aware lint rules:
 
-- Configure the top-level `parserOptions` property like this:
+## Getting Started
 
-```js
-   parserOptions: {
-    ecmaVersion: 'latest',
-    sourceType: 'module',
-    project: ['./tsconfig.json', './tsconfig.node.json'],
-    tsconfigRootDir: __dirname,
-   },
-```
+To run the project locally, follow these steps:
 
-- Replace `plugin:@typescript-eslint/recommended` to `plugin:@typescript-eslint/recommended-type-checked` or `plugin:@typescript-eslint/strict-type-checked`
-- Optionally add `plugin:@typescript-eslint/stylistic-type-checked`
-- Install [eslint-plugin-react](https://github.com/jsx-eslint/eslint-plugin-react) and add `plugin:react/recommended` & `plugin:react/jsx-runtime` to the `extends` list
+1. Clone this repository to your local machine:
+
+    ```bash
+    git clone https://github.com/The-Poolz/dao-sender.git
+    ```
+
+2. Navigate to the project directory:
+
+    ```bash
+    cd DaoSender
+    ```
+
+3. Install dependencies using [pnpm](https://pnpm.io/):
+
+    ```bash
+    pnpm install
+    ```
+
+4. Run the project:
+
+    ```bash
+    pnpm dev
+    ```
+5. Build the project:
+
+    ```bash
+    pnpm build
+    ```
