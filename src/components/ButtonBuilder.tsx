@@ -46,7 +46,6 @@ const ButtonBuilder = ({
   const { account: address } = thePoolz;
 
   useEffect(() => {
-    // console.log("####")
     getUserLimit()
     getTokenAllowance(token).then((allowance) => {
       setTokenAllowance(new BigNumber(allowance ? allowance : 0))
@@ -59,7 +58,6 @@ const ButtonBuilder = ({
   const getUserLimit = async () => {
     if (!thePoolz) return;
     const limit = await fetchMsUserLimit(thePoolz)
-    // console.log(limit)
     setUserLimit(limit)
   }
 
@@ -74,7 +72,6 @@ const ButtonBuilder = ({
       address,
       thePoolz.multiSenderContract.address
     );
-    // console.log(allowance.toString())
     return allowance
   }
 
@@ -112,7 +109,6 @@ const ButtonBuilder = ({
       {value: feeToken?.address === zeroAdddress ? feeToPay.toFixed(0) : "0"}
     );
     setTxReceipts((old) => {
-      console.log(tx)
       if(!tx) return old;
       const newMap = new Map(old);
       newMap.set(index, tx.transactionHash);
