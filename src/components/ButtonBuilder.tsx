@@ -200,7 +200,7 @@ const ButtonBuilder = ({
                 }}
                 overrideStyles="main-button relative"
               >
-                {`Send ${toHumanNumber(totalAmount)} ${token?.symbol} to ${rowsOfIndex.length} Addresses`} {`${buttonNumber}/${numberOfButtons}`}
+                {`Send ${toHumanNumber(totalAmount, token?.decimals)} ${token?.symbol} to ${rowsOfIndex.length} Addresses`} {`${buttonNumber}/${numberOfButtons}`}
               </TxButton>
               {
                 txReceipts.has(buttonNumber) && 
