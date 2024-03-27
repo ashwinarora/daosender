@@ -1,15 +1,17 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
-import { getRandomAddress, getRandomNumberInRange, getRandomRows, getRangeOfRows, getTotalOfRows } from "./utils";
+import { getRandomAddress, getRandomNumberInRange, getRangeOfRows, getTotalOfRows } from "./utils";
 import BigNumber from "bignumber.js";
 import ButtonBuilder, { IButtonBuilderProps } from "../components/ButtonBuilder";
 import { toHumanNumber } from "../utils/utils.ts";
 import * as UtilsModule from "../utils/utils.ts";
 import userEvent from '@testing-library/user-event'
 import { act } from "react-dom/test-utils";
+import mockData from "./mockData.json"
+import { IRow } from "@poolzfinance/csvhandler";
 
 const targetRows = 500;
-const allRows = getRandomRows(targetRows);
+const allRows: IRow[] = mockData.map(r => ({...r,  amount: new BigNumber(r.amount)})).splice(0, targetRows);
 const userAddress = getRandomAddress();
 const multiSenderAddress = getRandomAddress();
 const userLimit = getRandomNumberInRange(Math.floor(targetRows * 0.1), Math.floor(targetRows * 0.6))
