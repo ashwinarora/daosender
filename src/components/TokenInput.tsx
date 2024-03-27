@@ -3,7 +3,7 @@ import BigNumber from "bignumber.js";
 import { fetchTokenData, fetchUserBalance, toHumanNumber } from "../utils/utils";
 import { IERC20Info, useThePoolz } from "@poolzfinance/reacthelper";
 
-interface ITokenInputProps {
+export interface ITokenInputProps {
   tokenAddress: string;
   setTokenAddress: React.Dispatch<React.SetStateAction<string>>;
   tokenData: IERC20Info | null;
@@ -52,7 +52,7 @@ const TokenInput = ({
   }, [tokenAddress]);
 
   return (
-    <div className="flex flex-col justify-start w-full mx-auto text-lg mt-24">
+    <div className="flex flex-col justify-start w-full mx-auto text-lg mt-24" data-testid="token-input">
       <div className="flex justify-between">
         <h2>{"Input Token Addrress"}</h2>
         {tokenData && balance && (

@@ -14,7 +14,7 @@ import TxButton from "./TxButton";
 import { IRow } from "@poolzfinance/csvhandler";
 import { IERC20Info, useThePoolz } from "@poolzfinance/reacthelper";
 
-interface IButtonBuilderProps {
+export interface IButtonBuilderProps {
   rows: IRow[];
   token: IERC20Info | null;
   totalAmount: BigNumber;
@@ -56,6 +56,7 @@ const ButtonBuilder = ({
   }, [feeToken, token, thePoolz]);
 
   const getUserLimit = async () => {
+    if (!thePoolz) return;
     const limit = await fetchMsUserLimit(thePoolz)
     setUserLimit(limit)
   }
@@ -107,8 +108,8 @@ const ButtonBuilder = ({
       address,
       {value: feeToken?.address === zeroAdddress ? feeToPay.toFixed(0) : "0"}
     );
-    console.log(tx)
     setTxReceipts((old) => {
+      if(!tx) return old;
       const newMap = new Map(old);
       newMap.set(index, tx.transactionHash);
       return newMap;
@@ -177,7 +178,7 @@ const ButtonBuilder = ({
     const buttonsArray = Array.from({ length: numberOfButtons }, (_, index) => index + 1)
 
     return (
-      <div className="flex flex-col space-y-5 w-full">
+      <div className="flex flex-col space-y-5 w-full" data-testid="buttons-container">
         {
          buttonsArray.map((buttonNumber) => {
           const rowsOfIndex: IRow[] = getRowsByIndex(rows, buttonNumber, userLimit.toNumber())

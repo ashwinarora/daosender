@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react"
-import Navbar from "../components/Navbar"
 import TokenInput from "../components/TokenInput"
 import { fetchFeeTokenData, fetchMsFee, fetchUserBalance, fetchWhitelistAllowance, fetchMultiSenderWhitelistInfo, zeroAdddress } from "../utils/utils"
 import BigNumber from "bignumber.js"
@@ -34,13 +33,18 @@ const Home = () => {
       setWhitelistInfo(info)
     }
     const fetchFeeToken = async () => {
+      if(!thePoolz) return
       if(!address) return
-      const token = await fetchFeeTokenData(thePoolz)
-      const balance = await fetchUserBalance(thePoolz, token.address, address)
-      const fees = await fetchMsFee(thePoolz)
-      setFeeBalance(balance)
-      setFeeToken(token)
-      setFee(fees)
+      try {
+        const token = await fetchFeeTokenData(thePoolz)
+        const balance = await fetchUserBalance(thePoolz, token.address, address)
+        const fees = await fetchMsFee(thePoolz)
+        setFeeBalance(balance)
+        setFeeToken(token)
+        setFee(fees)
+      } catch (error) {
+        console.error(error)
+      }
     }
     fetchWhitelist()
     fetchFeeToken()
@@ -59,43 +63,40 @@ const Home = () => {
   }, [whitelistInfo])
   
   return (
-    <>
-      <Navbar />
-      <div className="mx-auto w-10/12 lg:w-8/12 2xl:w-6/12">
-        <TokenInput
-          tokenAddress={tokenAddress}
-          setTokenAddress={setTokenAddress}
-          tokenData={tokenData}
-          setTokenData={setTokenData}
-          balance={tokenBalance}
-          setBalance={setTokenBalance}
-          />
-        <CSVHandler 
-          rows={rows}
-          setRows={setRows}
-          isDeletable={true}
-          isEditable={true}
-          tokenDecimal={tokenData?.decimals}
+    <div className="mx-auto w-10/12 lg:w-8/12 2xl:w-6/12">
+      <TokenInput
+        tokenAddress={tokenAddress}
+        setTokenAddress={setTokenAddress}
+        tokenData={tokenData}
+        setTokenData={setTokenData}
+        balance={tokenBalance}
+        setBalance={setTokenBalance}
         />
-        <FeeDisplay
-          balance={feeBalance}
-          credits={credits}
-          msFee={fee}
-          token={feeToken}
-          />
-        <ButtonBuilder
-          rows={rows}
-          token={tokenData}
-          totalAmount={totalAmount}
-          tokenBalance={tokenBalance}
-          feeToken={feeToken}
-          fee={fee}
-          feeBalance={feeBalance}
-          credits={credits}
-          whitelist={whitelistInfo}
-          />
-      </div>
-    </>
+      <CSVHandler 
+        rows={rows}
+        setRows={setRows}
+        isDeletable={true}
+        isEditable={true}
+        tokenDecimal={tokenData?.decimals}
+      />
+      <FeeDisplay
+        balance={feeBalance}
+        credits={credits}
+        msFee={fee}
+        token={feeToken}
+        />
+      <ButtonBuilder
+        rows={rows}
+        token={tokenData}
+        totalAmount={totalAmount}
+        tokenBalance={tokenBalance}
+        feeToken={feeToken}
+        fee={fee}
+        feeBalance={feeBalance}
+        credits={credits}
+        whitelist={whitelistInfo}
+        />
+    </div>
   )
 }
 
