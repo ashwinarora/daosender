@@ -6,6 +6,7 @@ import FeeDisplay from "../components/FeeDisplay"
 import ButtonBuilder from "../components/ButtonBuilder"
 import CSVHandler, {IRow, useRowsTotal } from "@poolzfinance/csvhandler"
 import { IERC20Info, useThePoolz } from "@poolzfinance/reacthelper"
+import Example from "../components/Example"
 
 export interface IWhitelistInfo {
   address: string,
@@ -71,7 +72,7 @@ const Home = () => {
         setTokenData={setTokenData}
         balance={tokenBalance}
         setBalance={setTokenBalance}
-        />
+      />
       <CSVHandler 
         rows={rows}
         setRows={setRows}
@@ -79,12 +80,13 @@ const Home = () => {
         isEditable={true}
         tokenDecimal={tokenData?.decimals}
       />
+      <Example />
       <FeeDisplay
         balance={feeBalance}
         credits={credits}
         msFee={fee}
         token={feeToken}
-        />
+      />
       <ButtonBuilder
         rows={rows}
         token={tokenData}
@@ -95,7 +97,7 @@ const Home = () => {
         feeBalance={feeBalance}
         credits={credits}
         whitelist={whitelistInfo}
-        />
+      />
     </div>
   )
 }

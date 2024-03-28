@@ -1,0 +1,99 @@
+import React, { useState, useRef, useEffect } from "react";
+import CSVDownloader from "./CSVDownloader";
+
+const Example: React.FC = () => {
+  const [isModalOpen, setModalOpen] = useState<boolean>(false);
+  const modalRef = useRef<HTMLDivElement>(null);
+
+  const sampleData = [
+    {
+      address: "0x650eb132b844cecb756819f163e084d76ef23379",
+      amount: 32.74861297,
+    },
+    {
+      address: "0x73c539605bfb46700b9a20b022a06690fda17e8f",
+      amount: 125.9799094,
+    },
+    {
+      address: "0x91a20bc7a20703b301442f6d766c9a3e3bc7f698",
+      amount: 8.392687722,
+    },
+    {
+      address: "0x02efd6198ac0aa382558f7b92f472af62fc98759",
+      amount: 198.0337902,
+    },
+    {
+      address: "0xe8893d0a2901d2fd9aed2a1c16fb8d97c1a0a5b0",
+      amount: 60.61372376,
+    },
+  ];
+
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (
+        modalRef.current &&
+        !modalRef.current.contains(event.target as Node)
+      ) {
+        setModalOpen(false);
+      }
+    }
+
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  return (
+    <div className="my-2 text-right">
+      <button
+        onClick={() => setModalOpen(true)}
+        className="cursor-pointer underline italic"
+      >
+        View Example
+      </button>
+
+      {isModalOpen && (
+        <div
+          className="fixed inset-0 bg-black bg-opacity-50 overflow-y-auto h-full w-full z-20"
+          id="my-modal"
+        >
+          <div
+            ref={modalRef}
+            className="flex flex-col items-center relative text-left top-40 bg-blue-200 mx-auto border w-5/12 shadow-lg rounded-md p-10"
+          >
+            <div className="text-xl w-full">Example(address,amount)</div>
+            <div className="bg-white w-full rounded-lg h-auto m-2 p-2">
+              {
+                sampleData.map((data, index) => (
+                  <div key={index} className="flex justify-between">
+                    <div>{data.address},{data.amount}</div>
+                  </div>
+                ))
+              }
+            </div>
+            <div className="w-full">
+              <CSVDownloader
+                data={sampleData.map(data => [data.address, data.amount])}
+                fileName="example"
+                headers={["Address", "Amount"]}
+                text="Download Example CSV"
+                classes="p-2 mt-2 bg-blue-500 text-white rounded-md w-full cursor-pointer hover:bg-blue-700"
+              />
+              <button
+                onClick={() => {
+                  navigator.clipboard.writeText(
+                    sampleData.map(data => [data.address, data.amount]).join("\n")
+                  );
+                }}
+                className="p-2 mt-2 bg-blue-500 text-white rounded-md w-full cursor-pointer hover:bg-blue-700"
+              >
+                Copy CSV 📋
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default Example;
