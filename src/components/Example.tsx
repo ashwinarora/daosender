@@ -1,7 +1,12 @@
-import React, { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect } from "react";
 import CSVDownloader from "./CSVDownloader";
 
-const Example: React.FC = () => {
+interface IExampleProps {
+  displayText: string;
+  classes: string;
+}
+
+const Example = ({displayText, classes}: IExampleProps) => {
   const [isModalOpen, setModalOpen] = useState<boolean>(false);
   const modalRef = useRef<HTMLDivElement>(null);
 
@@ -43,12 +48,12 @@ const Example: React.FC = () => {
   }, []);
 
   return (
-    <div className="my-2 text-right">
+    <div className={classes}>
       <button
         onClick={() => setModalOpen(true)}
         className="cursor-pointer underline italic"
       >
-        View Example
+        {displayText}
       </button>
 
       {isModalOpen && (
@@ -60,7 +65,7 @@ const Example: React.FC = () => {
             ref={modalRef}
             className="flex flex-col items-center relative text-left top-40 bg-blue-200 mx-auto border w-5/12 shadow-lg rounded-md p-10"
           >
-            <div className="text-xl w-full">Example(address,amount)</div>
+            <div className="text-xl w-full">Example(address,amount): To utilize the tool, simply enter the wallet address in "Column A" and the token airdrop amount in "Column B".</div>
             <div className="bg-white w-full rounded-lg h-auto m-2 p-2">
               {
                 sampleData.map((data, index) => (

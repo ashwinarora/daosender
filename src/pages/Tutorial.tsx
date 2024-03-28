@@ -1,3 +1,5 @@
+import Example from "../components/Example";
+
 const Tutorial = () => {
   return (
     <div className="mx-auto mt-24 mb-36  w-10/12 lg:w-8/12 2xl:w-6/12">
@@ -13,7 +15,7 @@ const Tutorial = () => {
       <div className="mb-8 p-4 border-l-4 border-blue-500 shadow">
         <h2 className="text-3xl font-semibold mb-3 text-blue-800">Prepare Data</h2>
         <ol className="list-decimal pl-5 space-y-2">
-          <li className="text-lg text-gray-700">Prepare the Data in the correct format</li>
+          <li className="text-lg text-gray-700">Prepare the Data in the correct format. <Example displayText="Click here to see the Format" classes="inline" /></li>
           <li className="text-lg text-gray-700">Click to upload, Drag n Drop or simply copy the data and click the Paste button</li>
           <li className="text-lg text-gray-700">Verify the uploaded data</li>
           <li className="text-lg text-gray-700">If needed, the option to edit and delete individual rows is available.</li>

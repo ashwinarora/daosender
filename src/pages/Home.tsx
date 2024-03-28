@@ -80,7 +80,10 @@ const Home = () => {
         isEditable={true}
         tokenDecimal={tokenData?.decimals}
       />
-      <Example />
+      <Example
+        displayText="Example Data"
+        classes="mt-2 text-right"
+      />
       <FeeDisplay
         balance={feeBalance}
         credits={credits}
