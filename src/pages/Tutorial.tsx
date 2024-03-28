@@ -1,9 +1,49 @@
+import { AVAILABLE_CHAINS, useThePoolz } from "@poolzfinance/reacthelper";
 import Example from "../components/Example";
+import { useEffect, useState } from "react";
 
 const Tutorial = () => {
+
+  const [supportedChains, setSupportedChains] = useState<any[]>([]);
+  const thePoolz = useThePoolz();
+
+  useEffect(() => {
+    getSupportedChains()
+  }, [AVAILABLE_CHAINS])
+
+  const getSupportedChains = async () => {
+    const chains: string[] = []
+
+    for(const [key, value] of AVAILABLE_CHAINS){
+      let isMultiSender
+      for(const contract of Object.keys(value)) {
+        if(contract.toLowerCase().includes("multisender")) {
+          isMultiSender = true
+          break
+        }
+      }
+      if(isMultiSender) {
+        const chainName = await thePoolz.getChaincoinInfo(key)
+        chains.push(chainName?.name + " (Chain ID = " + key + ")")
+      }
+    }
+    setSupportedChains(chains)
+    console.log(chains)
+  }
+
   return (
     <div className="mx-auto mt-24 mb-36  w-10/12 lg:w-8/12 2xl:w-6/12">
       <h1 className="text-4xl font-medium mb-6 text-blue-900">DaoSend Tokens</h1>
+      <div className="mb-12 p-4 bg-blue-50 border border-blue-200 rounded-lg shadow">
+        <h2 className="text-2xl font-semibold mb-4 text-blue-800">We are Live on</h2>
+        <ul className="list-disc pl-5 space-y-2">
+          {
+            supportedChains.map((chain) => (
+              <li key={chain} className="text-lg font-medium text-gray-700">{chain}</li>
+            ))
+          }
+        </ul>
+      </div>
       <div className="mb-8 p-4 border-l-4 border-blue-500 shadow">
         <h2 className="text-3xl font-semibold mb-3 text-blue-800">Getting Ready</h2>
         <ol className="list-decimal pl-5 space-y-2">
