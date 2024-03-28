@@ -1,6 +1,7 @@
 import React, {  useEffect, useState } from 'react';
 import { useThePoolz, useConnectWallet } from "@poolzfinance/reacthelper";
 import { truncateAddress } from '../utils/utils';
+import { Link } from 'react-router-dom';
 
 const Navbar: React.FC = () => {
   const thePoolz = useThePoolz();
@@ -25,8 +26,13 @@ const Navbar: React.FC = () => {
   return (
     <div className="fixed top-0 left-0 right-0 bg-blue-500 text-white p-4">
       <div className="container mx-auto flex justify-between items-center">
-        <div className="text-2xl font-bold">
-          Dao Sender
+        <div className="flex flex-row items-center space-x-20 text-3xl">
+          <Link to="/" className='font-bold'>
+            Dao Sender
+          </Link>
+          <Link to="/tutorial" className='font-normal text-2xl'>
+            Tutorial
+          </Link>
         </div>
         <div className="flex items-center">
           {account ? (
