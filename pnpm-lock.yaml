@@ -9,8 +9,8 @@ dependencies:
     specifier: ^1.1.1
     version: 1.1.1
   '@poolzfinance/reacthelper':
-    specifier: ^1.12.5
-    version: 1.12.5(react-dom@18.2.0)(react@18.2.0)
+    specifier: ^1.12.11
+    version: 1.12.11(react-dom@18.2.0)(react@18.2.0)
   bignumber.js:
     specifier: ^9.1.2
     version: 9.1.2
@@ -1141,8 +1141,8 @@ packages:
       react-dom: 18.2.0(react@18.2.0)
     dev: false
 
-  /@poolzfinance/reacthelper@1.12.5(react-dom@18.2.0)(react@18.2.0):
-    resolution: {integrity: sha512-jH6doLpL6x5b81I3t+71rXi8vOjvD5MPM6e5LkD32JHluEXl9jWBzK9Gzl8s1dr6ApE9KJwzvX4XwraTkcrEcw==}
+  /@poolzfinance/reacthelper@1.12.11(react-dom@18.2.0)(react@18.2.0):
+    resolution: {integrity: sha512-6s62XwA0JymUEkiQsDEM9oFkCh0J7MEsyqzWcV/trwFkr06y0+Fs8nXidxQLPDoRY3PTGGzdAUENo9NQfEMGEQ==}
     peerDependencies:
       react: ^16.0.0 || ^17.0.0 || ^18.0.0
       react-dom: ^16.0.0 || ^17.0.0 || ^18.0.0

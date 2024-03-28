@@ -12,7 +12,7 @@
   },
   "dependencies": {
     "@poolzfinance/csvhandler": "^1.1.1",
-    "@poolzfinance/reacthelper": "^1.12.5",
+    "@poolzfinance/reacthelper": "^1.12.11",
     "bignumber.js": "^9.1.2",
     "bip32": "^4.0.0",
     "bitcoinjs-lib": "^6.1.5",
