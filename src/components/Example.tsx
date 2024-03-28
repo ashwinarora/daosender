@@ -7,7 +7,7 @@ interface IExampleProps {
 }
 
 const Example = ({displayText, classes}: IExampleProps) => {
-  const [isModalOpen, setModalOpen] = useState<boolean>(false);
+  const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
   const modalRef = useRef<HTMLDivElement>(null);
 
   const sampleData = [
@@ -39,7 +39,7 @@ const Example = ({displayText, classes}: IExampleProps) => {
         modalRef.current &&
         !modalRef.current.contains(event.target as Node)
       ) {
-        setModalOpen(false);
+        setIsModalOpen(false);
       }
     }
 
@@ -50,7 +50,7 @@ const Example = ({displayText, classes}: IExampleProps) => {
   return (
     <div className={classes}>
       <button
-        onClick={() => setModalOpen(true)}
+        onClick={() => setIsModalOpen(true)}
         className="cursor-pointer underline italic"
       >
         {displayText}
@@ -68,8 +68,8 @@ const Example = ({displayText, classes}: IExampleProps) => {
             <div className="text-xl w-full">Example(address,amount): To utilize the tool, simply enter the wallet address in "Column A" and the token airdrop amount in "Column B".</div>
             <div className="bg-white w-full rounded-lg h-auto m-2 p-2">
               {
-                sampleData.map((data, index) => (
-                  <div key={index} className="flex justify-between">
+                sampleData.map((data) => (
+                  <div key={JSON.stringify(data)} className="flex justify-between">
                     <div>{data.address},{data.amount}</div>
                   </div>
                 ))
