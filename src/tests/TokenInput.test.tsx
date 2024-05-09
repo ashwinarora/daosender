@@ -17,7 +17,15 @@ const userBalance = new BigNumber(getRandomNumberInRange(1, 1000)).multipliedBy(
 vi.mock("@poolzfinance/reacthelper", () => ({
   useThePoolz: vi.fn(() => ({
     account: userAddress,
-    web3: Web3
+    web3: Web3,
+    getChaincoinInfo: vi.fn(async () => ({
+      nativeCurrency: {
+        name: "Ethereum",
+        symbol: "ETH",
+        decimals: 18
+      }
+    })),
+    balance: userBalance
   }))
 }))
 
@@ -46,7 +54,14 @@ describe("TokenInput", () => {
       const [tokenData, setTokenData] = useState<IERC20Info | null>(null);
       const [balance, setBalance] = useState<BigNumber | null>(null);
   
-      return <TokenInput tokenAddress={tokenAddress} setTokenAddress={setTokenAddress} tokenData={tokenData} setTokenData={setTokenData} balance={balance} setBalance={setBalance} />;
+      return <TokenInput 
+        tokenAddress={tokenAddress}
+        setTokenAddress={setTokenAddress}
+        tokenData={tokenData}
+        setTokenData={setTokenData}
+        balance={balance}
+        setBalance={setBalance}
+      />;
     }
     render(<Wrapper />);
   })
@@ -59,9 +74,11 @@ describe("TokenInput", () => {
     expect(screen.getByText("Input Token Addrress")).toBeInTheDocument();
   })
 
-  it("should display error in case of invalid token address", () => {
+  it("should display error in case of invalid token address", async () => {
     const input = screen.getByRole("textbox");
-    userEvent.type(input, "invalid-address");
+    await act(async () => {
+      userEvent.type(input, "invalid-address");
+    })
     expect(screen.getByText("Invalid Ethereum address format")).toBeInTheDocument();
     expect(input).toHaveValue("invalid-address");
   })
@@ -75,5 +92,15 @@ describe("TokenInput", () => {
     expect(screen.getByText("TestToken")).toBeInTheDocument();
     expect(screen.getByText(`${tokenDecimal} Decimals`)).toBeInTheDocument();
     expect(screen.getByText(`${toHumanNumber(userBalance, tokenDecimal)} TT`)).toBeInTheDocument();
+  })
+
+  it("should set maincoin info on clicking on maincoin button", async () => {
+    const checkbox = screen.getByRole("checkbox");
+    await act(async () => {
+      userEvent.click(checkbox);
+    })
+    expect(screen.getByText("Ethereum")).toBeInTheDocument();
+    expect(screen.getByText("18 Decimals")).toBeInTheDocument();
+    expect(screen.getByText(`${toHumanNumber(userBalance, 18)} ETH`)).toBeInTheDocument();
   })
 })

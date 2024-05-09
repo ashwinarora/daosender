@@ -1,18 +1,15 @@
 import BigNumber from "bignumber.js";
-import { IWhitelistInfo } from "../pages/Home";
 import {
-  MultiSend,
-  fetchMsUserLimit,
   fetchTokenAllowance,
   sendMaxApproval,
-  toHumanNumber,
   zeroAdddress,
 } from "../utils/utils";
 import { useEffect, useState } from "react";
 import Spinner from "../utils/Spinner";
-import TxButton from "./TxButton";
 import { IRow } from "@poolzfinance/csvhandler";
-import { IERC20Info, useThePoolz } from "@poolzfinance/reacthelper";
+import { IERC20Info, UINT_MINUS_ONE, useThePoolz } from "@poolzfinance/reacthelper";
+import { ercMethods, ethMethods, runEstimation } from "../utils/MSv2Utils";
+import SenderButtons from "./SenderButtons";
 
 export interface IButtonBuilderProps {
   rows: IRow[];
@@ -23,7 +20,7 @@ export interface IButtonBuilderProps {
   fee: BigNumber;
   feeBalance: BigNumber;
   credits: BigNumber;
-  whitelist?: IWhitelistInfo
+  setNumberOfTxs: React.Dispatch<React.SetStateAction<number>>;
 }
 
 const ButtonBuilder = ({
@@ -35,18 +32,20 @@ const ButtonBuilder = ({
   fee,
   feeBalance,
   credits,
-  whitelist
+  setNumberOfTxs
 }: IButtonBuilderProps) => {
   const [tokenAllowance, setTokenAllowance] = useState<BigNumber>(new BigNumber(0));
   const [feeTokenAllowance, setFeeTokenAllowance] = useState<BigNumber>(new BigNumber(0));
-  const [userLimit, setUserLimit] = useState<BigNumber>(new BigNumber(0));
-  const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [userLimit, setUserLimit] = useState<BigNumber>(new BigNumber(10000000));
+  const [isApproving, setIsApproving] = useState<boolean>(false);
   const [txReceipts, setTxReceipts] = useState(new Map<number, string>());
+  const [miningStatus, setMiningStatus] = useState(new Map<number, boolean>());
+  const [selectedMethod, setSelectedMethod] = useState<typeof ethMethods[number] | typeof ercMethods[number]>();
+  const [isEstimating, setIsEstimating] = useState<boolean>(false);
   const thePoolz = useThePoolz();
   const { account: address } = thePoolz;
 
   useEffect(() => {
-    getUserLimit()
     getTokenAllowance(token).then((allowance) => {
       setTokenAllowance(new BigNumber(allowance ? allowance : 0))
     })
@@ -55,22 +54,49 @@ const ButtonBuilder = ({
     })
   }, [feeToken, token, thePoolz]);
 
-  const getUserLimit = async () => {
+  useEffect(() => {
+    setNumberOfTxs(Math.ceil(rows.length / userLimit.toNumber()))
+  }, [rows.length, userLimit])
+
+  useEffect(() => {
+    setSelectedMethod(undefined) // need to estimate again
+  }, [totalAmount, token, feeTokenAllowance, tokenAllowance])
+
+  const estimate = async () => {
     if (!thePoolz) return;
-    const limit = await fetchMsUserLimit(thePoolz)
-    setUserLimit(limit)
+    if (!rows.length) return;
+    if (!token) return;
+    if (!feeToken) return;
+    if (txReceipts.size > 0) return;
+    if ([...miningStatus.values()].some((status) => status)) return;
+    if (isTokenInsufficient()) return;
+    if (isFeeInsufficient()) return;
+    if (isFeeApprovalNeeded()) return;
+    if (isTokenApprovalNeeded()) return;
+    try {
+      setIsEstimating(true)
+      const info = await runEstimation(thePoolz, {rowsRange: rows, token, feeToken, feeAmount: fee, credits})
+      console.log(info)
+      setUserLimit(new BigNumber(info.userLimit))
+      setSelectedMethod(info.selectedMethod)
+    } catch (error) {
+      console.log(error)
+    } finally {
+      setIsEstimating(false)
+    }
   }
 
   const getTokenAllowance = async (tokenData?: IERC20Info | null) => {
     if (!tokenData) return;
     if (!address) return;
-    if (!thePoolz.multiSenderContract?.address) return;
-    if (tokenData.address === zeroAdddress) return
+    if (!thePoolz.multiSenderV2Contract?.address) return;
+    if (tokenData.address === zeroAdddress) return UINT_MINUS_ONE
+
     const allowance = await fetchTokenAllowance(
       thePoolz,
       tokenData.address,
       address,
-      thePoolz.multiSenderContract.address
+      thePoolz.multiSenderV2Contract.address
     );
     return allowance
   }
@@ -78,61 +104,53 @@ const ButtonBuilder = ({
   const handleTokenApproval = async (tokenData?: IERC20Info | null) => {
     if (!tokenData) return;
     if (!address) return;
-    if (!thePoolz.multiSenderContract?.address) return;
+    if (!thePoolz.multiSenderV2Contract?.address) return;
+    if (tokenData.address === zeroAdddress) return;
     try {
-      setIsLoading(true);
+      setIsApproving(true);
       await sendMaxApproval(
         thePoolz,
         tokenData.address,
         address,
-        thePoolz.multiSenderContract.address
+        thePoolz.multiSenderV2Contract.address
       );
-      setIsLoading(false);
+      setIsApproving(false);
     } catch (error) {
       console.log(error);
-      setIsLoading(false);
+      setIsApproving(false);
     }
   };
 
-  const multiSendIndex = async (index: number) => {
-    if (!token) return;
-    if (!address) return;
-    setIsLoading(true);
-    const rowsOfIndex: IRow[] = getRowsByIndex(rows, index, userLimit.toNumber())
-    const feeToPay = fee.minus(credits).isNegative() ? new BigNumber(0) : fee.minus(credits);
-    const tx = await MultiSend(
-      thePoolz,
-      token.address,
-      rowsOfIndex.map((row) => row.address),
-      rowsOfIndex.map((row) => row.amount),
-      address,
-      {value: feeToken?.address === zeroAdddress ? feeToPay.toFixed(0) : "0"}
-    );
-    setTxReceipts((old) => {
-      if(!tx) return old;
-      const newMap = new Map(old);
-      newMap.set(index, tx.transactionHash);
-      return newMap;
-    })
-    setIsLoading(false);
+  const isTokenInsufficient = () => {
+    return tokenBalance?.isLessThan(totalAmount)
   }
 
-  const getRowsByIndex = (rows: IRow[], index: number, userLimit: number) => {
-    const startIndex = (index - 1) * userLimit
-    const endIndex = index * userLimit
-    return rows.slice(startIndex, endIndex)
+  const isFeeInsufficient = () => {
+    return fee.isGreaterThan(feeBalance)
   }
 
   const isFeeApprovalNeeded = () => {
     if (feeToken?.address === zeroAdddress) return false
-    if (!whitelist) return false
-    if (whitelist.address === zeroAdddress) return false
-    if (whitelist.id === "0") return false
     return fee.isGreaterThan(credits.plus(feeTokenAllowance))
   }
 
+  const isTokenApprovalNeeded = () => {
+    if (token?.address === zeroAdddress) return false
+    return totalAmount.isGreaterThan(tokenAllowance)
+  }
+
+  const isEstimationNeeded = () => {
+    if (selectedMethod) return false
+    return true
+  }
+
   const getButton = () => {
-    if(tokenBalance?.isLessThan(totalAmount)) {
+    if (!thePoolz) return;
+    if (!rows.length) return;
+    if (!token) return;
+    if (!feeToken) return;
+
+    if(isTokenInsufficient()) {
       return (
         <button className="main-button" disabled>
           Insufficient {token?.symbol} Balance
@@ -140,7 +158,7 @@ const ButtonBuilder = ({
       )
     }
 
-    if(fee.isGreaterThan(credits.plus(feeBalance)) ) {
+    if(isFeeInsufficient()) {
       return (
         <button className="main-button" disabled>
           Insufficient {feeToken?.symbol} Balance to Pay Fee
@@ -156,71 +174,61 @@ const ButtonBuilder = ({
           setFeeTokenAllowance(new BigNumber(allowance ? allowance : 0))
         }} >
           Approve {feeToken?.symbol} to Pay Fee
-          <Spinner isLoading={isLoading} />
+          <Spinner isLoading={isApproving} />
         </button>
       );
     }
 
-    if (tokenAllowance.isLessThan(totalAmount)) {
+    if (isTokenApprovalNeeded()) {
       return (
-        <button className="main-button" onClick={ async () => {
+        <button className="main-button" data-testid="allowance-button" onClick={ async () => {
           await  handleTokenApproval(token)
           const allowance = await getTokenAllowance(token)
           setTokenAllowance(new BigNumber(allowance ? allowance : 0))
         }} >
           Approve {token?.symbol}
-          <Spinner isLoading={isLoading} />
+          <Spinner isLoading={isApproving} />
         </button>
       );
     }
-    
-    const numberOfButtons = Math.ceil(rows.length / userLimit.toNumber())
-    const buttonsArray = Array.from({ length: numberOfButtons }, (_, index) => index + 1)
 
-    return (
-      <div className="flex flex-col space-y-5 w-full" data-testid="buttons-container">
-        {
-         buttonsArray.map((buttonNumber) => {
-          const rowsOfIndex: IRow[] = getRowsByIndex(rows, buttonNumber, userLimit.toNumber())
-          const totalAmount = rowsOfIndex.reduce((acc, row) => acc.plus(row.amount), new BigNumber(0))
-          return (
-            <div key={buttonNumber}>
-              <TxButton
-                asyncTask={async () => {
-                  try {
-                    await multiSendIndex(buttonNumber)
-                    return true
-                  } catch (error) {
-                    console.log(error)
-                  }
-                }}
-                overrideStyles="main-button relative"
-              >
-                {`Send ${toHumanNumber(totalAmount, token?.decimals)} ${token?.symbol} to ${rowsOfIndex.length} Addresses`} {`${buttonNumber}/${numberOfButtons}`}
-              </TxButton>
-              {
-                txReceipts.has(buttonNumber) && 
-                <div className="text-gray-600 flex flex-row justify-start space-x-8">
-                  <span>{txReceipts.get(buttonNumber)}</span>
-                  <button 
-                    className="text-gray-700"
-                    onClick={() => {
-                      navigator.clipboard.writeText(txReceipts.get(buttonNumber) ?? "");
-                    }}
-                  >
-                    📋
-                  </button>
-                </div>
-              }
-            </div>
-          )
-        })
-        }
-      </div>
-    )
+    if (isEstimationNeeded()) {
+      return (
+        <button
+          data-testid="estimate-button"
+          className="main-button"
+          onClick={estimate}
+        >
+          Peform Estimations
+        </button>
+      )
+    }
+    
+    return <SenderButtons
+      rows = {rows}
+      token = {token}
+      selectedMethod = {selectedMethod}
+      feeToken = {feeToken}
+      fee = {fee}
+      credits = {credits}
+      userLimit = {userLimit}
+      setUserLimit = {setUserLimit}
+      txReceipts = {txReceipts}
+      setTxReceipts = {setTxReceipts}
+      miningStatus = {miningStatus}
+      setMiningStatus = {setMiningStatus}
+    />
   };
 
-  return <div className="flex justify-center mt-10 mb-32">{getButton()}</div>;
+  return (
+    <div className="flex justify-center mt-10 mb-32">
+      {
+        isEstimating ?
+        <Spinner isLoading={isEstimating} isBig /> :
+        getButton()
+      }
+    </div>
+  )
 };
 
 export default ButtonBuilder;

@@ -1,67 +1,46 @@
 import { useEffect, useState } from "react"
 import TokenInput from "../components/TokenInput"
-import { fetchFeeTokenData, fetchMsFee, fetchUserBalance, fetchWhitelistAllowance, fetchMultiSenderWhitelistInfo, zeroAdddress } from "../utils/utils"
+import { fetchUserBalance } from "../utils/utils"
 import BigNumber from "bignumber.js"
 import FeeDisplay from "../components/FeeDisplay"
-import ButtonBuilder from "../components/ButtonBuilder"
 import CSVHandler, {IRow, useRowsTotal } from "@poolzfinance/csvhandler"
 import { IERC20Info, useThePoolz } from "@poolzfinance/reacthelper"
 import Example from "../components/Example"
+import ButtonBuilderV2 from "../components/ButtonBuilder"
+import { fetchFeeInfoMSv2 } from "../utils/MSv2Utils"
 
 export interface IWhitelistInfo {
   address: string,
   id: string,
 }
 
-
 const Home = () => {
   const [tokenAddress, setTokenAddress] = useState<string>("");
   const [tokenData, setTokenData] = useState<IERC20Info | null>(null);
   const [tokenBalance, setTokenBalance] = useState<BigNumber | null>(null);
-  const [whitelistInfo, setWhitelistInfo] = useState<IWhitelistInfo>()
   const [credits, setCredits] = useState<BigNumber>(new BigNumber(0))
   const [fee, setFee] = useState<BigNumber>(new BigNumber(0))
   const [feeBalance, setFeeBalance] = useState<BigNumber>(new BigNumber(0))
   const [feeToken, setFeeToken] = useState<IERC20Info>()
   const [rows, setRows] = useState<IRow[]>([]);
+  const [numberOfTxs, setNumberOfTxs] = useState<number>(0)
   const totalAmount = useRowsTotal({rows})
   const thePoolz = useThePoolz();
   const { account: address } = thePoolz;
 
   useEffect(() => {
-    const fetchWhitelist = async () => {
-      const info = await fetchMultiSenderWhitelistInfo(thePoolz)
-      setWhitelistInfo(info)
-    }
-    const fetchFeeToken = async () => {
+    const getFeeMSv2 = async () => {
       if(!thePoolz) return
       if(!address) return
-      try {
-        const token = await fetchFeeTokenData(thePoolz)
-        const balance = await fetchUserBalance(thePoolz, token.address, address)
-        const fees = await fetchMsFee(thePoolz)
-        setFeeBalance(balance)
-        setFeeToken(token)
-        setFee(fees)
-      } catch (error) {
-        console.error(error)
-      }
+      const {feeAmount, feeTokenData, credits} = await fetchFeeInfoMSv2(thePoolz, address)
+      const feeBalance = await fetchUserBalance(thePoolz, feeTokenData.address, address)
+      setFee(feeAmount)
+      setFeeToken(feeTokenData)
+      setFeeBalance(feeBalance)
+      setCredits(credits)
     }
-    fetchWhitelist()
-    fetchFeeToken()
+    getFeeMSv2()
   }, [thePoolz])
-
-  useEffect(() => {
-    if(!whitelistInfo) return
-    if(!address) return
-    if(whitelistInfo.address === zeroAdddress) return
-    if(whitelistInfo.id === "0") return
-    const fetchCredits = async () => {
-      const amount = await fetchWhitelistAllowance(thePoolz, whitelistInfo.address, address, whitelistInfo.id)
-      setCredits(amount)
-    }
-    fetchCredits()
-  }, [whitelistInfo])
   
   return (
     <div className="mx-auto w-10/12 lg:w-8/12 2xl:w-6/12">
@@ -89,18 +68,19 @@ const Home = () => {
         credits={credits}
         msFee={fee}
         token={feeToken}
+        numberOfTxs={numberOfTxs}
       />
-      <ButtonBuilder
-        rows={rows}
-        token={tokenData}
-        totalAmount={totalAmount}
-        tokenBalance={tokenBalance}
-        feeToken={feeToken}
-        fee={fee}
-        feeBalance={feeBalance}
-        credits={credits}
-        whitelist={whitelistInfo}
-      />
+       <ButtonBuilderV2
+          rows={rows}
+          token={tokenData}
+          totalAmount={totalAmount}
+          tokenBalance={tokenBalance}
+          feeToken={feeToken}
+          fee={fee}
+          feeBalance={feeBalance}
+          credits={credits}
+          setNumberOfTxs={setNumberOfTxs}
+        />
     </div>
   )
 }

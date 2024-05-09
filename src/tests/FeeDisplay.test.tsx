@@ -26,13 +26,14 @@ describe("FeeDisplay", () => {
           credits={bn(2)}
           msFee={bn(1)}
           token={mockToken}
+          numberOfTxs={1}
         />
       );
 
       expect(screen.getByText(/Your Balance/)).toBeInTheDocument();
       expect(screen.getByText(/Your Credits/)).toBeInTheDocument();
       expect(screen.getByText(/Dao Sender Fee/)).toBeInTheDocument();
-      expect(screen.getByText(/Fee to Pay/)).toBeInTheDocument();
+      expect(screen.getByText(/Total Fee for 1 Transaction/)).toBeInTheDocument();
     });
 
     it("displays 0 ETH when credits are equal to the msFee", () => {
@@ -42,6 +43,7 @@ describe("FeeDisplay", () => {
           credits={bn(3)}
           msFee={bn(3)}
           token={mockToken}
+          numberOfTxs={1}
         />
       );
       expect(screen.getByText(`0 ${mockToken.symbol}`)).toBeInTheDocument();
@@ -54,6 +56,7 @@ describe("FeeDisplay", () => {
           credits={bn(5)}
           msFee={bn(3)}
           token={mockToken}
+          numberOfTxs={1}
         />
       );
       expect(screen.getByText(`0 ${mockToken.symbol}`)).toBeInTheDocument();
@@ -66,6 +69,7 @@ describe("FeeDisplay", () => {
           credits={bn(1)}
           msFee={bn(3)}
           token={mockToken}
+          numberOfTxs={1}
         />
       );
       expect(screen.getByText(`2 ${mockToken.symbol}`)).toBeInTheDocument();

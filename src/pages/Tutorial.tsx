@@ -17,7 +17,7 @@ const Tutorial = () => {
     for(const [key, value] of AVAILABLE_CHAINS){
       let isMultiSender
       for(const contract of Object.keys(value)) {
-        if(contract.toLowerCase().includes("multisender")) {
+        if(contract.toLowerCase().includes("multisenderv2")) {
           isMultiSender = true
           break
         }
