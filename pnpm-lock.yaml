@@ -12,8 +12,8 @@ importers:
         specifier: ^1.1.1
         version: 1.1.1
       '@poolzfinance/reacthelper':
-        specifier: ^2.1.0
-        version: 2.1.0(bufferutil@4.0.7)(react-dom@18.2.0(react@18.2.0))(react@18.2.0)(utf-8-validate@5.0.10)
+        specifier: ^2.1.1
+        version: 2.1.1(bufferutil@4.0.7)(react-dom@18.2.0(react@18.2.0))(react@18.2.0)(utf-8-validate@5.0.10)
       bignumber.js:
         specifier: ^9.1.2
         version: 9.1.2
@@ -713,8 +713,8 @@ packages:
   '@poolzfinance/csvhandler@1.1.1':
     resolution: {integrity: sha512-StbJt1uVtSlZ1cYTzIg6+N0VnTLdntZ/krzP+DCT5PkBSQPrXWRO9McfxXjWXZhTI+qQvNqdUkr6OvTck0cOTA==}
 
-  '@poolzfinance/reacthelper@2.1.0':
-    resolution: {integrity: sha512-QyqBaExit57wwDW6wIczBQYZTIR71cAOPmYuewc8gDa33XBvFEqpypoEy3ptKCs9s3bxrqnVqoXfXID0K6zm+w==}
+  '@poolzfinance/reacthelper@2.1.1':
+    resolution: {integrity: sha512-MDubL/3CSqbpNtqrPANdGr9wa75Xe62+MlRRzAgWe1Y1HwYKUbeeZFHroV/wGrLEq7369YG8UT416h9ZGzxFRQ==}
     peerDependencies:
       react: ^16.0.0 || ^17.0.0 || ^18.0.0
       react-dom: ^16.0.0 || ^17.0.0 || ^18.0.0
@@ -2710,6 +2710,9 @@ packages:
   picocolors@1.0.0:
     resolution: {integrity: sha512-1fygroTLlHu66zi26VoTDv8yRgm0Fccecssto+MhsZ0D/DGW2sm8E8AjW7NU5VVTRt5GxbeZ5qBuJr+HyLYkjQ==}
 
+  picocolors@1.0.1:
+    resolution: {integrity: sha512-anP1Z8qwhkbmu7MFP5iTt+wQKXgwzf7zTyGlcdzabySa9vd0Xt392U0rVmz9poOaBj0uHJKyyo9/upk0HrEQew==}
+
   picomatch@2.3.1:
     resolution: {integrity: sha512-JU3teHTNjmE2VCGFzuY8EXzCDVwEqB2a8fsIvwaStHhAWJEeVd1o1QD80CU6+ZdEXXSLbSsuLwJjkCBWqRQUVA==}
     engines: {node: '>=8.6'}
@@ -3807,7 +3810,7 @@ snapshots:
   '@babel/code-frame@7.24.2':
     dependencies:
       '@babel/highlight': 7.24.5
-      picocolors: 1.0.0
+      picocolors: 1.0.1
 
   '@babel/compat-data@7.22.9': {}
 
@@ -3920,7 +3923,7 @@ snapshots:
       '@babel/helper-validator-identifier': 7.24.5
       chalk: 2.4.2
       js-tokens: 4.0.0
-      picocolors: 1.0.0
+      picocolors: 1.0.1
 
   '@babel/parser@7.22.13':
     dependencies:
@@ -4346,7 +4349,7 @@ snapshots:
       react: 18.2.0
       react-dom: 18.2.0(react@18.2.0)
 
-  '@poolzfinance/reacthelper@2.1.0(bufferutil@4.0.7)(react-dom@18.2.0(react@18.2.0))(react@18.2.0)(utf-8-validate@5.0.10)':
+  '@poolzfinance/reacthelper@2.1.1(bufferutil@4.0.7)(react-dom@18.2.0(react@18.2.0))(react@18.2.0)(utf-8-validate@5.0.10)':
     dependencies:
       bignumber.js: 9.1.2
       react: 18.2.0
@@ -6675,6 +6678,8 @@ snapshots:
   performance-now@2.1.0: {}
 
   picocolors@1.0.0: {}
+
+  picocolors@1.0.1: {}
 
   picomatch@2.3.1: {}
 
