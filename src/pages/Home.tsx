@@ -66,16 +66,18 @@ const Home = () => {
             setTokenData={setTokenData}
             balance={tokenBalance}
             setBalance={setTokenBalance}
+            rows={rows}
+            setRows={setRows}
           />
         }
       </div>
-      <CSVHandler
+      {/* <CSVHandler
         rows={rows}
         setRows={setRows}
         isDeletable={true}
         isEditable={true}
         tokenDecimal={tokenData?.decimals}
-      />
+      /> */}
       <Example displayText="Example Data" classes="mt-2 text-right" />
       <FeeDisplay
         balance={feeBalance}

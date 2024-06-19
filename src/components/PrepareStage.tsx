@@ -1,6 +1,11 @@
+import {  IRow } from "@poolzfinance/csvhandler";
 import TokenInput, { ITokenInputProps } from "./TokenInput";
+import CSVHandler from "./CSVHandler";
 
-interface IPrepareStageProps extends ITokenInputProps {}
+interface IPrepareStageProps extends ITokenInputProps {
+  rows: IRow[];
+  setRows: React.Dispatch<React.SetStateAction<IRow[]>>;
+}
 
 const PrepareStage = ({
   tokenAddress,
@@ -9,8 +14,10 @@ const PrepareStage = ({
   setTokenData,
   balance,
   setBalance,
+  rows,
+  setRows,
 }: IPrepareStageProps) => {
-  return (
+  return (<>
     <TokenInput
       tokenAddress={tokenAddress}
       setTokenAddress={setTokenAddress}
@@ -19,7 +26,15 @@ const PrepareStage = ({
       balance={balance}
       setBalance={setBalance}
     />
-  );
+    <CSVHandler
+      rows={rows}
+      setRows={setRows}
+      tokenDecimal={tokenData?.decimals}
+      isDeletable={true}
+      isEditable={true}
+    />
+
+  </>);
 };
 
 export default PrepareStage;
