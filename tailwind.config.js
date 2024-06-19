@@ -9,7 +9,7 @@ export default {
       colors: {
         slate: {
           950: '#050d22'
-        }
+        },
       }
     },
   },

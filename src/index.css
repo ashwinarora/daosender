@@ -20,7 +20,7 @@
   }
 
   body {
-    @apply bg-slate-950;
+    @apply bg-slate-950 text-white;
   }
   
 }
