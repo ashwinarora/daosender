@@ -30,7 +30,7 @@ const Navbar: React.FC = () => {
       <div className="mx-auto flex justify-center space-x-56 items-center">
         <div className="w-64 h-16 left-0 top-0  justify-center items-center gap-3 inline-flex">
           <div className="self-stretch flex-col justify-start items-end gap-1 inline-flex">
-            <div className="flex flex-row items-center space-x-4 text-white text-4xl font-semibold " >
+            <div className="flex flex-row items-center space-x-4  text-4xl font-semibold " >
               <Link to="/"><img src={DaoSenderLogo} alt="" /></Link>
               <div>
                 <Link to="/">DaoSender</Link>
@@ -43,10 +43,10 @@ const Navbar: React.FC = () => {
           </div>
         </div>
         <div className="w-72 h-6 left-[514px] top-[21px]  justify-start items-start gap-14 inline-flex">
-          <Link className={`text-xl font-normal leading-relaxed ${pathname === '/' ? "text-white" : "text-neutral-400" } `} to='/' >
+          <Link className={`text-xl font-normal leading-relaxed ${pathname === '/' ? "" : "text-neutral-400" } `} to='/' >
             Send
           </Link>
-          <Link className={`text-xl font-normal leading-relaxed ${pathname === '/tutorial' ? "text-white" : "text-neutral-400" } `} to="/tutorial">
+          <Link className={`text-xl font-normal leading-relaxed ${pathname === '/tutorial' ? "" : "text-neutral-400" } `} to="/tutorial">
             Tutorial
           </Link>
           <div className="text-neutral-400 text-xl font-normal  leading-relaxed">
@@ -55,7 +55,7 @@ const Navbar: React.FC = () => {
         </div>
         <div className="w-64 h-14 left-[1022px] top-[6px]  justify-start items-start gap-2 inline-flex">
           <div className="px-5 py-3.5 rounded-lg border border-slate-800 justify-center items-center gap-2.5 flex">
-            <div className="text-right text-white text-xl font-normal  leading-relaxed">
+            <div className="text-right  text-xl font-normal  leading-relaxed">
               VIP
             </div>
           </div>
@@ -63,7 +63,7 @@ const Navbar: React.FC = () => {
             account ? (
               <div className="text-xl font-normal leading-relaxed px-5 py-3.5">{truncateAddress(account)}</div>
             ) : (
-              <button className="text-right text-white text-xl font-normal  leading-relaxed px-5 py-3.5 bg-blue-600 rounded-lg " onClick={connectMetamask}>
+              <button className="text-right  text-xl font-normal  leading-relaxed px-5 py-3.5 bg-blue-600 rounded-lg " onClick={connectMetamask}>
                 Connect wallet
               </button>
             )

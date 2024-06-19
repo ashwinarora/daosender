@@ -55,18 +55,20 @@ const Home = () => {
   }, [thePoolz]);
 
   return (
-    <div className="mx-auto w-10/12 lg:w-8/12 2xl:w-6/12 db">
+    <div className="mx-auto w-10/12 lg:w-8/12 2xl:w-6/12">
       <StageBar stage={stage} setStage={setStage} />
-      {
-        stage === "prepare" && <PrepareStage
-          tokenAddress={tokenAddress}
-          setTokenAddress={setTokenAddress}
-          tokenData={tokenData}
-          setTokenData={setTokenData}
-          balance={tokenBalance}
-          setBalance={setTokenBalance}
-        />
-      }
+      <div className="w-full h-auto bg-gray-800 rounded-2xl px-4 py-6 mt-8" >
+        {
+          stage === "prepare" && <PrepareStage
+            tokenAddress={tokenAddress}
+            setTokenAddress={setTokenAddress}
+            tokenData={tokenData}
+            setTokenData={setTokenData}
+            balance={tokenBalance}
+            setBalance={setTokenBalance}
+          />
+        }
+      </div>
       <CSVHandler
         rows={rows}
         setRows={setRows}
