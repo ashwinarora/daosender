@@ -97,7 +97,7 @@ const TokenInput = ({
   }
 
   return (
-    <div className="flex flex-col justify-start w-full mx-auto text-lg mt-24" data-testid="token-input">
+    <div className="flex flex-col justify-start w-full mx-auto text-lg" data-testid="token-input">
       <div className="flex justify-between">
         <div className="flex flex-row justify-start">
           <h2>{"Input Token Addrress"}</h2>

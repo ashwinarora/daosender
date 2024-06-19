@@ -11,8 +11,8 @@ function App() {
     <Routes>
       <Route key="home" path="/" element={
         <ThePoolzProvider>
-          <Intro />
           <Navbar />
+          <Intro />
           <Home />
         </ThePoolzProvider>
       } />
