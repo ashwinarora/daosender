@@ -16,8 +16,6 @@ const Intro = () => {
     loadImages().then(setImages);
   }, []);
 
-  console.log(images);
-
   return (
     <div className="w-full mt-32 mb-20 h-auto flex-col justify-start items-center gap-7 inline-flex mx-auto">
       <div className="flex-col justify-start items-center gap-4 flex">
@@ -29,7 +27,7 @@ const Intro = () => {
         </div>
       </div>
       <div className="self-stretch w-4/12 mx-auto px-7 py-5 bg-gray-900 rounded-3xl border border-slate-800 flex-col justify-start items-start gap-2.5 flex">
-        <div className="justify-center items-center gap-6 inline-flex">
+        <div className="justify-evenly items-center inline-flex h-full w-full">
           {images.map((image, index) => (
             <img key={index} src={image} alt="" />
           ))}

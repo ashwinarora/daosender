@@ -57,7 +57,7 @@ const Home = () => {
   return (
     <div className="mx-auto w-10/12 lg:w-8/12 2xl:w-6/12">
       <StageBar stage={stage} setStage={setStage} />
-      <div className="w-full h-auto bg-gray-800 rounded-2xl px-4 py-6 mt-8" >
+      <div className="w-full h-auto bg-slate-900 rounded-2xl px-4 py-6 mt-8" >
         {
           stage === "prepare" && <PrepareStage
             tokenAddress={tokenAddress}
@@ -68,6 +68,7 @@ const Home = () => {
             setBalance={setTokenBalance}
             rows={rows}
             setRows={setRows}
+            setStage={setStage}
           />
         }
       </div>
@@ -78,7 +79,6 @@ const Home = () => {
         isEditable={true}
         tokenDecimal={tokenData?.decimals}
       /> */}
-      <Example displayText="Example Data" classes="mt-2 text-right" />
       <FeeDisplay
         balance={feeBalance}
         credits={credits}
