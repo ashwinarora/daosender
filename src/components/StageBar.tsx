@@ -2,13 +2,15 @@ import { Stage } from "../pages/Home";
 
 interface IStageBarProps {
   stage: Stage;
-  setStage: React.Dispatch<React.SetStateAction<Stage>>;
+  goToPrepare: () => void,
+  goToApprove: () => void,
+  goToMultisend: () => void,
 }
 
-const StageBar = ({ stage, setStage }: IStageBarProps) => {
+const StageBar = ({ stage, goToPrepare, goToApprove, goToMultisend }: IStageBarProps) => {
   return (
     <div className="w-full justify-between items-center inline-flex">
-      <div className="justify-start items-center gap-3 flex">
+      <button className="justify-start items-center gap-3 flex" onClick={goToPrepare}>
         <div className="w-10 h-10 flex items-center">
           <div className={`w-10 h-10  rounded-full flex items-center justify-center  text-lg font-normal ${stage === 'prepare' ? 'bg-blue-600' : 'bg-gray-800'} `}>
             1
@@ -17,9 +19,9 @@ const StageBar = ({ stage, setStage }: IStageBarProps) => {
         <div className="text-center  text-lg font-normal">
           Prepare
         </div>
-      </div>
+      </button>
       <div className="w-2/12 h-px border border-white"></div>
-      <div className="justify-start items-center gap-3 flex">
+      <button className="justify-start items-center gap-3 flex" onClick={goToApprove}>
         <div className="w-10 h-10 flex items-center">
           <div className={`w-10 h-10  rounded-full flex items-center justify-center  text-lg font-normal ${stage === 'approve' ? 'bg-blue-600' : 'bg-gray-800'} `}>
             2
@@ -28,9 +30,9 @@ const StageBar = ({ stage, setStage }: IStageBarProps) => {
         <div className="text-center text-zinc-400 text-lg font-normal">
           Approve
         </div>
-      </div>
+      </button>
       <div className="w-2/12 h-px border border-white"></div>
-      <div className="justify-start items-center gap-3 flex">
+      <button className="justify-start items-center gap-3 flex" onClick={goToMultisend} >
         <div className="w-10 h-10 flex items-center">
           <div className={`w-10 h-10  rounded-full flex items-center justify-center  text-lg font-normal ${stage === 'multisend' ? 'bg-blue-600' : 'bg-gray-800'} `}>
             3
@@ -39,7 +41,7 @@ const StageBar = ({ stage, setStage }: IStageBarProps) => {
         <div className="text-center text-zinc-400 text-lg font-normal">
           Multisend
         </div>
-      </div>
+      </button>
     </div>
   );
 };

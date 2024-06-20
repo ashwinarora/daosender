@@ -1,15 +1,14 @@
 import { useEffect, useState } from "react";
-import TokenInput from "../components/TokenInput";
 import { fetchUserBalance } from "../utils/utils";
 import BigNumber from "bignumber.js";
 import FeeDisplay from "../components/FeeDisplay";
-import CSVHandler, { IRow, useRowsTotal } from "@poolzfinance/csvhandler";
+import { IRow, useRowsTotal } from "@poolzfinance/csvhandler";
 import { IERC20Info, useThePoolz } from "@poolzfinance/reacthelper";
-import Example from "../components/Example";
 import ButtonBuilderV2 from "../components/ButtonBuilder";
 import { fetchFeeInfoMSv2 } from "../utils/MSv2Utils";
 import StageBar from "../components/StageBar";
 import PrepareStage from "../components/PrepareStage";
+import ApproveStage from "../components/ApproveStage";
 
 export interface IWhitelistInfo {
   address: string;
@@ -28,7 +27,6 @@ const Home = () => {
   const [feeToken, setFeeToken] = useState<IERC20Info>();
   const [rows, setRows] = useState<IRow[]>([]);
   const [numberOfTxs, setNumberOfTxs] = useState<number>(0);
-  const totalAmount = useRowsTotal({ rows });
   const thePoolz = useThePoolz();
   const [stage, setStage] = useState<Stage>("prepare");
   const { account: address } = thePoolz;
@@ -55,11 +53,25 @@ const Home = () => {
   }, [thePoolz]);
 
   return (
-    <div className="mx-auto w-10/12 lg:w-8/12 2xl:w-6/12">
-      <StageBar stage={stage} setStage={setStage} />
+    <div className="mx-auto w-10/12 lg:w-8/12 2xl:w-6/12 mb">
+      <StageBar
+        stage={stage}
+        goToPrepare={() => {
+          setStage("prepare");
+        }}
+        goToApprove={() => {
+          if(!tokenData) return
+          if(!rows.length) return
+          setStage("approve");
+        }}
+        goToMultisend={() => {
+          // TODO
+        }}
+      />
       <div className="w-full h-auto bg-slate-900 rounded-2xl px-4 py-6 mt-8" >
         {
-          stage === "prepare" && <PrepareStage
+          stage === "prepare" && 
+          <PrepareStage
             tokenAddress={tokenAddress}
             setTokenAddress={setTokenAddress}
             tokenData={tokenData}
@@ -71,15 +83,20 @@ const Home = () => {
             setStage={setStage}
           />
         }
+        {
+          stage === "approve" &&
+          <ApproveStage
+            token={tokenData}
+            feeToken={feeToken}
+            credits={credits}
+            fee={fee}
+            tokenBalance={tokenBalance}
+            feeBalance={feeBalance}
+            rows={rows}
+          />
+        }
       </div>
-      {/* <CSVHandler
-        rows={rows}
-        setRows={setRows}
-        isDeletable={true}
-        isEditable={true}
-        tokenDecimal={tokenData?.decimals}
-      /> */}
-      <FeeDisplay
+      {/* <FeeDisplay
         balance={feeBalance}
         credits={credits}
         msFee={fee}
@@ -96,7 +113,7 @@ const Home = () => {
         feeBalance={feeBalance}
         credits={credits}
         setNumberOfTxs={setNumberOfTxs}
-      />
+      /> */}
     </div>
   );
 };
