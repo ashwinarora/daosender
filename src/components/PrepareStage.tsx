@@ -6,7 +6,7 @@ import { Stage } from "../pages/Home";
 interface IPrepareStageProps extends ITokenInputProps {
   rows: IRow[];
   setRows: React.Dispatch<React.SetStateAction<IRow[]>>;
-  setStage: React.Dispatch<React.SetStateAction<Stage>>;
+  goToApprove: () => void;
 }
 
 const PrepareStage = ({
@@ -18,7 +18,7 @@ const PrepareStage = ({
   setBalance,
   rows,
   setRows,
-  setStage
+  goToApprove,
 }: IPrepareStageProps) => {
   return (
     <>
@@ -40,9 +40,7 @@ const PrepareStage = ({
       <button
         disabled={rows.length === 0 || !tokenData || !balance}
         className="w-full mt-5 px-5 py-3.5 bg-blue-600 rounded-md text-center text-white text-2xl cursor-pointer hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-gray-400 disabled:hover:bg-gray-400"
-        onClick={() => {
-          setStage("approve")
-        }}
+        onClick={goToApprove}
       >
           Next
       </button>

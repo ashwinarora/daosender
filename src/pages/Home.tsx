@@ -52,21 +52,27 @@ const Home = () => {
     getFeeMSv2();
   }, [thePoolz]);
 
+  const goToPrepare = () => {
+    setStage("prepare");
+  }
+
+  const goToApprove = () => {
+    if(!tokenData) return
+    if(!rows.length) return
+    setStage("approve");
+  }
+
+  const goToMultisend = () => {
+    setStage("multisend")
+  }
+
   return (
-    <div className="mx-auto w-10/12 lg:w-8/12 2xl:w-6/12 mb">
+    <div className="mx-auto w-10/12 lg:w-8/12 2xl:w-6/12 mb-20">
       <StageBar
         stage={stage}
-        goToPrepare={() => {
-          setStage("prepare");
-        }}
-        goToApprove={() => {
-          if(!tokenData) return
-          if(!rows.length) return
-          setStage("approve");
-        }}
-        goToMultisend={() => {
-          // TODO
-        }}
+        goToPrepare={goToPrepare}
+        goToApprove={goToApprove}
+        goToMultisend={goToMultisend}
       />
       <div className="w-full h-auto bg-slate-900 rounded-2xl px-4 py-6 mt-8" >
         {
@@ -80,7 +86,7 @@ const Home = () => {
             setBalance={setTokenBalance}
             rows={rows}
             setRows={setRows}
-            setStage={setStage}
+            goToApprove={goToApprove}
           />
         }
         {
@@ -93,7 +99,12 @@ const Home = () => {
             tokenBalance={tokenBalance}
             feeBalance={feeBalance}
             rows={rows}
+            goToMultisend={goToMultisend}
           />
+        }
+        {
+          stage === "multisend" &&
+          <div>TODO</div>
         }
       </div>
       {/* <FeeDisplay
