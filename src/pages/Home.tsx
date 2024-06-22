@@ -5,10 +5,11 @@ import FeeDisplay from "../components/FeeDisplay";
 import { IRow, useRowsTotal } from "@poolzfinance/csvhandler";
 import { IERC20Info, useThePoolz } from "@poolzfinance/reacthelper";
 import ButtonBuilderV2 from "../components/ButtonBuilder";
-import { fetchFeeInfoMSv2 } from "../utils/MSv2Utils";
+import { ercMethods, ethMethods, fetchFeeInfoMSv2 } from "../utils/MSv2Utils";
 import StageBar from "../components/StageBar";
 import PrepareStage from "../components/PrepareStage";
 import ApproveStage from "../components/ApproveStage";
+import MultisendStage from "../components/MultisendStage";
 
 export interface IWhitelistInfo {
   address: string;
@@ -27,6 +28,8 @@ const Home = () => {
   const [feeToken, setFeeToken] = useState<IERC20Info>();
   const [rows, setRows] = useState<IRow[]>([]);
   const [numberOfTxs, setNumberOfTxs] = useState<number>(0);
+  const [selectedMethod, setSelectedMethod] = useState<(typeof ethMethods)[number] | (typeof ercMethods)[number]>();
+  const [userLimit, setUserLimit] = useState<BigNumber>(new BigNumber(10));
   const thePoolz = useThePoolz();
   const [stage, setStage] = useState<Stage>("prepare");
   const { account: address } = thePoolz;
@@ -63,6 +66,9 @@ const Home = () => {
   }
 
   const goToMultisend = () => {
+    if(!tokenData) return
+    if(!rows.length) return
+    if(!selectedMethod) return
     setStage("multisend")
   }
 
@@ -100,11 +106,23 @@ const Home = () => {
             feeBalance={feeBalance}
             rows={rows}
             goToMultisend={goToMultisend}
+            userLimit={userLimit}
+            setUserLimit={setUserLimit}
+            selectedMethod={selectedMethod}
+            setSelectedMethod={setSelectedMethod}
           />
         }
         {
           stage === "multisend" &&
-          <div>TODO</div>
+          <MultisendStage
+            token={tokenData}
+            feeToken={feeToken}
+            credits={credits}
+            fee={fee}
+            rows={rows}
+            userLimit={userLimit}
+            selectedMethod={selectedMethod}
+          />
         }
       </div>
       {/* <FeeDisplay

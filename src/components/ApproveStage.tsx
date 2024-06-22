@@ -3,7 +3,7 @@ import {
   UINT_MINUS_ONE,
   useThePoolz,
 } from "@poolzfinance/reacthelper";
-import { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { IRow, useRowsTotal } from "@poolzfinance/csvhandler";
 import { ercMethods, ethMethods, runEstimation } from "../utils/MSv2Utils";
 import BigNumber from "bignumber.js";
@@ -23,6 +23,10 @@ interface IApproveStageProps {
   fee: BigNumber;
   feeBalance: BigNumber;
   rows: IRow[];
+  userLimit: BigNumber;
+  setUserLimit: React.Dispatch<React.SetStateAction<BigNumber>>
+  selectedMethod?: (typeof ethMethods)[number] | (typeof ercMethods)[number];
+  setSelectedMethod: React.Dispatch<React.SetStateAction<(typeof ethMethods)[number] | (typeof ercMethods)[number] | undefined>>;
   goToMultisend: () => void;
 }
 
@@ -34,20 +38,18 @@ const ApproveStage = ({
   fee,
   feeBalance,
   rows,
+  userLimit,
+  setUserLimit,
+  selectedMethod,
+  setSelectedMethod,
   goToMultisend,
 }: IApproveStageProps) => {
-  const [userLimit, setUserLimit] = useState<BigNumber>(
-    new BigNumber(10000000)
-  );
   const [tokenAllowance, setTokenAllowance] = useState<BigNumber>(
     new BigNumber(0)
   );
   const [feeTokenAllowance, setFeeTokenAllowance] = useState<BigNumber>(
     new BigNumber(0)
   );
-  const [selectedMethod, setSelectedMethod] = useState<
-    (typeof ethMethods)[number] | (typeof ercMethods)[number]
-  >();
   const [isEstimating, setIsEstimating] = useState<boolean>(false);
 
   const thePoolz = useThePoolz();
@@ -77,8 +79,6 @@ const ApproveStage = ({
     if (!rows.length) return;
     if (!token) return;
     if (!feeToken) return;
-    // if (txReceipts.size > 0) return;
-    // if ([...miningStatus.values()].some((status) => status)) return;
     if (isTokenInsufficient()) return;
     if (isFeeInsufficient()) return;
     if (isFeeApprovalNeeded()) return;
@@ -171,14 +171,13 @@ const ApproveStage = ({
           </div>
         </div>
       </div>
-      <Spinner isLoading={isEstimating} isBig={true} />
       <div className="w-full h-auto flex flex-row flex-wrap  items-center justify-center gap-x-8 gap-y-4">
         <div className="w-80 h-28 flex flex-col justify-center items-center space-y-2 bg-gray-900 rounded-lg border border-slate-800">
           <div className="text-neutral-400 text-lg">
             Transactions Needed
           </div>
           <div className="text-white text-3xl">
-            {numOfTxs}
+            {isEstimating ? <Spinner isLoading={isEstimating} /> : numOfTxs}
           </div>
         </div>
         <div className="w-80 h-28 flex flex-col justify-center items-center space-y-2 bg-gray-900 rounded-lg border border-slate-800">
@@ -186,7 +185,10 @@ const ApproveStage = ({
             Total Fee for {numOfTxs} Transactions
           </div>
           <div className="text-white text-3xl">
-            {toHumanNumber(fee.multipliedBy(numOfTxs), feeToken?.decimals, 4)} {feeToken?.symbol}
+            {isEstimating ? 
+              <Spinner isLoading={isEstimating} /> : 
+              toHumanNumber(fee.multipliedBy(numOfTxs), feeToken?.decimals, 4) + ' ' + feeToken?.symbol
+            } 
           </div>
         </div>
       </div>
