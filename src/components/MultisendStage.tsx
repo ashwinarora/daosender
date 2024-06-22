@@ -120,7 +120,7 @@ const MultisendStage = ({
       <div className="flex flex-col justify-center gap-y-2">
         {
           txHashs.map((txHash, index) => (
-            <div key={index} className="text-neutral-400 text-lg ">
+            <div key={txHash} className="text-neutral-400 text-lg ">
               <div className="flex items-center justify-between">
                 <div className="flex gap-x-2">
                   <div>{index + 1}.</div>
@@ -131,7 +131,7 @@ const MultisendStage = ({
                     navigator.clipboard.writeText(txHash)
                   }}
                 >
-                  <img src={CopyIcon} className="inline"/>
+                  <img src={CopyIcon} className="inline" alt="copyIcon" />
                 </button>
               </div>
               {index < numOfTxs - 1 && <div className="w-full h-px border border-slate-800 mt-2"></div>}

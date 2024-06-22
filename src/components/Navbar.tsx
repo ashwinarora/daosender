@@ -35,8 +35,7 @@ const Navbar: React.FC = () => {
               <div>
                 <Link to="/">DaoSender</Link>
                 <div className="text-right text-neutral-400 text-sm font-normal">
-                  Powered by
-                  <a href="https://www.poolz.finance/" target="_blank"> Poolz Finance </a>
+                  Powered by <a href="https://www.poolz.finance/" target="_blank">Poolz Finance</a>
                 </div>
               </div>
             </div>

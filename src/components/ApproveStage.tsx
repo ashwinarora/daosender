@@ -62,13 +62,13 @@ const ApproveStage = ({
 
   useEffect(() => {
     getTokenAllowance(token).then((allowance) => {
-      setTokenAllowance(new BigNumber(allowance ? allowance : 0));
+      setTokenAllowance(new BigNumber(allowance ?? 0));
     });
   }, [token, thePoolz]);
 
   useEffect(() => {
     getTokenAllowance(feeToken).then((allowance) => {
-      setFeeTokenAllowance(new BigNumber(allowance ? allowance : 0));
+      setFeeTokenAllowance(new BigNumber(allowance ?? 0));
     });
   }, [feeToken, thePoolz]);
 
