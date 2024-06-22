@@ -28,6 +28,7 @@ interface IApproveStageProps {
   selectedMethod?: (typeof ethMethods)[number] | (typeof ercMethods)[number];
   setSelectedMethod: React.Dispatch<React.SetStateAction<(typeof ethMethods)[number] | (typeof ercMethods)[number] | undefined>>;
   goToMultisend: () => void;
+  show: boolean;
 }
 
 const ApproveStage = ({
@@ -43,6 +44,7 @@ const ApproveStage = ({
   selectedMethod,
   setSelectedMethod,
   goToMultisend,
+  show
 }: IApproveStageProps) => {
   const [tokenAllowance, setTokenAllowance] = useState<BigNumber>(
     new BigNumber(0)
@@ -71,37 +73,38 @@ const ApproveStage = ({
   }, [feeToken, thePoolz]);
 
   useEffect(() => {
+    const estimate = async () => {
+      if (!show) return;
+      if (!thePoolz) return;
+      if (!rows.length) return;
+      if (!token) return;
+      if (!feeToken) return;
+      if (isTokenInsufficient()) return;
+      if (isFeeInsufficient()) return;
+      if (isFeeApprovalNeeded()) return;
+      if (isTokenApprovalNeeded()) return;
+      if (!isEstimationNeeded()) return;
+      try {
+        setIsEstimating(true);
+        const info = await runEstimation(thePoolz, {
+          rowsRange: rows,
+          token,
+          feeToken,
+          feeAmount: fee,
+          credits,
+        });
+        console.log(info);
+        setUserLimit(new BigNumber(info.userLimit));
+        setSelectedMethod(info.selectedMethod);
+      } catch (error) {
+        console.log(error);
+      } finally {
+        setIsEstimating(false);
+      }
+    };
     estimate();
-  }, [feeTokenAllowance, tokenAllowance]);
+  }, [feeTokenAllowance, tokenAllowance, show]);
 
-  const estimate = async () => {
-    if (!thePoolz) return;
-    if (!rows.length) return;
-    if (!token) return;
-    if (!feeToken) return;
-    if (isTokenInsufficient()) return;
-    if (isFeeInsufficient()) return;
-    if (isFeeApprovalNeeded()) return;
-    if (isTokenApprovalNeeded()) return;
-    if (!isEstimationNeeded()) return;
-    try {
-      setIsEstimating(true);
-      const info = await runEstimation(thePoolz, {
-        rowsRange: rows,
-        token,
-        feeToken,
-        feeAmount: fee,
-        credits,
-      });
-      console.log(info);
-      setUserLimit(new BigNumber(info.userLimit));
-      setSelectedMethod(info.selectedMethod);
-    } catch (error) {
-      console.log(error);
-    } finally {
-      setIsEstimating(false);
-    }
-  };
 
   const getTokenAllowance = async (
     tokenData?: IERC20Info | null
@@ -144,7 +147,7 @@ const ApproveStage = ({
   };
 
   return (
-    <div className="flex flex-col items-center justify-center gap-y-8">
+    <div className={`flex flex-col items-center justify-center gap-y-8 ${show ? "block" : "hidden"}`}>
       <div className="w-full h-auto flex flex-row flex-wrap  items-center justify-center gap-x-8 gap-y-4">
         <div className="w-80 h-28 flex flex-col justify-center items-center space-y-2 bg-gray-900 rounded-lg border border-slate-800">
           <div className="text-neutral-400 text-lg">

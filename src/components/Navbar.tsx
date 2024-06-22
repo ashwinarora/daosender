@@ -26,7 +26,7 @@ const Navbar: React.FC = () => {
   }, [account, chainId]);
 
   return (
-    <div className="w-full h-16 mt-4 fixed top-0 bg-opacity-100 z-10">
+    <div className="w-full h-16 mt-4 top-0 z-10">
       <div className="mx-auto flex justify-center space-x-56 items-center">
         <div className="w-64 h-16 left-0 top-0  justify-center items-center gap-3 inline-flex">
           <div className="self-stretch flex-col justify-start items-end gap-1 inline-flex">

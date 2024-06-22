@@ -7,6 +7,7 @@ interface IPrepareStageProps extends ITokenInputProps {
   rows: IRow[];
   setRows: React.Dispatch<React.SetStateAction<IRow[]>>;
   goToApprove: () => void;
+  show: boolean;
 }
 
 const PrepareStage = ({
@@ -19,9 +20,10 @@ const PrepareStage = ({
   rows,
   setRows,
   goToApprove,
+  show
 }: IPrepareStageProps) => {
   return (
-    <>
+    <div className={`${show ? "block" : "hidden"}`}>
       <TokenInput
         tokenAddress={tokenAddress}
         setTokenAddress={setTokenAddress}
@@ -44,7 +46,7 @@ const PrepareStage = ({
       >
           Next
       </button>
-    </>
+    </div>
   );
 };
 

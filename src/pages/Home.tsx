@@ -1,10 +1,8 @@
 import { useEffect, useState } from "react";
 import { fetchUserBalance } from "../utils/utils";
 import BigNumber from "bignumber.js";
-import FeeDisplay from "../components/FeeDisplay";
-import { IRow, useRowsTotal } from "@poolzfinance/csvhandler";
+import { IRow } from "@poolzfinance/csvhandler";
 import { IERC20Info, useThePoolz } from "@poolzfinance/reacthelper";
-import ButtonBuilderV2 from "../components/ButtonBuilder";
 import { ercMethods, ethMethods, fetchFeeInfoMSv2 } from "../utils/MSv2Utils";
 import StageBar from "../components/StageBar";
 import PrepareStage from "../components/PrepareStage";
@@ -27,7 +25,6 @@ const Home = () => {
   const [feeBalance, setFeeBalance] = useState<BigNumber>(new BigNumber(0));
   const [feeToken, setFeeToken] = useState<IERC20Info>();
   const [rows, setRows] = useState<IRow[]>([]);
-  const [numberOfTxs, setNumberOfTxs] = useState<number>(0);
   const [selectedMethod, setSelectedMethod] = useState<(typeof ethMethods)[number] | (typeof ercMethods)[number]>();
   const [userLimit, setUserLimit] = useState<BigNumber>(new BigNumber(10));
   const thePoolz = useThePoolz();
@@ -81,68 +78,44 @@ const Home = () => {
         goToMultisend={goToMultisend}
       />
       <div className="w-full h-auto bg-slate-900 rounded-2xl px-4 py-6 mt-8" >
-        {
-          stage === "prepare" && 
-          <PrepareStage
-            tokenAddress={tokenAddress}
-            setTokenAddress={setTokenAddress}
-            tokenData={tokenData}
-            setTokenData={setTokenData}
-            balance={tokenBalance}
-            setBalance={setTokenBalance}
-            rows={rows}
-            setRows={setRows}
-            goToApprove={goToApprove}
-          />
-        }
-        {
-          stage === "approve" &&
-          <ApproveStage
-            token={tokenData}
-            feeToken={feeToken}
-            credits={credits}
-            fee={fee}
-            tokenBalance={tokenBalance}
-            feeBalance={feeBalance}
-            rows={rows}
-            goToMultisend={goToMultisend}
-            userLimit={userLimit}
-            setUserLimit={setUserLimit}
-            selectedMethod={selectedMethod}
-            setSelectedMethod={setSelectedMethod}
-          />
-        }
-        {
-          stage === "multisend" &&
-          <MultisendStage
-            token={tokenData}
-            feeToken={feeToken}
-            credits={credits}
-            fee={fee}
-            rows={rows}
-            userLimit={userLimit}
-            selectedMethod={selectedMethod}
-          />
-        }
+        <PrepareStage
+          tokenAddress={tokenAddress}
+          setTokenAddress={setTokenAddress}
+          tokenData={tokenData}
+          setTokenData={setTokenData}
+          balance={tokenBalance}
+          setBalance={setTokenBalance}
+          rows={rows}
+          setRows={setRows}
+          goToApprove={goToApprove}
+          show={stage === "prepare"}
+        />
+        <ApproveStage
+          token={tokenData}
+          feeToken={feeToken}
+          credits={credits}
+          fee={fee}
+          tokenBalance={tokenBalance}
+          feeBalance={feeBalance}
+          rows={rows}
+          goToMultisend={goToMultisend}
+          userLimit={userLimit}
+          setUserLimit={setUserLimit}
+          selectedMethod={selectedMethod}
+          setSelectedMethod={setSelectedMethod}
+          show={stage === "approve"}
+        />
+        <MultisendStage
+          token={tokenData}
+          feeToken={feeToken}
+          credits={credits}
+          fee={fee}
+          rows={rows}
+          userLimit={userLimit}
+          selectedMethod={selectedMethod}
+          show={stage === "multisend"}
+        />
       </div>
-      {/* <FeeDisplay
-        balance={feeBalance}
-        credits={credits}
-        msFee={fee}
-        token={feeToken}
-        numberOfTxs={numberOfTxs}
-      />
-      <ButtonBuilderV2
-        rows={rows}
-        token={tokenData}
-        totalAmount={totalAmount}
-        tokenBalance={tokenBalance}
-        feeToken={feeToken}
-        fee={fee}
-        feeBalance={feeBalance}
-        credits={credits}
-        setNumberOfTxs={setNumberOfTxs}
-      /> */}
     </div>
   );
 };

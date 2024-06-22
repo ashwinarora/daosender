@@ -17,7 +17,7 @@ const Intro = () => {
   }, []);
 
   return (
-    <div className="w-full mt-32 mb-20 h-auto flex-col justify-start items-center gap-7 inline-flex mx-auto">
+    <div className="w-full mt-20 mb-20 h-auto flex-col justify-start items-center gap-7 inline-flex mx-auto">
       <div className="flex-col justify-start items-center gap-4 flex">
         <div className="w-8/12 text-center text-3xl font-normal leading-10">
           Single transaction, Multiple wallets, Reduced gas fees.
