@@ -1,5 +1,5 @@
 import BigNumber from "bignumber.js";
-import { IERC20Info, IThePoolzInterface, UINT_MINUS_ONE } from "@poolzfinance/reacthelper";
+import { IERC20Info, IThePoolzInterface } from "@poolzfinance/reacthelper";
 
 export const zeroAdddress = "0x0000000000000000000000000000000000000000"
 

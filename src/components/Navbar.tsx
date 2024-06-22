@@ -43,27 +43,27 @@ const Navbar: React.FC = () => {
           </div>
         </div>
         <div className="w-72 h-6 left-[514px] top-[21px]  justify-start items-start gap-14 inline-flex">
-          <Link className={`text-xl font-normal leading-relaxed ${pathname === '/' ? "" : "text-neutral-400" } `} to='/' >
+          <Link className={`text-xl ${pathname === '/' ? "" : "text-neutral-400" } `} to='/' >
             Send
           </Link>
-          <Link className={`text-xl font-normal leading-relaxed ${pathname === '/tutorial' ? "" : "text-neutral-400" } `} to="/tutorial">
+          <Link className={`text-xl ${pathname === '/tutorial' ? "" : "text-neutral-400" } `} to="/tutorial">
             Tutorial
           </Link>
-          <div className="text-neutral-400 text-xl font-normal  leading-relaxed">
+          <div className="text-neutral-400 text-xl ">
             FAQ
           </div>
         </div>
         <div className="w-64 h-14 left-[1022px] top-[6px]  justify-start items-start gap-2 inline-flex">
           <div className="px-5 py-3.5 rounded-lg border border-slate-800 justify-center items-center gap-2.5 flex">
-            <div className="text-right  text-xl font-normal  leading-relaxed">
+            <div className="text-right  text-xl ">
               VIP
             </div>
           </div>
           {
             account ? (
-              <div className="text-xl font-normal leading-relaxed px-5 py-3.5">{truncateAddress(account)}</div>
+              <div className="text-xl px-5 py-3.5 ">{userMainCoinBalance} {chainMainCoin} {truncateAddress(account)}</div>
             ) : (
-              <button className="text-right  text-xl font-normal  leading-relaxed px-5 py-3.5 bg-blue-600 rounded-lg " onClick={connectMetamask}>
+              <button className="text-right  text-xl  px-5 py-3.5 bg-blue-600 rounded-lg " onClick={connectMetamask}>
                 Connect wallet
               </button>
             )

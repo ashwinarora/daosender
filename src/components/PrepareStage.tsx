@@ -1,7 +1,6 @@
 import { IRow } from "@poolzfinance/csvhandler";
 import TokenInput, { ITokenInputProps } from "./TokenInput";
 import CSVHandler from "./CSVHandler";
-import { Stage } from "../pages/Home";
 
 interface IPrepareStageProps extends ITokenInputProps {
   rows: IRow[];

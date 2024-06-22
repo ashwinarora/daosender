@@ -1,7 +1,6 @@
 import BigNumber from "bignumber.js";
 import {
   fetchTokenAllowance,
-  sendMaxApproval,
   zeroAdddress,
 } from "../utils/utils";
 import { useEffect, useState } from "react";
@@ -108,12 +107,12 @@ const ButtonBuilder = ({
     if (tokenData.address === zeroAdddress) return;
     try {
       setIsApproving(true);
-      await sendMaxApproval(
-        thePoolz,
-        tokenData.address,
-        address,
-        thePoolz.multiSenderV2Contract.address
-      );
+      // await sendMaxApproval(
+      //   thePoolz,
+      //   tokenData.address,
+      //   address,
+      //   thePoolz.multiSenderV2Contract.address
+      // );
       setIsApproving(false);
     } catch (error) {
       console.log(error);
