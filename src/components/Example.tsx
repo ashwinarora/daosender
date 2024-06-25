@@ -80,9 +80,10 @@ const Example = ({displayText, classes}: IExampleProps) => {
                 data={sampleData.map(data => [data.address, data.amount])}
                 fileName="example"
                 headers={["Address", "Amount"]}
-                text="Download Example CSV"
                 classes="p-2 mt-2 bg-blue-500 text-white rounded-md w-full cursor-pointer hover:bg-blue-700"
-              />
+              >
+                Download Example CSV
+              </CSVDownloader>
               <button
                 onClick={() => {
                   navigator.clipboard.writeText(
