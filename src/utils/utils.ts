@@ -1,10 +1,11 @@
 import BigNumber from "bignumber.js";
-import { IERC20Info, IThePoolzInterface, UINT_MINUS_ONE } from "@poolzfinance/reacthelper";
+import { IERC20Info, IThePoolzInterface } from "@poolzfinance/reacthelper";
 
 export const zeroAdddress = "0x0000000000000000000000000000000000000000"
 
-export const toHumanNumber = (value: BigNumber, decimals: number = 18): string => {
-  const numString = value.dividedBy(new BigNumber(10).pow(decimals)).toFixed();
+export const toHumanNumber = (value: BigNumber, decimals: number = 18, toFixed?: number): string => {
+  const num = value.dividedBy(new BigNumber(10).pow(decimals));
+  const numString = toFixed ? num.toFixed(toFixed) : num.toFixed();
   return new Intl.NumberFormat("en-US", {
     maximumFractionDigits: 18,
   }).format(parseFloat(numString));
@@ -66,13 +67,5 @@ export const fetchTokenAllowance = async (thePoolz: IThePoolzInterface, tokenAdd
     );
   }
 }
-
-export const sendMaxApproval = async (thePoolz: IThePoolzInterface, tokenAddress: string, ownerAddress: string, spenderAddress: string): Promise<void> => {
-  try {
-    await thePoolz.ERC20Approve(tokenAddress, ownerAddress, spenderAddress, UINT_MINUS_ONE)
-  } catch (error) {
-    console.error("An error occurred:", error);
-  }
-};
 
 export const truncateAddress = (address: string) => `${address.substring(0, 6)}...${address.substring(address.length - 4)}`;

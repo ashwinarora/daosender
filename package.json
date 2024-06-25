@@ -11,7 +11,7 @@
     "test": "vitest"
   },
   "dependencies": {
-    "@poolzfinance/csvhandler": "^1.1.1",
+    "@poolzfinance/csvhandler": "^1.1.2",
     "@poolzfinance/reacthelper": "^2.1.1",
     "bignumber.js": "^9.1.2",
     "bip32": "^4.0.0",

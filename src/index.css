@@ -18,6 +18,10 @@
   ::-webkit-scrollbar-thumb {
     @apply rounded-[10px] bg-[#5e5e5e];
   }
+
+  body {
+    @apply bg-slate-950 text-white;
+  }
   
 }
 

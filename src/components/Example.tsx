@@ -3,7 +3,7 @@ import CSVDownloader from "./CSVDownloader";
 
 interface IExampleProps {
   displayText: string;
-  classes: string;
+  classes?: string;
 }
 
 const Example = ({displayText, classes}: IExampleProps) => {

@@ -1,6 +1,11 @@
 import { useState, useEffect } from "react";
 import BigNumber from "bignumber.js";
-import { fetchTokenData, fetchUserBalance, toHumanNumber, zeroAdddress } from "../utils/utils";
+import {
+  fetchTokenData,
+  fetchUserBalance,
+  toHumanNumber,
+  zeroAdddress,
+} from "../utils/utils";
 import { IERC20Info, useThePoolz } from "@poolzfinance/reacthelper";
 
 export interface ITokenInputProps {
@@ -27,8 +32,8 @@ const TokenInput = ({
   const { account: address, web3 } = thePoolz;
 
   useEffect(() => {
-    getMainCoin()
-  }, [thePoolz.chainId])
+    getMainCoin();
+  }, [thePoolz.chainId]);
 
   const getMainCoin = async () => {
     const mainCoin = await thePoolz.getChaincoinInfo();
@@ -37,107 +42,119 @@ const TokenInput = ({
       symbol: mainCoin?.nativeCurrency.symbol,
       address: zeroAdddress,
       decimals: mainCoin?.nativeCurrency.decimals ?? 18,
-    }
-    if(sendMainCoin) {
+    };
+    if (sendMainCoin) {
       setTokenAddress(zeroAdddress);
       setTokenData(coinInfo);
       setBalance(new BigNumber(thePoolz.balance));
     }
     setMainCoin(coinInfo);
-  }
+  };
 
   useEffect(() => {
     if (!web3) return;
     if (!tokenAddress) return;
     if (!web3.utils.isAddress(tokenAddress)) {
-        setError("Invalid Ethereum address format");
-        return;
+      setError("Invalid Ethereum address format");
+      return;
     }
-    if(tokenAddress === zeroAdddress) return;
+    if (tokenAddress === zeroAdddress) return;
     const fetchTokenInfo = async () => {
       try {
-        if(!address) return;
+        if (!address) return;
         const fetchedTokenData = await fetchTokenData(thePoolz, tokenAddress);
-        const fetchedBalance = await fetchUserBalance(thePoolz, tokenAddress, address);
+        const fetchedBalance = await fetchUserBalance(
+          thePoolz,
+          tokenAddress,
+          address
+        );
 
-        if(tokenAddress !== zeroAdddress) {
+        if (tokenAddress !== zeroAdddress) {
           setSendMainCoin(false);
         }
         setTokenData(fetchedTokenData);
         setBalance(fetchedBalance);
-        setError(null); 
+        setError(null);
       } catch (error: unknown) {
         if (error instanceof Error) {
           setError(error.message);
           setTokenData(null);
         }
       }
-    }
+    };
 
     fetchTokenInfo();
   }, [tokenAddress]);
 
   useEffect(() => {
     mainCoinCheck();
-  }, [sendMainCoin])
+  }, [sendMainCoin]);
 
   const mainCoinCheck = async () => {
-    if(!sendMainCoin) {
-      if(tokenAddress === zeroAdddress){
+    if (!sendMainCoin) {
+      if (tokenAddress === zeroAdddress) {
         setTokenData(null);
         setBalance(null);
         setTokenAddress("");
       }
-      return
+      return;
     }
     if (!mainCoin) return;
     setTokenAddress(zeroAdddress);
-    setTokenData({...mainCoin});
+    setTokenData({ ...mainCoin });
     setBalance(new BigNumber(thePoolz.balance));
-  }
+  };
 
   return (
-    <div className="flex flex-col justify-start w-full mx-auto text-lg mt-24" data-testid="token-input">
+    <div
+      className="flex flex-col justify-start w-full mx-auto text-lg"
+      data-testid="token-input"
+    >
       <div className="flex justify-between">
-        <div className="flex flex-row justify-start">
-          <h2>{"Input Token Addrress"}</h2>
-          <div className="mx-4 border border-gray-300 rounded-lg px-1">
-            <label htmlFor="sendMainCoinCheckbox" className="flex items-center space-x-1 w-full cursor-pointer">
-              <input
-                type="checkbox"
-                id="sendMainCoinCheckbox"
-                checked={sendMainCoin}
-                onChange={() => setSendMainCoin(!sendMainCoin)}
-              />
-              <span className="ml-2">Send Main Coin ({mainCoin?.symbol})</span>
-            </label>
+        <div className="w-full h-8 justify-between items-center inline-flex">
+          <div className="font-medium">Select token to send</div>
+          <div className="h-8 justify-end items-center gap-1.5 flex">
+            <div className="mx-4 border border-slate-500 rounded-lg px-4">
+              <label
+                htmlFor="sendMainCoinCheckbox"
+                className="flex items-center space-x-1 w-full cursor-pointer"
+              >
+                <input
+                  type="checkbox"
+                  id="sendMainCoinCheckbox"
+                  checked={sendMainCoin}
+                  onChange={() => setSendMainCoin(!sendMainCoin)}
+                />
+                <span className="ml-2">
+                  Send Main Coin ({mainCoin?.symbol})
+                </span>
+              </label>
+            </div>
           </div>
         </div>
-        {tokenData && balance && (
-          <span className="space-x-6 bg-blue-100 rounded-lg pl-2">
-            <span>{tokenData?.name}</span>
-            <span>{tokenData?.decimals} Decimals</span>
-            <span className="bg-green-100 px-3 py-[0.12rem] rounded-lg">
-              {toHumanNumber(balance, tokenData.decimals)}{" "}
-              {tokenData?.symbol}
-            </span>
-          </span>
-        )}
       </div>
       <input
         type="text"
-        className="px-4 py-2 mt-1 border border-solid border-gray-500 rounded-md"
+        className="px-4 py-2 mt-1 text-neutral-300 bg-gray-900 rounded-lg border border-slate-600"
         value={tokenAddress}
         onChange={(e) => setTokenAddress(e.target.value)}
       />
-      {error && (
-          <div className="mt-0 text-red-600 text-lg">
-            {error}
+      {
+        tokenData && balance && (
+          <div className="w-8/12 h-9 pl-4 mt-2 bg-slate-700 rounded-lg flex items-center justify-between">
+            <div>{tokenData.name}</div>
+            <div>{tokenData.decimals} Decimals</div>
+            <div className="px-3 py-1.5 bg-green-900 rounded-md justify-start items-center gap-2.5 flex">
+              <div className="text-green-500 text-base">
+                {toHumanNumber(balance, tokenData.decimals)} {tokenData?.symbol}
+              </div>
+            </div>
           </div>
-        )}  
+        )
+      }
+      {error && <div className="mt-0 text-red-600 text-lg">{error}</div>}
     </div>
-  )
-  
+  );
 };
 
 export default TokenInput;
