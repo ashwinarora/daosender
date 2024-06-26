@@ -55,7 +55,14 @@ const Navbar: React.FC = () => {
           <VIPDialog />
           {
             account ? (
-              <div className="text-xl px-5 py-3.5 ">{userMainCoinBalance} {chainMainCoin} {truncateAddress(account)}</div>
+              <div className="text-xl mx-5">
+                <div>
+                  {userMainCoinBalance} {chainMainCoin}
+                </div>
+                <div className="text-lg text-neutral-400">
+                  {truncateAddress(account)}
+                </div>
+              </div>
             ) : (
               <button className="text-xl px-5 py-3.5 bg-blue-600 rounded-lg " onClick={connectMetamask}>
                 Connect wallet
