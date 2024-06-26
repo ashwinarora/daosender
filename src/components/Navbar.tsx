@@ -3,6 +3,7 @@ import { useThePoolz, useConnectWallet } from "@poolzfinance/reacthelper";
 import { truncateAddress } from "../utils/utils";
 import { Link, useLocation } from "react-router-dom";
 import DaoSenderLogo from "../assets/DaoSenderLogo.svg";
+import VIPDialog from "./VIPDialog";
 
 const Navbar: React.FC = () => {
   const thePoolz = useThePoolz();
@@ -51,16 +52,12 @@ const Navbar: React.FC = () => {
           </div>
         </div>
         <div className="w-64 h-14 left-[1022px] top-[6px]  justify-start items-start gap-2 inline-flex">
-          <div className="px-5 py-3.5 rounded-lg border border-slate-800 justify-center items-center gap-2.5 flex">
-            <div className="text-right  text-xl ">
-              VIP
-            </div>
-          </div>
+          <VIPDialog />
           {
             account ? (
               <div className="text-xl px-5 py-3.5 ">{userMainCoinBalance} {chainMainCoin} {truncateAddress(account)}</div>
             ) : (
-              <button className="text-right  text-xl  px-5 py-3.5 bg-blue-600 rounded-lg " onClick={connectMetamask}>
+              <button className="text-xl px-5 py-3.5 bg-blue-600 rounded-lg " onClick={connectMetamask}>
                 Connect wallet
               </button>
             )
