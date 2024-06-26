@@ -26,17 +26,15 @@ const Navbar: React.FC = () => {
   }, [account, chainId]);
 
   return (
-    <div className="w-full h-16 mt-4 top-0 z-10">
+    <div className="w-8/12 mx-auto h-16 mt-4 top-0 z-10">
       <div className="mx-auto flex justify-center space-x-56 items-center">
-        <div className="w-64 h-16 left-0 top-0  justify-center items-center gap-3 inline-flex">
-          <div className="self-stretch flex-col justify-start items-end gap-1 inline-flex">
-            <div className="flex flex-row items-center space-x-4  text-4xl font-semibold " >
-              <Link to="/"><img src={DaoSenderLogo} alt="" /></Link>
-              <div>
-                <Link to="/">DaoSender</Link>
-                <div className="text-right text-neutral-400 text-sm font-normal">
-                  Powered by <a href="https://www.poolz.finance/" target="_blank">Poolz Finance</a>
-                </div>
+        <div className="self-stretch flex-col justify-start items-end gap-1 inline-flex">
+          <div className="flex flex-row items-center space-x-4  text-4xl font-semibold " >
+            <Link to="/"><img src={DaoSenderLogo} alt="" /></Link>
+            <div>
+              <Link to="/">DaoSender</Link>
+              <div className="text-right text-neutral-400 text-sm font-normal">
+                Powered by <a href="https://www.poolz.finance/" target="_blank">Poolz Finance</a>
               </div>
             </div>
           </div>

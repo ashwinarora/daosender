@@ -5,6 +5,7 @@ import Navbar from "../components/Navbar"
 import { ThePoolzProvider } from "@poolzfinance/reacthelper";
 import Tutorial from "./Tutorial";
 import Intro from "../components/Intro";
+import Footer from "../components/Footer";
 
 function App() {
   return (
@@ -14,6 +15,7 @@ function App() {
           <Navbar />
           <Intro />
           <Home />
+          <Footer />
         </ThePoolzProvider>
       } />
       <Route key="home" path="/tutorial" element={
