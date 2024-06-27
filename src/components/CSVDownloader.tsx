@@ -4,27 +4,30 @@ type CSVDownloaderProps = {
   data: any[];
   fileName: string;
   headers: string[];
-  disabled?: boolean;
-  text?: string;
-  classes?: string
+  children: React.ReactNode;
+  className?: string
 };
 
-const CSVDownloader = ({ data, fileName, headers, disabled, text, classes }: CSVDownloaderProps) => {
+const CSVDownloader = ({ data, fileName, headers, className, children }: CSVDownloaderProps) => {
   return (
     <CSVLink
       data={data}
       filename={fileName + ".csv"}
       headers={headers}
       data-testid="DownloadLinkTestId"
+      className={className}
     >
-      <button className={classes} disabled={!!disabled}
+      {/* <button 
+
+        disabled={!!disabled}
+        title="Download CSV"
         onClick={() => {
           console.log(headers)
           console.log(data)
         }}
-      >
-        {text ?? "Download"}
-      </button>
+      > */}
+        {children}
+      {/* </button> */}
     </CSVLink>
   );
 };
