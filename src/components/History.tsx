@@ -23,7 +23,9 @@ export const History = () => {
         const explorers = chainInfo?.explorers;
         if (!explorers) return;
         const url = explorers[0]?.url;
-        setChainToExplorer((prev) => new Map(prev.set(item.ChainId, url)));
+        const newMap = new Map(chainToExplorer);
+        newMap.set(item.ChainId, url);
+        setChainToExplorer(newMap);
       });
     };
     getExplorers();
