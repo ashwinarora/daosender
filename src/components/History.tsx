@@ -49,7 +49,7 @@ export const History = () => {
   }
 
   return (
-    <div className="mx-auto w-10/12 lg:w-8/12 2xl:w-6/12 bg-slate-900 rounded-2xl px-4 py-6 mt-8 ">
+    <div className="mx-auto w-4/12 lg:w-4/12 2xl:w-5/12 5xl:w-4/12 bg-slate-900 rounded-2xl px-4 py-6 mt-8 ">
       <div className="text-xl mb-4 ml-2">Recent Transactions</div>
       {
         loading ? 
@@ -66,7 +66,7 @@ export const History = () => {
           </div>
           <div className="grid grid-cols-4 justify-evenly gap-x-4 gap-y-4 text-lg px-8 py-2 items-center bg-slate-800 rounded-b-2xl border border-sky-900">
             {
-              history?.daoSenderHistory.items.map((item: any, index: number) => {
+              history?.daoSenderHistory.items.map((item: any) => {
                 const { TxHash, Token, TotalAmount, UserCount, ChainId } = item
                 return (
                   <React.Fragment key={TxHash}>

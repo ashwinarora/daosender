@@ -70,7 +70,7 @@ const Home = () => {
   }
 
   return (
-    <div className="mx-auto w-10/12 lg:w-8/12 2xl:w-6/12 ">
+    <div className="mx-auto w-10/12 lg:w-8/12 2xl:w-5/12 5xl:w-4/12 ">
       <StageBar
         stage={stage}
         goToPrepare={goToPrepare}
