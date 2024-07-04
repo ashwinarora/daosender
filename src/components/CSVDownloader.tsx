@@ -17,17 +17,7 @@ const CSVDownloader = ({ data, fileName, headers, className, children }: CSVDown
       data-testid="DownloadLinkTestId"
       className={className}
     >
-      {/* <button 
-
-        disabled={!!disabled}
-        title="Download CSV"
-        onClick={() => {
-          console.log(headers)
-          console.log(data)
-        }}
-      > */}
-        {children}
-      {/* </button> */}
+      {children}
     </CSVLink>
   );
 };

@@ -1,33 +1,41 @@
 import BigNumber from "bignumber.js";
 import { IERC20Info, IThePoolzInterface } from "@poolzfinance/reacthelper";
 
-export const zeroAdddress = "0x0000000000000000000000000000000000000000"
+export const zeroAdddress = "0x0000000000000000000000000000000000000000";
 
-export const toHumanNumber = (value: BigNumber, decimals: number = 18, toFixed?: number): string => {
+export const toHumanNumber = (
+  value: BigNumber,
+  decimals: number = 18,
+  toFixed?: number
+): string => {
   const num = value.dividedBy(new BigNumber(10).pow(decimals));
-  const numString = toFixed ? num.toFixed(toFixed) : num.toFixed();
+  const numString =
+    toFixed === undefined ? num.toFixed() : num.toFixed(toFixed);
   return new Intl.NumberFormat("en-US", {
     maximumFractionDigits: 18,
   }).format(parseFloat(numString));
-}
+};
 
-export const toRealNumber = (value: string, decimals: number = 18): BigNumber => {
+export const toRealNumber = (
+  value: string,
+  decimals: number = 18
+): BigNumber => {
   return new BigNumber(value).multipliedBy(new BigNumber(10).pow(decimals));
-}
+};
 
 export const fetchTokenData = async (
   thePoolz: IThePoolzInterface,
   tokenAddress: string
 ): Promise<IERC20Info> => {
   try {
-    if(tokenAddress === zeroAdddress) {
-      const chainInfo = await thePoolz.getChaincoinInfo()
+    if (tokenAddress === zeroAdddress) {
+      const chainInfo = await thePoolz.getChaincoinInfo();
       return {
         name: chainInfo?.nativeCurrency.name,
         symbol: chainInfo?.nativeCurrency.symbol,
         address: zeroAdddress,
         decimals: chainInfo?.nativeCurrency.decimals ?? 18,
-      }
+      };
     }
     const token = await thePoolz.ERC20Info(tokenAddress);
     return token;
@@ -44,11 +52,11 @@ export const fetchUserBalance = async (
   userAddress: string
 ): Promise<BigNumber> => {
   try {
-    if(tokenAddress === zeroAdddress) {
-      return new BigNumber(thePoolz.balance)
+    if (tokenAddress === zeroAdddress) {
+      return new BigNumber(thePoolz.balance);
     }
     const balance = await thePoolz.ERC20Balance(tokenAddress, userAddress);
-    return new BigNumber(balance)
+    return new BigNumber(balance);
   } catch (error) {
     throw new Error(
       "Failed to fetch balance. Make sure you are connected to the correct network."
@@ -56,9 +64,18 @@ export const fetchUserBalance = async (
   }
 };
 
-export const fetchTokenAllowance = async (thePoolz: IThePoolzInterface, tokenAddress: string, ownerAddress: string, spenderAddress: string): Promise<BigNumber> => {
+export const fetchTokenAllowance = async (
+  thePoolz: IThePoolzInterface,
+  tokenAddress: string,
+  ownerAddress: string,
+  spenderAddress: string
+): Promise<BigNumber> => {
   try {
-    const allowance = await thePoolz.ERC20Allowance(tokenAddress, ownerAddress, spenderAddress);
+    const allowance = await thePoolz.ERC20Allowance(
+      tokenAddress,
+      ownerAddress,
+      spenderAddress
+    );
     return new BigNumber(allowance);
   } catch (error) {
     console.error("An error occurred:", error);
@@ -66,6 +83,9 @@ export const fetchTokenAllowance = async (thePoolz: IThePoolzInterface, tokenAdd
       "Failed to fetch allowance. Make sure you are connected to the correct network."
     );
   }
-}
+};
 
-export const truncateAddress = (address: string) => `${address.substring(0, 6)}...${address.substring(address.length - 4)}`;
+export const truncateAddress = (address: string, length: number = 4) =>
+  `${address.substring(0, length + 2)}...${address.substring(
+    address.length - length
+  )}`;
