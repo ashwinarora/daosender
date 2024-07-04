@@ -29,7 +29,7 @@ const Intro = () => {
       <div className="self-stretch w-4/12 mx-auto px-7 py-5 bg-gray-900 rounded-3xl border border-slate-800 flex-col justify-start items-start gap-2.5 flex">
         <div className="justify-evenly items-center inline-flex h-full w-full">
           {images.map((image) => (
-            <img key={image} src={image} alt="" />
+            <img key={image} src={image} alt="" className="h-6" />
           ))}
         </div>
       </div>

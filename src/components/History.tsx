@@ -1,9 +1,19 @@
 import { useDaoSenderHistory } from "@poolzfinance/api4";
-import { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { toHumanNumber, truncateAddress } from "../utils/utils";
 import { useThePoolz } from "@poolzfinance/reacthelper";
 import BigNumber from "bignumber.js";
 import Spinner from "../utils/Spinner";
+import EthIcon from "../assets/chainIcons/ethereum.svg"
+import BscIcon from "../assets/chainIcons/BscLogo.svg"
+import PolygonIcon from "../assets/chainIcons/polygon-matic-logo-1.png"
+
+const Icons: {[key: number]: string} = {
+  1: EthIcon,
+  56: BscIcon,
+  137: PolygonIcon,
+  97: BscIcon
+}
 
 export const History = () => {
   const [page, setPage] = useState(1);
@@ -12,6 +22,7 @@ export const History = () => {
   );
   const { data: history, loading } = useDaoSenderHistory(page);
   const thePoolz = useThePoolz();
+  console.log(chainToExplorer);
 
   useEffect(() => {
     if (!history) return;
@@ -31,6 +42,12 @@ export const History = () => {
     getExplorers();
   }, [history]);
 
+  const getTokenAmount = (amount: string) => {
+    const amt = toHumanNumber(new BigNumber(amount), 0, 0)
+    if(amt === '0') return '<0.1'
+    return amt
+  }
+
   return (
     <div className="mx-auto w-10/12 lg:w-8/12 2xl:w-6/12 bg-slate-900 rounded-2xl px-4 py-6 mt-8 ">
       <div className="text-xl mb-4 ml-2">Recent Transactions</div>
@@ -41,41 +58,33 @@ export const History = () => {
         </div>
         :
         <div className="w-full">
-          <div className="grid grid-cols-5 bg-slate-950 py-2 border-t border-l border-r border-sky-900 rounded-t-2xl">
+          <div className="grid grid-cols-4 bg-slate-950 py-2 px-8 text-lg border-t border-l border-r border-sky-900 rounded-t-2xl">
+            <div className="text-center">No. of Transactions</div>
             <div className="text-center">TxHash</div>
-            <div className="text-center">Network</div>
             <div className="text-center">Token</div>
             <div className="text-center">Total Tokens</div>
-            <div className="text-center">Receivers</div>
           </div>
-          <div className="bg-slate-800 rounded-b-2xl flex flex-col justify-center gap-y-2 border border-sky-900">
-            {history?.daoSenderHistory.items.map((item: any) => {
-              const { TxHash, Token, TotalAmount, UserCount, ChainId } = item;
-              return (
-                <div className="grid grid-cols-5 p-1" key={item.TxHash}>
-                  <div className="text-center">
-                    <a
-                      href={chainToExplorer.get(ChainId) + `/tx/${TxHash}`}
-                      target="_blank"
-                      className="underline"
-                    >
-                      {truncateAddress(TxHash, 6)}
-                    </a>
-                  </div>
-                  <div className="text-center">{ChainId}</div>
-                  <div className="text-center">
-                    <a href={chainToExplorer.get(ChainId) + `/token/${Token}`}
-                      target="_blank"
-                      className="underline"
-                    >
-                      {truncateAddress(Token)}
-                    </a>
-                  </div>
-                  <div className="text-center pr-6">{toHumanNumber(new BigNumber(TotalAmount), 0, 0)}</div>
-                  <div className="text-center">{UserCount}</div>
-                </div>
-              );
-            })}
+          <div className="grid grid-cols-4 justify-evenly gap-x-4 gap-y-4 text-lg px-8 py-2 items-center bg-slate-800 rounded-b-2xl border border-sky-900">
+            {
+              history?.daoSenderHistory.items.map((item: any, index: number) => {
+                const { TxHash, Token, TotalAmount, UserCount, ChainId } = item
+                return (
+                  <React.Fragment key={TxHash}>
+                    <div className="text-center ml-4">{UserCount}</div>
+                    <div className="grid grid-cols-[1fr_6fr] gap-x-2 mx-auto justify-center items-center   rounded px-8">
+                      <div className="h-6 w-6 flex justify-center items-center" >
+                        <img src={Icons[ChainId] || ""} alt="" className="h-6" />
+                      </div>
+                      <a href={chainToExplorer.get(ChainId) + `/tx/${TxHash}`} target="_blank" className="underline  text-left">{truncateAddress(TxHash, 5)}</a>
+                    </div>
+                    <div className="text-center">
+                      <a href={chainToExplorer.get(ChainId) + `/token/${Token}`} target="_blank" className="underline">{truncateAddress(Token)}</a>
+                    </div>
+                    <div className="text-center  pr-6">{getTokenAmount(TotalAmount)}</div>
+                  </React.Fragment>
+                )
+              })
+            }
           </div>
         </div>
       }
