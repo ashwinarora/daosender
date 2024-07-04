@@ -50,13 +50,10 @@ vi.mock("../utils/utils", async (importOriginal) => {
 describe("TokenInput", () => {
   beforeEach(() => {
     const Wrapper = () => {
-      const [tokenAddress, setTokenAddress] = useState<string>("");
       const [tokenData, setTokenData] = useState<IERC20Info | null>(null);
       const [balance, setBalance] = useState<BigNumber | null>(null);
   
       return <TokenInput 
-        tokenAddress={tokenAddress}
-        setTokenAddress={setTokenAddress}
         tokenData={tokenData}
         setTokenData={setTokenData}
         balance={balance}

@@ -10,8 +10,6 @@ interface IPrepareStageProps extends ITokenInputProps {
 }
 
 const PrepareStage = ({
-  tokenAddress,
-  setTokenAddress,
   tokenData,
   setTokenData,
   balance,
@@ -24,8 +22,6 @@ const PrepareStage = ({
   return (
     <div className={`${show ? "block" : "hidden"}`}>
       <TokenInput
-        tokenAddress={tokenAddress}
-        setTokenAddress={setTokenAddress}
         tokenData={tokenData}
         setTokenData={setTokenData}
         balance={balance}

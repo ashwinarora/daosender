@@ -17,7 +17,6 @@ export interface IWhitelistInfo {
 export type Stage = "prepare" | "approve" | "multisend";
 
 const Home = () => {
-  const [tokenAddress, setTokenAddress] = useState<string>("");
   const [tokenData, setTokenData] = useState<IERC20Info | null>(null);
   const [tokenBalance, setTokenBalance] = useState<BigNumber | null>(null);
   const [credits, setCredits] = useState<BigNumber>(new BigNumber(0));
@@ -79,8 +78,6 @@ const Home = () => {
       />
       <div className="w-full h-auto bg-slate-900 rounded-2xl px-4 py-6 mt-8" >
         <PrepareStage
-          tokenAddress={tokenAddress}
-          setTokenAddress={setTokenAddress}
           tokenData={tokenData}
           setTokenData={setTokenData}
           balance={tokenBalance}

@@ -14,7 +14,7 @@ const Navbar: React.FC = () => {
   const { pathname } = useLocation();
   const userMainCoinBalance = parseFloat(
     thePoolz.web3.utils.fromWei(balance)
-  ).toFixed(4);
+  ).toFixed(2);
 
 
   useEffect(() => {
