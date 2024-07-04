@@ -7,57 +7,98 @@ import {
   zeroAdddress,
 } from "../utils/utils";
 import { IERC20Info, useThePoolz } from "@poolzfinance/reacthelper";
+import Spinner from "../utils/Spinner";
 
 export interface ITokenInputProps {
-  tokenAddress: string;
-  setTokenAddress: React.Dispatch<React.SetStateAction<string>>;
   tokenData: IERC20Info | null;
   setTokenData: React.Dispatch<React.SetStateAction<IERC20Info | null>>;
   balance: BigNumber | null;
   setBalance: React.Dispatch<React.SetStateAction<BigNumber | null>>;
 }
 
+interface IUserToken extends IERC20Info {
+  balance: BigNumber;
+  logo: string;
+  usdQuote: string,
+  isSpam: boolean
+}
+
 const TokenInput = ({
-  tokenAddress,
-  setTokenAddress,
   tokenData,
   setTokenData,
   balance,
   setBalance,
 }: ITokenInputProps) => {
+  const [tokenAddress, setTokenAddress] = useState<string>("");
   const [error, setError] = useState<string | null>(null);
   const thePoolz = useThePoolz();
   const [sendMainCoin, setSendMainCoin] = useState<boolean>(false);
   const [mainCoin, setMainCoin] = useState<IERC20Info | null>(null);
-  const { account: address, web3 } = thePoolz;
+  const [userTokens, setUserTokens] = useState<IUserToken[]>([]);
+  const [isSearching, setIsSearching] = useState<boolean>(false);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
+  const { account: address, web3, chainId } = thePoolz;
 
   useEffect(() => {
-    getMainCoin();
-  }, [thePoolz.chainId]);
-
-  const getMainCoin = async () => {
-    const mainCoin = await thePoolz.getChaincoinInfo();
-    const coinInfo = {
-      name: mainCoin?.nativeCurrency.name,
-      symbol: mainCoin?.nativeCurrency.symbol,
-      address: zeroAdddress,
-      decimals: mainCoin?.nativeCurrency.decimals ?? 18,
-    };
-    if (sendMainCoin) {
-      setTokenAddress(zeroAdddress);
-      setTokenData(coinInfo);
-      setBalance(new BigNumber(thePoolz.balance));
+    const getUserTokens = async () => {
+      if(!address) return
+      try {
+        setIsLoading(true)
+        const apiUrl = 'https://api3.poolz.finance/balances'
+        const params = new URLSearchParams({
+          chain: chainId.toString(),
+          address,
+        });
+        const response = await fetch(`${apiUrl}?${params.toString()}`);
+        const data = await response.json();
+        const userTokens: IUserToken[] = data.data.items
+          .filter((token: any) => !token.native_token)
+          .sort((a: any, b: any) => b.quote - a.quote)
+          .map((token: any) => ({
+            name: token.contract_name,
+            symbol: token.contract_ticker_symbol,
+            address: token.contract_address,
+            decimals: token.contract_decimals,
+            balance: new BigNumber(token.balance),
+            logo: token.logo_url,
+            usdQuote: token.pretty_quote,
+            isSpam: token.is_spam
+          }));
+        console.log(userTokens)
+        setUserTokens(userTokens);
+      } catch (e) {
+        console.error(e);
+      } finally {
+        setIsLoading(false)
+      }
     }
-    setMainCoin(coinInfo);
-  };
+    getUserTokens()
+  }, [chainId, address]);
 
   useEffect(() => {
+    const getMainCoin = async () => {
+      const mainCoin = await thePoolz.getChaincoinInfo();
+      const coinInfo = {
+        name: mainCoin?.nativeCurrency.name,
+        symbol: mainCoin?.nativeCurrency.symbol,
+        address: zeroAdddress,
+        decimals: mainCoin?.nativeCurrency.decimals ?? 18,
+      };
+      if (sendMainCoin) {
+        setTokenAddress(zeroAdddress);
+        setTokenData(coinInfo);
+        setBalance(new BigNumber(thePoolz.balance));
+      }
+      setMainCoin(coinInfo);
+    };
+    getMainCoin();
+  }, [chainId]);
+
+  useEffect(() => {
+    setIsSearching(false)
     if (!web3) return;
     if (!tokenAddress) return;
-    if (!web3.utils.isAddress(tokenAddress)) {
-      setError("Invalid Ethereum address format");
-      return;
-    }
+    if (!web3.utils.isAddress(tokenAddress)) return setIsSearching(true) 
     if (tokenAddress === zeroAdddress) return;
     const fetchTokenInfo = async () => {
       try {
@@ -68,7 +109,6 @@ const TokenInput = ({
           tokenAddress,
           address
         );
-
         if (tokenAddress !== zeroAdddress) {
           setSendMainCoin(false);
         }
@@ -82,39 +122,38 @@ const TokenInput = ({
         }
       }
     };
-
     fetchTokenInfo();
   }, [tokenAddress]);
 
   useEffect(() => {
+    const mainCoinCheck = async () => {
+      if (!sendMainCoin) {
+        if (tokenAddress === zeroAdddress) {
+          setTokenData(null);
+          setBalance(null);
+          setTokenAddress("");
+        }
+        return;
+      }
+      if (!mainCoin) return;
+      setTokenAddress(zeroAdddress);
+      setTokenData({ ...mainCoin });
+      setBalance(new BigNumber(thePoolz.balance));
+    };
     mainCoinCheck();
   }, [sendMainCoin]);
 
-  const mainCoinCheck = async () => {
-    if (!sendMainCoin) {
-      if (tokenAddress === zeroAdddress) {
-        setTokenData(null);
-        setBalance(null);
-        setTokenAddress("");
-      }
-      return;
-    }
-    if (!mainCoin) return;
-    setTokenAddress(zeroAdddress);
-    setTokenData({ ...mainCoin });
-    setBalance(new BigNumber(thePoolz.balance));
-  };
 
   return (
     <div
-      className="flex flex-col justify-start w-full mx-auto text-lg"
+      className="flex flex-col justify-start w-full mx-auto text-lg relative"
       data-testid="token-input"
     >
       <div className="flex justify-between">
         <div className="w-full h-8 justify-between items-center inline-flex">
           <div className="font-medium">Select token to send</div>
           <div className="h-8 justify-end items-center gap-1.5 flex">
-            <div className="mx-4 border border-slate-500 rounded-lg px-4">
+            <div className="border border-slate-500 rounded-lg px-4">
               <label
                 htmlFor="sendMainCoinCheckbox"
                 className="flex items-center space-x-1 w-full cursor-pointer"
@@ -133,12 +172,37 @@ const TokenInput = ({
           </div>
         </div>
       </div>
-      <input
-        type="text"
-        className="px-4 py-2 mt-1 text-neutral-300 bg-gray-900 rounded-lg border border-slate-600"
-        value={tokenAddress}
-        onChange={(e) => setTokenAddress(e.target.value)}
-      />
+      <div className="relative w-full">
+        <div className="absolute inset-y-0 right-3 flex items-center pl-3">
+          {
+            isLoading ? 
+              <Spinner isLoading={isLoading} /> :
+              tokenAddress.length ?
+                <button type="button"  className="z-50 px-1 cursor-pointer flex items-center"
+                  onClick={() => {
+                    setTokenAddress("")
+                    setTokenData(null)
+                  }}
+                >
+                  <svg fill="currentColor" className="w-6 h-6" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <path clipRule="evenodd" fillRule="evenodd" d="M5.47 5.47a.75.75 0 0 1 1.06 0L12 10.94l5.47-5.47a.75.75 0 1 1 1.06 1.06L13.06 12l5.47 5.47a.75.75 0 1 1-1.06 1.06L12 13.06l-5.47 5.47a.75.75 0 0 1-1.06-1.06L10.94 12 5.47 6.53a.75.75 0 0 1 0-1.06Z" />
+                  </svg>
+                </button> :
+                <svg fill="currentColor" className="w-6 h-6" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                  <path clipRule="evenodd" fillRule="evenodd" d="M10.5 3.75a6.75 6.75 0 1 0 0 13.5 6.75 6.75 0 0 0 0-13.5ZM2.25 10.5a8.25 8.25 0 1 1 14.59 5.28l4.69 4.69a.75.75 0 1 1-1.06 1.06l-4.69-4.69A8.25 8.25 0 0 1 2.25 10.5Z" />
+                </svg>
+          }
+        </div>
+        <input
+          type="text"
+          className="w-full px-4 py-2 mt-1 text-neutral-300 bg-gray-900 rounded-lg border border-slate-600"
+          value={tokenAddress}
+          onChange={(e) => setTokenAddress(e.target.value)}
+          placeholder="Search by Token Name/Symbol or Input Token Address"
+          onFocus={() => setIsSearching(true)}
+          onBlur={() => setTimeout(() => setIsSearching(false), 200)}
+        />
+      </div>
       {
         tokenData && balance && (
           <div className="w-8/12 h-9 pl-4 mt-2 bg-slate-700 rounded-lg flex items-center justify-between">
@@ -149,6 +213,40 @@ const TokenInput = ({
                 {toHumanNumber(balance, tokenData.decimals)} {tokenData?.symbol}
               </div>
             </div>
+          </div>
+        )
+      }
+      {
+        isSearching && userTokens && (
+          <div className="text-lg w-full max-h-96 overflow-y-scroll px-6 absolute top-24 z-20 bg-[#181E2F] bg-opacity-95 rounded-2xl">
+            {
+              userTokens.filter(token => {
+                if(!token.name || !token.symbol) return false
+                return token.name.toLowerCase().includes(tokenAddress.toLowerCase()) || token.symbol.toLowerCase().includes(tokenAddress.toLowerCase())
+              }).map(token => {
+                return (
+                  <button key={token.address} className="grid grid-cols-[auto_1fr_1fr] gap-x-5 border-b border-neutral-600 w-full text-left h-14 pl-4 mt-2 hover:bg-gray-800 "
+                    onClick={(e) => {
+                      e.preventDefault()
+                      console.log(token)
+                      setTokenAddress(token.address)
+                    }}
+                  >
+                    <div className="min-w-full h-full flex items-center justify-center">
+                      <img className="h-10 w-full" src={token.logo} alt={"LO"} onError={e => e.currentTarget.classList.add("invisible")} />
+                    </div>
+                    <div className="flex flex-col items-start justify-center leading-6">
+                      <div>{token.symbol}</div>
+                      <div>{token.name}</div>
+                    </div>
+                    <div className="flex flex-col items-end justify-center leading-6 mr-5">
+                      <div className="text-lg">{toHumanNumber(token.balance, token.decimals,2)} {token.symbol}</div>
+                      <div className="text-neutral-400 text-base">{token.usdQuote}</div>
+                    </div>
+                  </button>
+                )
+              })
+            }
           </div>
         )
       }

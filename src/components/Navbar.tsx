@@ -13,7 +13,7 @@ const Navbar: React.FC = () => {
   const { pathname } = useLocation();
   const userMainCoinBalance = parseFloat(
     thePoolz.web3.utils.fromWei(balance)
-  ).toFixed(4);
+  ).toFixed(2);
 
 
   useEffect(() => {
@@ -64,7 +64,7 @@ const Navbar: React.FC = () => {
                 </div>
               </div>
             ) : (
-              <button className="text-xl px-5 py-3.5 bg-blue-600 rounded-lg " onClick={connectMetamask}>
+              <button className="text-xl px-5 bg-blue-600 rounded-lg max-h-full min-h-full" onClick={connectMetamask}>
                 Connect wallet
               </button>
             )
