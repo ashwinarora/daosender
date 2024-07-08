@@ -1,5 +1,23 @@
 import BigNumber from "bignumber.js";
 import { IERC20Info, IThePoolzInterface } from "@poolzfinance/reacthelper";
+import EthIcon from "../assets/chainIcons/ethereum.svg"
+import BscIcon from "../assets/chainIcons/BscLogo.svg"
+import PolygonIcon from "../assets/chainIcons/Polygon.png"
+import ArbitrumIcon from "../assets/chainIcons/Arbitrum.svg"
+import BaseIcon from "../assets/chainIcons/BaseLogo.png"
+import TelosIcon from "../assets/chainIcons/telosLogo.png"
+import MantaIcon from "../assets/chainIcons/Manta.svg"
+
+export const Icons: {[key: number]: string} = {
+  1: EthIcon,
+  56: BscIcon,
+  137: PolygonIcon,
+  97: BscIcon,
+  42161: ArbitrumIcon,
+  8453: BaseIcon,
+  40: TelosIcon,
+  169: MantaIcon
+}
 
 export const zeroAdddress = "0x0000000000000000000000000000000000000000";
 

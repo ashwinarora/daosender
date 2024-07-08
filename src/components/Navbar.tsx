@@ -5,6 +5,7 @@ import { Link, useLocation } from "react-router-dom";
 import DaoSenderLogo from "../assets/DaoSenderLogo.svg";
 import VIPDialog from "./VIPDialog";
 import PoolzLogo from "../assets/PoolzLogoWhite.png";
+import CopyIcon from "../assets/CopyIcon.svg";
 
 const Navbar: React.FC = () => {
   const thePoolz = useThePoolz();
@@ -28,10 +29,10 @@ const Navbar: React.FC = () => {
   }, [account, chainId]);
 
   return (
-    <div className="w-12/12 mx-52 5xl:mx-72 flex justify-between items-center h-auto mt-4 top-0 z-10">
+    <div className="w-12/12 mx-16 5xl:mx-72 flex justify-between items-center h-auto mt-4 top-0 z-10">
       <div className="flex-col justify-start items-end gap-1 inline-flex">
         <div className="flex flex-row items-center space-x-4  text-3xl font-semibold " >
-          <Link to="/"><img src={DaoSenderLogo} alt="" /></Link>
+          <Link to="/"><img className="h-14" src={DaoSenderLogo} alt="" /></Link>
           <div>
             <Link to="/">DaoSender</Link>
             <div className="flex flex-row justify-start items-center gap-x-3 text-right text-neutral-400 text-sm font-normal">
@@ -45,35 +46,46 @@ const Navbar: React.FC = () => {
           </div>
         </div>
       </div>
-      <div className="w-72 h-6 left-[514px] top-[21px]  justify-start items-start gap-14 inline-flex">
-        <Link className={`text-xl ${pathname === '/' ? "" : "text-neutral-400" } `} to='/' >
-          Send
-        </Link>
-        <Link className={`text-xl ${pathname === '/tutorial' ? "" : "text-neutral-400" } `} to="/tutorial">
-          Tutorial
-        </Link>
-        <div className="text-neutral-400 text-xl ">
-          FAQ
+      <div className="flex justify-between gap-x-12 items-center">
+        <div className="hidden lg:flex justify-start items-start gap-x-14 text-xl ">
+          <Link className={`${pathname === '/' ? "" : "text-neutral-400" } `} to='/' >
+            Send
+          </Link>
+          <Link className={`${pathname === '/tutorial' ? "" : "text-neutral-400" } `} to="/tutorial">
+            Tutorial
+          </Link>
+          {/* TODO: FAQ */}
+          {/* <div className="text-neutral-400 ">
+            FAQ
+          </div> */}
         </div>
-      </div>
-      <div className="w-64 h-14 left-[1022px] top-[6px]  justify-start items-start gap-2 inline-flex">
-        <VIPDialog />
-        {
-          account ? (
-            <div className="text-xl mx-5">
-              <div>
-                {userMainCoinBalance} {chainMainCoin}
+        <div className="flex justify-start items-start gap-x-2">
+          <VIPDialog />
+          {
+            account ? (
+              <div className="flex justify-between  items-center text-xl ml-5 border border-slate-800 rounded-lg">
+                <div className="px-4">
+                  {userMainCoinBalance} {chainMainCoin}
+                </div>
+                <div className="text-lg group relative text-neutral-400 cursor-pointer bg-blue-950 bg-opacity-50 rounded px-4 py-2 hover:bg-opacity-100">
+                  <button
+                    className="w-full h-full absolute inset-0"
+                    onClick={() => {
+                      navigator.clipboard.writeText(account);
+                    }}
+                  >
+                    <img src={CopyIcon} alt="CoyyIcon" className="hidden group-hover:block absolute inset-0 w-6 h-6 m-auto opacity-70 group-active:scale-75" />
+                  </button>
+                  {truncateAddress(account)}
+                </div>
               </div>
-              <div className="text-lg text-neutral-400">
-                {truncateAddress(account)}
-              </div>
-            </div>
-          ) : (
-            <button className="text-xl px-5 py-3.5 bg-blue-600 rounded-lg " onClick={connectMetamask}>
-              Connect wallet
-            </button>
-          )
-        }
+            ) : (
+              <button className="text-xl px-5 py-2 bg-blue-600 rounded-lg " onClick={connectMetamask}>
+                Connect wallet
+              </button>
+            )
+          }
+        </div>
       </div>
     </div>
   );

@@ -27,7 +27,7 @@ const VIPDialog = ({ classes }: IExampleProps) => {
     <div className={classes}>
       <button
         onClick={() => setIsModalOpen(true)}
-        className="px-5 py-3.5 rounded-lg border border-slate-800 justify-center items-center gap-2.5 flex text-xl hover:bg-slate-900"
+        className="px-5 py-2 rounded-lg border border-slate-800 justify-center items-center gap-2.5 flex text-xl hover:bg-slate-900"
       >
         VIP
       </button>

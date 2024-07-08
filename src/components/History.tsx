@@ -1,19 +1,9 @@
 import { useDaoSenderHistory } from "@poolzfinance/api4";
 import React, { useEffect, useState } from "react";
-import { toHumanNumber, truncateAddress } from "../utils/utils";
+import { Icons, toHumanNumber, truncateAddress } from "../utils/utils";
 import { useThePoolz } from "@poolzfinance/reacthelper";
 import BigNumber from "bignumber.js";
 import Spinner from "../utils/Spinner";
-import EthIcon from "../assets/chainIcons/ethereum.svg"
-import BscIcon from "../assets/chainIcons/BscLogo.svg"
-import PolygonIcon from "../assets/chainIcons/polygon-matic-logo-1.png"
-
-const Icons: {[key: number]: string} = {
-  1: EthIcon,
-  56: BscIcon,
-  137: PolygonIcon,
-  97: BscIcon
-}
 
 export const History = () => {
   const [page, setPage] = useState(1);
@@ -22,7 +12,6 @@ export const History = () => {
   );
   const { data: history, loading } = useDaoSenderHistory(page);
   const thePoolz = useThePoolz();
-  console.log(chainToExplorer);
 
   useEffect(() => {
     if (!history) return;
@@ -49,12 +38,12 @@ export const History = () => {
   }
 
   return (
-    <div className="mx-auto w-4/12 lg:w-4/12 2xl:w-5/12 5xl:w-4/12 bg-slate-900 rounded-2xl px-4 py-6 mt-8 ">
+    <div className="mx-auto w-10/12 lg:w-8/12 2xl:w-5/12 5xl:w-4/12 bg-slate-900 rounded-2xl px-4 py-6 mt-8 ">
       <div className="text-xl mb-4 ml-2">Recent Transactions</div>
       {
         loading ? 
         <div className="w-full flex justify-center items-center">
-          <Spinner isLoading={loading} isBig />
+          <Spinner isBig />
         </div>
         :
         <div className="w-full">

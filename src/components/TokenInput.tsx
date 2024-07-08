@@ -64,7 +64,6 @@ const TokenInput = ({
             usdQuote: token.pretty_quote,
             isSpam: token.is_spam
           }));
-        console.log(userTokens)
         setUserTokens(userTokens);
       } catch (e) {
         console.error(e);
@@ -123,7 +122,7 @@ const TokenInput = ({
       }
     };
     fetchTokenInfo();
-  }, [tokenAddress]);
+  }, [tokenAddress, address]);
 
   useEffect(() => {
     const mainCoinCheck = async () => {
@@ -176,7 +175,7 @@ const TokenInput = ({
         <div className="absolute inset-y-0 right-3 flex items-center pl-3">
           {
             isLoading ? 
-              <Spinner isLoading={isLoading} /> :
+              <Spinner /> :
               tokenAddress.length ?
                 <button type="button"  className="z-50 px-1 cursor-pointer flex items-center"
                   onClick={() => {

@@ -25,7 +25,7 @@ const Home = () => {
   const [feeToken, setFeeToken] = useState<IERC20Info>();
   const [rows, setRows] = useState<IRow[]>([]);
   const [selectedMethod, setSelectedMethod] = useState<(typeof ethMethods)[number] | (typeof ercMethods)[number]>();
-  const [userLimit, setUserLimit] = useState<BigNumber>(new BigNumber(10));
+  const [userLimit, setUserLimit] = useState<BigNumber>(new BigNumber(10000));
   const thePoolz = useThePoolz();
   const [stage, setStage] = useState<Stage>("prepare");
   const { account: address } = thePoolz;
@@ -51,17 +51,23 @@ const Home = () => {
     getFeeMSv2();
   }, [thePoolz]);
 
+  useEffect(() => {
+    setSelectedMethod(undefined)
+  }, [rows.length])
+
   const goToPrepare = () => {
     setStage("prepare");
   }
 
   const goToApprove = () => {
+    if(!address) return
     if(!tokenData) return
     if(!rows.length) return
     setStage("approve");
   }
 
   const goToMultisend = () => {
+    if(!address) return
     if(!tokenData) return
     if(!rows.length) return
     if(!selectedMethod) return

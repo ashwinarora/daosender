@@ -14,6 +14,7 @@ import {
 } from "../utils/utils";
 import Spinner from "../utils/Spinner";
 import TxButton from "./TxButton";
+import InfoIcon from "../assets/InfoIcon";
 
 interface IApproveStageProps {
   token: IERC20Info | null;
@@ -52,7 +53,8 @@ const ApproveStage = ({
   const [feeTokenAllowance, setFeeTokenAllowance] = useState<BigNumber>(
     new BigNumber(0)
   );
-  const [isEstimating, setIsEstimating] = useState<boolean>(false);
+
+  const [status, setStatus] = useState<'tokenApprovalNeeded' | 'feeApprovalNeeded' | 'estimating' | 'allDone'>("allDone")
 
   const thePoolz = useThePoolz();
   const { account: address } = thePoolz;
@@ -74,22 +76,13 @@ const ApproveStage = ({
 
   useEffect(() => {
     const estimate = async () => {
-      if (!show) return;
-      if (!thePoolz) return;
-      if (!rows.length) return;
-      if (!token) return;
-      if (!feeToken) return;
-      if (isTokenInsufficient()) return;
-      if (isFeeInsufficient()) return;
-      if (isFeeApprovalNeeded()) return;
-      if (isTokenApprovalNeeded()) return;
-      if (!isEstimationNeeded()) return;
+      if(!isReadyForEstimation()) return
       try {
-        setIsEstimating(true);
+        setStatus('estimating')
         const info = await runEstimation(thePoolz, {
           rowsRange: rows,
-          token,
-          feeToken,
+          token: token as IERC20Info,
+          feeToken: feeToken as IERC20Info,
           feeAmount: fee,
           credits,
         });
@@ -99,16 +92,27 @@ const ApproveStage = ({
       } catch (error) {
         console.log(error);
       } finally {
-        setIsEstimating(false);
+        setStatus('allDone');
       }
     };
     estimate();
   }, [feeTokenAllowance, tokenAllowance, show]);
 
+  const isReadyForEstimation = () => {
+    if (!show) return false;
+    if (selectedMethod) return false;
+    if (!thePoolz) return false;
+    if (!rows.length) return false;
+    if (!token) return false;
+    if (!feeToken) return false;
+    if (isTokenInsufficient()) return false;
+    if (isFeeInsufficient()) return false;
+    if (isFeeApprovalNeeded()) return false;
+    if (isTokenApprovalNeeded()) return false;
+    return true;
+  }
 
-  const getTokenAllowance = async (
-    tokenData?: IERC20Info | null
-  ): Promise<BigNumber | undefined> => {
+  const getTokenAllowance = async (tokenData?: IERC20Info | null): Promise<BigNumber | undefined> => {
     if (!tokenData) return;
     if (!address) return;
     if (!thePoolz.multiSenderV2Contract?.address) return;
@@ -141,10 +145,83 @@ const ApproveStage = ({
     return totalAmount.isGreaterThan(tokenAllowance);
   };
 
-  const isEstimationNeeded = () => {
-    if (selectedMethod) return false;
-    return true;
-  };
+  const getButton = () => {
+    if(isTokenInsufficient()) {
+      return (
+        <button
+            disabled={true}
+            className="w-full mt-5 px-5 py-3.5 bg-blue-600 rounded-md text-center text-white text-2xl cursor-pointer hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-gray-400 disabled:hover:bg-gray-400"
+            onClick={goToMultisend}
+          >
+          Insufficient {token?.symbol} balance
+        </button>
+      )
+    }
+    if(isFeeInsufficient()) {
+      return (
+        <button
+            disabled={true}
+            className="w-full mt-5 px-5 py-3.5 bg-blue-600 rounded-md text-center text-white text-2xl cursor-pointer hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-gray-400 disabled:hover:bg-gray-400"
+            onClick={goToMultisend}
+          >
+          Insufficient {feeToken?.symbol} balance
+        </button>
+      )
+    }
+    if(isTokenApprovalNeeded()) {
+      return (
+        <TxButton
+          key="token-approval"
+          asyncTask={async () => {
+            if (!token) return;
+            if (!address) return;
+            if (!thePoolz.multiSenderV2Contract?.address) return;
+            if (token.address === zeroAdddress) return;
+            try {
+              await thePoolz.ERC20Approve(token.address, address, thePoolz.multiSenderV2Contract.address, UINT_MINUS_ONE);
+              const allowance = await getTokenAllowance(token)
+              setTokenAllowance(new BigNumber(allowance ?? 0));
+            } catch (error) {
+              console.log(error);
+            }
+          }}
+        >
+          Approve {token?.symbol || ''}
+        </TxButton>
+      )
+    }
+    if(isFeeApprovalNeeded()) {
+      return (
+        <TxButton
+          key="fee-approval"
+          asyncTask={async () => {
+            if (!feeToken) return;
+            if (!address) return;
+            if (!thePoolz.multiSenderV2Contract?.address) return;
+            if (feeToken.address === zeroAdddress) return;
+            try {
+              await thePoolz.ERC20Approve(feeToken.address, address, thePoolz.multiSenderV2Contract.address, UINT_MINUS_ONE);
+              const allowance = await getTokenAllowance(feeToken)
+              setFeeTokenAllowance(new BigNumber(allowance ?? 0));
+            } catch (error) {
+              console.log(error);
+            }
+          }}
+        >
+          Approve {feeToken?.symbol || ''} to Pay Fees
+        </TxButton>
+      )
+    }
+    return (
+      <button
+        disabled={!userLimit || !selectedMethod || status !== 'allDone'}
+        className="w-full mt-5 px-5 py-3.5 bg-blue-600 rounded-md text-center text-white text-2xl cursor-pointer hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-gray-400 disabled:hover:bg-gray-400"
+        onClick={goToMultisend}
+      >
+          Next
+      </button>
+    )
+  }
 
   return (
     <div className={`flex flex-col items-center justify-center gap-y-8 ${show ? "block" : "hidden"}`}>
@@ -179,61 +256,42 @@ const ApproveStage = ({
           <div className="text-neutral-400 text-lg">
             Transactions Needed
           </div>
-          <div className="text-white text-3xl">
-            {isEstimating ? <Spinner isLoading={isEstimating} /> : numOfTxs}
-          </div>
+          {
+            isReadyForEstimation() || selectedMethod ?
+            <div className="text-white text-3xl">
+              {status === 'estimating' ? <Spinner /> : numOfTxs}
+            </div> :
+            <div className="p-2 text-white text-lg border border-neutral-700 rounded-xl">
+              <div className="flex justify-between items-center text-gray-400 gap-x-2">
+                <InfoIcon className="w-7 h-7" />
+                <div>
+                  Please Approve
+                </div>
+              </div>
+            </div>
+          }
         </div>
         <div className="w-80 h-28 flex flex-col justify-center items-center space-y-2 bg-gray-900 rounded-lg border border-slate-800">
           <div className="text-neutral-400 text-lg">
             Total Fee for {numOfTxs} Transactions
           </div>
-          <div className="text-white text-3xl">
-            {isEstimating ? 
-              <Spinner isLoading={isEstimating} /> : 
-              toHumanNumber(fee.multipliedBy(numOfTxs), feeToken?.decimals, 4) + ' ' + feeToken?.symbol
-            } 
-          </div>
+          {
+            isReadyForEstimation() || selectedMethod ?
+            <div className="text-white text-3xl">
+              {status === 'estimating' ?  <Spinner /> : toHumanNumber(fee.multipliedBy(numOfTxs), feeToken?.decimals, 4) + ' ' + feeToken?.symbol} 
+            </div> :
+            <div className="p-2 text-white text-lg border border-neutral-700 rounded-xl">
+              <div className="flex justify-between items-center text-gray-400 gap-x-2">
+                <InfoIcon className="w-7 h-7" />
+                <div>
+                  Please Approve
+                </div>
+              </div>
+            </div>
+          }
         </div>
       </div>
-      <TxButton
-        asyncTask={async () => {
-          if (!token) return;
-          if (!address) return;
-          if (!thePoolz.multiSenderV2Contract?.address) return;
-          if (token.address === zeroAdddress) return;
-          try {
-            await thePoolz.ERC20Approve(token.address, address, thePoolz.multiSenderV2Contract.address, UINT_MINUS_ONE);
-            return true
-          } catch (error) {
-            console.log(error);
-          }
-        }}
-      >
-        Approve {token?.symbol || ''}
-      </TxButton>
-      <TxButton
-        asyncTask={async () => {
-          if (!feeToken) return;
-          if (!address) return;
-          if (!thePoolz.multiSenderV2Contract?.address) return;
-          if (feeToken.address === zeroAdddress) return;
-          try {
-            await thePoolz.ERC20Approve(feeToken.address, address, thePoolz.multiSenderV2Contract.address, UINT_MINUS_ONE);
-            return true
-          } catch (error) {
-            console.log(error);
-          }
-        }}
-      >
-        Approve {feeToken?.symbol || ''}
-      </TxButton>
-      <button
-        disabled={!userLimit || !selectedMethod || isEstimating}
-        className="w-full mt-5 px-5 py-3.5 bg-blue-600 rounded-md text-center text-white text-2xl cursor-pointer hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-gray-400 disabled:hover:bg-gray-400"
-        onClick={goToMultisend}
-      >
-          Next
-      </button>
+      {getButton()}
     </div>
   );
 };

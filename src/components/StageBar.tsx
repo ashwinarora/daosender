@@ -9,14 +9,14 @@ interface IStageBarProps {
 
 const StageBar = ({ stage, goToPrepare, goToApprove, goToMultisend }: IStageBarProps) => {
   return (
-    <div className="w-full justify-between items-center inline-flex">
+    <div className="w-full pr-1 justify-between items-center inline-flex">
       <button className="justify-start items-center gap-3 flex" onClick={goToPrepare}>
         <div className="w-10 h-10 flex items-center">
           <div className={`w-10 h-10  rounded-full flex items-center justify-center  text-lg font-normal ${stage === 'prepare' ? 'bg-blue-600' : 'bg-gray-800'} `}>
             1
           </div>
         </div>
-        <div className="text-center  text-lg font-normal">
+        <div className={`text-center text-lg font-normal ${stage !== 'prepare' && 'text-neutral-400' } `}>
           Prepare
         </div>
       </button>
@@ -27,7 +27,7 @@ const StageBar = ({ stage, goToPrepare, goToApprove, goToMultisend }: IStageBarP
             2
           </div>
         </div>
-        <div className="text-center text-zinc-400 text-lg font-normal">
+        <div className={`text-center text-lg font-normal ${stage !== 'approve' && 'text-neutral-400' } `}>
           Approve
         </div>
       </button>
@@ -38,7 +38,7 @@ const StageBar = ({ stage, goToPrepare, goToApprove, goToMultisend }: IStageBarP
             3
           </div>
         </div>
-        <div className="text-center text-zinc-400 text-lg font-normal">
+        <div className={`text-center text-lg font-normal ${stage !== 'multisend' && 'text-neutral-400' } `}>
           Multisend
         </div>
       </button>
