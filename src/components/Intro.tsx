@@ -41,6 +41,7 @@ const Intro = () => {
             if(chainId === "97") return null
             return  (
               <button
+                key={chainId}
                 className="hover:scale-150 active:scale-125 transition-transform duration-75"
                 onClick={async () => {
                   try {
@@ -54,8 +55,8 @@ const Intro = () => {
                           symbol: chainInfoMap.get(chainId)?.nativeCurrency.symbol,
                           decimals: chainInfoMap.get(chainId)?.nativeCurrency.decimals,
                         },
-                        rpcUrls: [chainInfoMap.get(chainId)?.rpc],
-                        blockExplorerUrls: chainInfoMap.get(chainId)?.explorers,
+                        rpcUrls: chainInfoMap.get(chainId)?.rpc,
+                        blockExplorerUrls: chainInfoMap.get(chainId)?.explorers?.map(explorer => explorer.url),
                       }],
                     })
                   } catch (error) {
@@ -63,7 +64,7 @@ const Intro = () => {
                   }
                 }}
               >
-                <img key={chainId} src={image} alt="" className="h-6 px-6" title={chainInfoMap.get(chainId)?.name} />
+                <img src={image} alt="" className="h-6" title={chainInfoMap.get(chainId)?.name} />
               </button>
             )
           }
