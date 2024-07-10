@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
 import { Icons } from "../utils/utils";
 import { useThePoolz } from "@poolzfinance/reacthelper";
+import { useStatus } from "@poolzfinance/api4";
 
 type ChainInfo = NonNullable<Awaited<ReturnType<ReturnType<typeof useThePoolz>["getChaincoinInfo"]>>>
 
 const Intro = () => {
   const [chainInfoMap, setChainInfoMap] = useState<Map<string, ChainInfo>>(new Map());
+  const { data: status } = useStatus();
   const thePoolz = useThePoolz();
 
   useEffect(() => {
@@ -20,6 +22,12 @@ const Intro = () => {
     }
     getChainInfo();
   }, [thePoolz])
+
+  const getRpcUrl = (chainId: string) => {
+    const cid = parseInt(chainId)
+    const chainStatus = status?.status.filter((chain) => chain.ChainId === cid)[0]
+    if(chainStatus?.RpcUrl) return chainStatus.RpcUrl
+  }
 
   return (
     <div className="w-full mt-20 mb-20 h-auto flex-col justify-start items-center gap-7 inline-flex mx-auto">
@@ -42,25 +50,38 @@ const Intro = () => {
             return  (
               <button
                 key={chainId}
-                className="hover:scale-150 active:scale-125 transition-transform duration-75"
+                className="hover:scale-150 active:scale-125 transition-transform duration-75 px-2"
                 onClick={async () => {
                   try {
                     await thePoolz.web3.givenProvider.request({
-                      method: 'wallet_addEthereumChain',
+                      method: 'wallet_switchEthereumChain',
                       params: [{
                         chainId: `0x${parseInt(chainId).toString(16)}`,
-                        chainName: chainInfoMap.get(chainId)?.name,
-                        nativeCurrency: {
-                          name: chainInfoMap.get(chainId)?.nativeCurrency.name,
-                          symbol: chainInfoMap.get(chainId)?.nativeCurrency.symbol,
-                          decimals: chainInfoMap.get(chainId)?.nativeCurrency.decimals,
-                        },
-                        rpcUrls: chainInfoMap.get(chainId)?.rpc,
-                        blockExplorerUrls: chainInfoMap.get(chainId)?.explorers?.map(explorer => explorer.url),
                       }],
                     })
                   } catch (error) {
-                    console.error(error)
+                    console.log(error)
+                    //@ts-expect-error error code for chain not already present
+                    if(error.code === 4902){
+                      try {
+                        await thePoolz.web3.givenProvider.request({
+                          method: 'wallet_addEthereumChain',
+                          params: [{
+                            chainId: `0x${parseInt(chainId).toString(16)}`,
+                            chainName: chainInfoMap.get(chainId)?.name,
+                            nativeCurrency: {
+                              name: chainInfoMap.get(chainId)?.nativeCurrency.name,
+                              symbol: chainInfoMap.get(chainId)?.nativeCurrency.symbol,
+                              decimals: chainInfoMap.get(chainId)?.nativeCurrency.decimals,
+                            },
+                            rpcUrls: getRpcUrl(chainId) ? [getRpcUrl(chainId)] : [],
+                            blockExplorerUrls: chainInfoMap.get(chainId)?.explorers?.map(explorer => explorer.url),
+                          }],
+                        })
+                      } catch (error) {
+                        console.error(error)
+                      }
+                    }
                   }
                 }}
               >
