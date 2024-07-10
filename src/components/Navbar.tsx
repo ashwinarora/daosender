@@ -31,27 +31,23 @@ const Navbar: React.FC = () => {
   return (
     <div className="w-12/12 mx-16 5xl:mx-72 flex justify-between items-center h-auto mt-4 top-0 z-10">
       <div className="flex-col justify-start items-end gap-1 inline-flex">
-        <div className="flex flex-row items-center space-x-4  text-3xl font-semibold " >
-          <Link to="/"><img className="h-14" src={DaoSenderLogo} alt="" /></Link>
+        <div className="flex flex-row items-center space-x-4  text-2xl font-semibold " >
+          <Link to="/"><img className="h-12" src={DaoSenderLogo} alt="" /></Link>
           <div>
-            <Link to="/">DaoSender</Link>
-            <div className="flex flex-row justify-start items-center gap-x-3 text-right text-neutral-400 text-sm font-normal">
-              <div>
+            <Link to="/" className="tracking-wide">DaoSender</Link>
+            <div className="text-right text-neutral-400 text-xs font-normal">
                 Powered by
-              </div>
-              <div>
-                <a href="https://www.poolz.finance/" target="_blank"><img src={PoolzLogo} alt="" className="h-5" /></a>
-              </div>
+                <a href="https://www.poolz.finance/" className="px-1" target="_blank">Poolz Finance</a>
             </div>
           </div>
         </div>
       </div>
       <div className="flex justify-between gap-x-12 items-center">
         <div className="hidden lg:flex justify-start items-start gap-x-14 text-xl ">
-          <Link className={`${pathname === '/' ? "" : "text-neutral-400" } `} to='/' >
+          <Link className={`${pathname === '/' ? "" : "text-neutral-400" } hover:text-neutral-200 `} to='/' >
             Send
           </Link>
-          <Link className={`${pathname === '/tutorial' ? "" : "text-neutral-400" } `} to="/tutorial">
+          <Link className={`${pathname === '/tutorial' ? "" : "text-neutral-400" } hover:text-neutral-200 `} to="/tutorial">
             Tutorial
           </Link>
           {/* TODO: FAQ */}
@@ -60,14 +56,14 @@ const Navbar: React.FC = () => {
           </div> */}
         </div>
         <div className="flex justify-start items-start gap-x-2">
-          <VIPDialog />
+          <VIPDialog className="px-5 py-2 rounded-lg border border-slate-800 justify-center items-center gap-2.5 flex text-base hover:bg-slate-900"/>
           {
             account ? (
-              <div className="flex justify-between  items-center text-xl ml-5 border border-slate-800 rounded-lg">
+              <div className="flex justify-between items-center text-base ml-5 border border-slate-800 rounded-lg">
                 <div className="px-4">
                   {userMainCoinBalance} {chainMainCoin}
                 </div>
-                <div className="text-lg group relative text-neutral-400 cursor-pointer bg-blue-950 bg-opacity-50 rounded px-4 py-2 hover:bg-opacity-100">
+                <div className="text-base group relative text-neutral-400 cursor-pointer m-1 bg-blue-950 bg-opacity-50 rounded px-4 py-1 hover:bg-opacity-100">
                   <button
                     className="w-full h-full absolute inset-0"
                     onClick={() => {
@@ -80,7 +76,7 @@ const Navbar: React.FC = () => {
                 </div>
               </div>
             ) : (
-              <button className="text-xl px-5 py-2 bg-blue-600 rounded-lg " onClick={connectMetamask}>
+              <button className="text-base px-5 py-2 bg-blue-600 rounded-lg " onClick={connectMetamask}>
                 Connect wallet
               </button>
             )
