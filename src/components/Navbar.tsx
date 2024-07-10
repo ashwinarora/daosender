@@ -4,7 +4,6 @@ import { truncateAddress } from "../utils/utils";
 import { Link, useLocation } from "react-router-dom";
 import DaoSenderLogo from "../assets/DaoSenderLogo.svg";
 import VIPDialog from "./VIPDialog";
-import PoolzLogo from "../assets/PoolzLogoWhite.png";
 import CopyIcon from "../assets/CopyIcon.svg";
 
 const Navbar: React.FC = () => {
