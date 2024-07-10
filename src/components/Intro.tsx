@@ -31,12 +31,13 @@ const Intro = () => {
 
   return (
     <div className="w-full mt-20 mb-20 h-auto flex-col justify-start items-center gap-7 inline-flex mx-auto">
+      <div className="absolute top-0 mx-auto -mt-40 bg-blue-600 opacity-[0.25] rounded-full w-[33rem] h-[33rem] blur-[300px]" />
       <div className="w-full text-center text-blue-500 text-sm tracking-[0.6rem] -mb-3">DAO SENDER</div>
       <div className="flex flex-col justify-start items-center gap-4">
         <div className="w-full text-center text-3xl font-semibold">
           Single transaction, Multiple wallets,
         </div>
-        <div className="w-full text-center text-3xl font-semibold  bg-gradient-to-r from-cyan-500  to-purple-600 text-transparent bg-clip-text">
+        <div className="w-full -mt-4 text-center text-3xl font-semibold  bg-gradient-to-r from-cyan-500  to-purple-600 text-transparent bg-clip-text">
           Reduced gas fees.
         </div>
         <div className="text-center text-zinc-400 text-lg ">
