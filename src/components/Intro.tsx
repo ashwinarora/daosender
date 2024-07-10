@@ -1,24 +1,33 @@
 import { useEffect, useState } from "react";
 import { Icons } from "../utils/utils";
 import { useThePoolz } from "@poolzfinance/reacthelper";
+import { useStatus } from "@poolzfinance/api4";
+
+type ChainInfo = NonNullable<Awaited<ReturnType<ReturnType<typeof useThePoolz>["getChaincoinInfo"]>>>
 
 const Intro = () => {
-  const [chainNameMap, setChainNameMap] = useState<Map<string, string>>(new Map());
+  const [chainInfoMap, setChainInfoMap] = useState<Map<string, ChainInfo>>(new Map());
+  const { data: status } = useStatus();
   const thePoolz = useThePoolz();
 
-  console.log(chainNameMap)
-
   useEffect(() => {
-    const getChainNames = async () => {
-      const newMap = new Map()
+    const getChainInfo = async () => {
+      const newMap = new Map<string, ChainInfo>()
       await Promise.all(Object.keys(Icons).map(async (chainId) => {
         const chainInfo = await thePoolz.getChaincoinInfo(parseInt(chainId))
-        newMap.set(chainId, chainInfo?.name || '')
+        if(!chainInfo) return
+        newMap.set(chainId, chainInfo)
       }))
-      setChainNameMap(newMap);
+      setChainInfoMap(newMap);
     }
-    getChainNames();
+    getChainInfo();
   }, [thePoolz])
+
+  const getRpcUrl = (chainId: string) => {
+    const cid = parseInt(chainId)
+    const chainStatus = status?.status.filter((chain) => chain.ChainId === cid)[0]
+    if(chainStatus?.RpcUrl) return chainStatus.RpcUrl
+  }
 
   return (
     <div className="w-full mt-20 mb-20 h-auto flex-col justify-start items-center gap-7 inline-flex mx-auto">
@@ -38,7 +47,47 @@ const Intro = () => {
         <div className="justify-between items-center inline-flex h-full w-full">
           {Object.entries(Icons).map(([chainId, image]) => {
             if(chainId === "97") return null
-            return  <img key={chainId} src={image} alt="" className="h-6" title={chainNameMap.get(chainId)} />
+            return  (
+              <button
+                key={chainId}
+                className="hover:scale-150 active:scale-125 transition-transform duration-75 px-2"
+                onClick={async () => {
+                  try {
+                    await thePoolz.web3.givenProvider.request({
+                      method: 'wallet_switchEthereumChain',
+                      params: [{
+                        chainId: `0x${parseInt(chainId).toString(16)}`,
+                      }],
+                    })
+                  } catch (error) {
+                    console.log(error)
+                    //@ts-expect-error error code for chain not already present
+                    if(error.code === 4902){
+                      try {
+                        await thePoolz.web3.givenProvider.request({
+                          method: 'wallet_addEthereumChain',
+                          params: [{
+                            chainId: `0x${parseInt(chainId).toString(16)}`,
+                            chainName: chainInfoMap.get(chainId)?.name,
+                            nativeCurrency: {
+                              name: chainInfoMap.get(chainId)?.nativeCurrency.name,
+                              symbol: chainInfoMap.get(chainId)?.nativeCurrency.symbol,
+                              decimals: chainInfoMap.get(chainId)?.nativeCurrency.decimals,
+                            },
+                            rpcUrls: getRpcUrl(chainId) ? [getRpcUrl(chainId)] : [],
+                            blockExplorerUrls: chainInfoMap.get(chainId)?.explorers?.map(explorer => explorer.url),
+                          }],
+                        })
+                      } catch (error) {
+                        console.error(error)
+                      }
+                    }
+                  }
+                }}
+              >
+                <img src={image} alt="" className="h-6" title={chainInfoMap.get(chainId)?.name} />
+              </button>
+            )
           }
           )}
         </div>
