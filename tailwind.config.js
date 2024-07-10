@@ -8,7 +8,10 @@ export default {
     extend: {
       colors: {
         background: "#050D22",
-        disabledButton: "#11244E"
+        disabledButton: "#11244E",
+        stageBackground: "#081430",
+        textBoxBg: "#0a193a",
+        textBorder: "#152655"
       },
       screens: {
         '3xl': '1600px',

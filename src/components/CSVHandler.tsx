@@ -127,13 +127,13 @@ const CSVHandler = ({
         </div>
         <Example displayText="View Example" />
       </div>
-      <div className="border border-slate-600 bg-gray-900 mt-4 p-2 w-full h-72 rounded-xl">
+      <div className="border border-slate-600 bg-textBoxBg mt-4 p-2 w-full h-72 rounded-xl">
         {
           !rows.length ? 
             <div className="relative h-full">
               <div
                 className={`p-2 w-full h-full relative cursor-pointer flex flex-col items-center justify-center text-xl ${
-                  dragging ? "bg-gray-800" : "bg-gray-900"
+                  dragging ? "bg-gray-800" : "bg-textBoxBg"
                 }`}
                 ref={dragDiv}
               >

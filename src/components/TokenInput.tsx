@@ -152,7 +152,7 @@ const TokenInput = ({
         <div className="w-full h-8 justify-between items-center inline-flex">
           <div className="font-medium">Select token to send</div>
           <div className="h-8 justify-end items-center gap-1.5 flex">
-            <div className="border border-slate-500 rounded-lg px-4">
+            <div className="border border-textBorder rounded-lg px-5 py-1 text-base">
               <label
                 htmlFor="sendMainCoinCheckbox"
                 className="flex items-center space-x-1 w-full cursor-pointer"
@@ -161,6 +161,7 @@ const TokenInput = ({
                   type="checkbox"
                   id="sendMainCoinCheckbox"
                   checked={sendMainCoin}
+                  className="w-4 h-4 border-2 border-textBorder rounded-sm bg-stageBackground text-stageBackground"
                   onChange={() => setSendMainCoin(!sendMainCoin)}
                 />
                 <span className="ml-2">
@@ -194,7 +195,7 @@ const TokenInput = ({
         </div>
         <input
           type="text"
-          className="w-full px-4 py-2 mt-1 text-neutral-300 bg-gray-900 rounded-lg border border-slate-600"
+          className="w-full px-4 py-2 mt-1 text-neutral-300 bg-textBoxBg rounded-lg border border-textBorder"
           value={tokenAddress}
           onChange={(e) => setTokenAddress(e.target.value)}
           placeholder="Search by Token Name/Symbol or Input Token Address"
