@@ -7,9 +7,8 @@ export default {
   theme: {
     extend: {
       colors: {
-        slate: {
-          950: '#050d22'
-        },
+        background: "#050D22",
+        disabledButton: "#11244E"
       },
       screens: {
         '3xl': '1600px',
