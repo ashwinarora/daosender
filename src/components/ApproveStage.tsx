@@ -150,7 +150,7 @@ const ApproveStage = ({
       return (
         <button
             disabled={true}
-            className="w-full mt-5 px-5 py-3.5 bg-blue-600 rounded-md text-center text-white text-2xl cursor-pointer hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-gray-400 disabled:hover:bg-gray-400"
+            className="w-full mt-5 px-5 py-3.5 bg-blue-600 rounded-md text-center text-white text-2xl cursor-pointer hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-disabledButton"
             onClick={goToMultisend}
           >
           Insufficient {token?.symbol} balance
@@ -161,7 +161,7 @@ const ApproveStage = ({
       return (
         <button
             disabled={true}
-            className="w-full mt-5 px-5 py-3.5 bg-blue-600 rounded-md text-center text-white text-2xl cursor-pointer hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-gray-400 disabled:hover:bg-gray-400"
+            className="w-full mt-5 px-5 py-3.5 bg-blue-600 rounded-md text-center text-white text-2xl cursor-pointer hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-disabledButton"
             onClick={goToMultisend}
           >
           Insufficient {feeToken?.symbol} balance
@@ -226,7 +226,7 @@ const ApproveStage = ({
   return (
     <div className={`flex flex-col items-center justify-center gap-y-8 ${show ? "block" : "hidden"}`}>
       <div className="w-full h-auto flex flex-row flex-wrap  items-center justify-center gap-x-8 gap-y-4">
-        <div className="w-80 h-28 flex flex-col justify-center items-center space-y-2 bg-gray-900 rounded-lg border border-slate-800">
+        <div className="w-80 h-28 flex flex-col justify-center items-center space-y-2 bg-approveInfoBg rounded-lg border border-slate-800">
           <div className="text-neutral-400 text-lg">
             Total <span className="font-semibold italic">{token?.symbol}</span>{" "} to send
           </div>
@@ -234,17 +234,17 @@ const ApproveStage = ({
             {toHumanNumber(totalAmount, token?.decimals, 4)} {token?.symbol}
           </div>
         </div>
-        <div className="w-80 h-28 flex flex-col justify-center items-center space-y-2 bg-gray-900 rounded-lg border border-slate-800">
+        <div className="w-80 h-28 flex flex-col justify-center items-center space-y-2 bg-approveInfoBg rounded-lg border border-slate-800">
           <div className="text-neutral-400 text-lg">Total Recipients</div>
           <div className="text-white text-3xl">{rows.length}</div>
         </div>
-        <div className="w-80 h-28 flex flex-col justify-center items-center space-y-2 bg-gray-900 rounded-lg border border-slate-800">
+        <div className="w-80 h-28 flex flex-col justify-center items-center space-y-2 bg-approveInfoBg rounded-lg border border-slate-800">
           <div className="text-neutral-400 text-lg">Fee per Transaction</div>
           <div className="text-white text-3xl">
             {toHumanNumber(fee, feeToken?.decimals, 4)} {feeToken?.symbol} / Tx
           </div>
         </div>
-        <div className="w-80 h-28 flex flex-col justify-center items-center space-y-2 bg-gray-900 rounded-lg border border-slate-800">
+        <div className="w-80 h-28 flex flex-col justify-center items-center space-y-2 bg-approveInfoBg rounded-lg border border-slate-800">
           <div className="text-neutral-400 text-lg">Your Credits</div>
           <div className="text-white text-3xl">
             {toHumanNumber(credits, feeToken?.decimals)} {feeToken?.symbol}
@@ -252,7 +252,7 @@ const ApproveStage = ({
         </div>
       </div>
       <div className="w-full h-auto flex flex-row flex-wrap  items-center justify-center gap-x-8 gap-y-4">
-        <div className="w-80 h-28 flex flex-col justify-center items-center space-y-2 bg-gray-900 rounded-lg border border-slate-800">
+        <div className="w-80 h-28 flex flex-col justify-center items-center space-y-2 bg-approveInfoBg rounded-lg border border-slate-800">
           <div className="text-neutral-400 text-lg">
             Transactions Needed
           </div>
@@ -271,7 +271,7 @@ const ApproveStage = ({
             </div>
           }
         </div>
-        <div className="w-80 h-28 flex flex-col justify-center items-center space-y-2 bg-gray-900 rounded-lg border border-slate-800">
+        <div className="w-80 h-28 flex flex-col justify-center items-center space-y-2 bg-approveInfoBg rounded-lg border border-slate-800">
           <div className="text-neutral-400 text-lg">
             Total Fee for {numOfTxs} Transactions
           </div>

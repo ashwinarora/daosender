@@ -17,7 +17,8 @@ export default {
         tableHeaderBg: "#081430",
         tableBorder: "#152755",
         chainBg: "#11224b",
-        chainIconBg: "#162a57"
+        chainIconBg: "#162a57",
+        approveInfoBg: "#0b1a3c"
       },
       screens: {
         '3xl': '1600px',
