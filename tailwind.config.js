@@ -11,7 +11,8 @@ export default {
         disabledButton: "#11244E",
         stageBackground: "#081430",
         textBoxBg: "#0a193a",
-        textBorder: "#152655"
+        textBorder: "#152655",
+        tokenBg: "#0b193a"
       },
       screens: {
         '3xl': '1600px',
