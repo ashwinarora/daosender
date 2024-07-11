@@ -12,7 +12,8 @@ export default {
         stageBackground: "#081430",
         textBoxBg: "#0a193a",
         textBorder: "#152655",
-        tokenBg: "#0b193a"
+        tokenBg: "#0b193a",
+        csvIndexBg: "#0d1d41"
       },
       screens: {
         '3xl': '1600px',

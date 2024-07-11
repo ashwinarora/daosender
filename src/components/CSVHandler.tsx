@@ -127,10 +127,10 @@ const CSVHandler = ({
         </div>
         <Example displayText="View Example" />
       </div>
-      <div className="border border-slate-600 bg-textBoxBg mt-4 p-2 w-full h-72 rounded-xl">
+      <div className="border border-textBorder  bg-textBoxBg mt-4 w-full h-72 rounded-xl">
         {
           !rows.length ? 
-            <div className="relative h-full">
+            <div className="relative h-full p-1">
               <div
                 className={`p-2 w-full h-full relative cursor-pointer flex flex-col items-center justify-center text-xl ${
                   dragging ? "bg-gray-800" : "bg-textBoxBg"
@@ -148,7 +148,7 @@ const CSVHandler = ({
                 />
                 <button
                   onClick={handlePaste}
-                  className="absolute bottom-0 right-3 ml-2 z-10 px-8 py-3 text-lg text-white cursor-pointer bg-blue-700 rounded-md hover:bg-blue-800"
+                  className="absolute bottom-0 right-1 ml-2 z-10 px-8 py-3 text-lg text-white cursor-pointer bg-blue-700 rounded-md hover:bg-blue-800"
                 >
                   Paste
                 </button>
@@ -156,90 +156,109 @@ const CSVHandler = ({
             </div>
           :
           <>
-            <div className="w-full h-64 overflow-auto">
-              {
-                rows.map((row, index) => (
-                  <div
-                    key={`${row.address}-${row.amount}-${index.toString()}`}
-                    className={`grid grid-cols-[1fr_25fr_auto_auto_auto] gap-3 p-1 items-center ${index % 2 === 0 ? "bg-gray-800" : "bg-gray-900"}`}
-                  >
-                    <span>{index + 1}</span>
-                    {
-                      isRowEditable(index) ?
-                      <input
-                        type="text"
-                        className="px-5 py-1 border-solid border-2 border-gray-300 bg-slate-950 rounded-lg"
-                        value={editedAddress}
-                        onChange={(event) => setEditedAddress(event.target.value)}
-                      /> :
-                      <span>{row.address}</span>
-                    }
-                    {
-                      isRowEditable(index) ?
-                      <input
-                        type="text"
-                        className="px-5 py-1 border-solid border-2 border-gray-300 text-right bg-slate-950 rounded-lg"
-                        value={editedAmount}
-                        onChange={(event) => setEditedAmount(event.target.value)}
-                      /> :
-                      <span>{getDisplayAmount(row.amount).toString()}</span>
-                    }
-                    {
-                      editableRow === null && isEditable && 
-                      <button title="Edit" onClick={() => {
-                        setEditedAddress(row.address);
-                        setEditedAmount(getDisplayAmount(row.amount).toString());
-                        setEditableRow(index)
-                      }}><Pencil /></button>
-                    }
-                    {
-                      editableRow === null && isDeletable && 
-                      <button
-                        title="Delete"
-                        onClick={() => {
-                          setRows((oldRows) => {
-                            const newRows = [...oldRows];
-                            newRows.splice(index, 1);
-                            return newRows;
-                          })
-                        }}
+            <div className="w-full h-full overflow-auto flex flex-row items-start justify-start">
+              <div className="flex p-2 flex-col items-center justify-start bg-csvIndexBg gap-y-1">
+                {
+                  rows.map((_, index) => {
+                    console.log(index)
+                    return (
+                      <div
+                        key={`row-${index}`}
+                        className="h-8 w-8 flex items-center justify-center"
                       >
-                        <Trash />
-                      </button>
-                    }
-                    {
-                      isRowEditable(index) && <>
-                        <button title="Save" onClick={() => {
-                          setEditableRow(null)
-                          setRows((oldRows) => {
-                            const newRows = [...oldRows];
-                            newRows[index].address = editedAddress;
-                            newRows[index].amount = getRealAmount(editedAmount.replace(/,/g, '')); // removing commas
-                            return newRows;
-                          })
-                          setEditedAddress("");
-                          setEditedAmount("");
-                        }}> <CheckBadge /> </button>
-                        <button title="Undo" onClick={() => {
-                          setEditableRow(null)
-                          setEditedAddress("");
-                          setEditedAmount("");
-                        }}> <Undo /> </button>
-                      </>
-                    }
-                  </div>
-                ))
-              }
-            </div>
-            <div className="sticky flex justify-between mb-1 bottom-0 ">
-              <p className="font-semibold">Total Addresses: {rows.length}</p>
-              <p className="font-semibold">
-                Total Amount: {getDisplayAmount(totalAmount).toString()}
-              </p>
+                        {index + 1}
+                      </div>
+                    )
+                  })
+                }
+              </div>
+              <div className="grow p-2 flex flex-col items-start justify-start gap-y-1">
+                {
+                  rows.map((row, index) => (
+                    <div
+                      key={`${row.address}-${row.amount}-${index.toString()}`}
+                      className={`w-full grid grid-cols-[_25fr_auto_auto_auto] gap-3 p-1 items-center`}
+                    >
+                      {
+                        isRowEditable(index) ?
+                        <input
+                          type="text"
+                          className="px-5 py-1 border-solid border-2 border-gray-300 bg-blue-950 rounded-lg"
+                          value={editedAddress}
+                          onChange={(event) => setEditedAddress(event.target.value)}
+                        /> :
+                        <span>{row.address}</span>
+                      }
+                      {
+                        isRowEditable(index) ?
+                        <input
+                          type="text"
+                          className="px-5 py-1 border-solid border-2 border-gray-300 text-right bg-blue-950 rounded-lg"
+                          value={editedAmount}
+                          onChange={(event) => setEditedAmount(event.target.value)}
+                        /> :
+                        <span>{getDisplayAmount(row.amount).toString()}</span>
+                      }
+                      {
+                        editableRow === null && isEditable && 
+                        <button title="Edit" onClick={() => {
+                          setEditedAddress(row.address);
+                          setEditedAmount(getDisplayAmount(row.amount).toString());
+                          setEditableRow(index)
+                        }}><Pencil /></button>
+                      }
+                      {
+                        editableRow === null && isDeletable && 
+                        <button
+                          title="Delete"
+                          onClick={() => {
+                            setRows((oldRows) => {
+                              const newRows = [...oldRows];
+                              newRows.splice(index, 1);
+                              return newRows;
+                            })
+                          }}
+                        >
+                          <Trash />
+                        </button>
+                      }
+                      {
+                        isRowEditable(index) && <>
+                          <button title="Save" onClick={() => {
+                            setEditableRow(null)
+                            setRows((oldRows) => {
+                              const newRows = [...oldRows];
+                              newRows[index].address = editedAddress;
+                              newRows[index].amount = getRealAmount(editedAmount.replace(/,/g, '')); // removing commas
+                              return newRows;
+                            })
+                            setEditedAddress("");
+                            setEditedAmount("");
+                          }}> <CheckBadge /> </button>
+                          <button title="Undo" onClick={() => {
+                            setEditableRow(null)
+                            setEditedAddress("");
+                            setEditedAmount("");
+                          }}> <Undo /> </button>
+                        </>
+                      }
+                    </div>
+                  ))
+                }
+              </div>
             </div>
           </>
         }
       </div>
+      {
+        !!rows.length && 
+        <div className="sticky flex justify-between mb-1 bottom-0 ">
+          <p className="font-semibold">Total Addresses: {rows.length}</p>
+          <p className="font-semibold">
+            Total Amount: {getDisplayAmount(totalAmount).toString()}
+          </p>
+        </div>
+      }
     </div>
   );
 };
