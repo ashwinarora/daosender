@@ -222,14 +222,14 @@ const TokenInput = ({
       }
       {
         isSearching && userTokens && (
-          <div className="text-lg w-full max-h-96 overflow-y-scroll px-6 absolute top-24 z-20 bg-[#181E2F] bg-opacity-95 rounded-2xl">
+          <div className="text-lg w-full max-h-96 overflow-y-scroll px-6 absolute top-24 z-20 bg-textBoxBg bg-opacity-95 rounded-2xl">
             {
               userTokens.filter(token => {
                 if(!token.name || !token.symbol) return false
                 return token.name.toLowerCase().includes(tokenAddress.toLowerCase()) || token.symbol.toLowerCase().includes(tokenAddress.toLowerCase())
               }).map(token => {
                 return (
-                  <button key={token.address} className="grid grid-cols-[auto_1fr_1fr] gap-x-5 border-b border-neutral-600 w-full text-left h-14 pl-4 mt-2 hover:bg-gray-800 "
+                  <button key={token.address} className="grid grid-cols-[auto_1fr_1fr] gap-x-5 border-b border-neutral-600 w-full text-left h-14 pl-4 mt-2 hover:bg-blue-950 "
                     onClick={(e) => {
                       e.preventDefault()
                       console.log(token)
