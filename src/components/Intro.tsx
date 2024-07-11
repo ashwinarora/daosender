@@ -3,7 +3,7 @@ import { Icons } from "../utils/utils";
 import { useThePoolz } from "@poolzfinance/reacthelper";
 import { useStatus } from "@poolzfinance/api4";
 
-type ChainInfo = NonNullable<Awaited<ReturnType<ReturnType<typeof useThePoolz>["getChaincoinInfo"]>>>
+export type ChainInfo = NonNullable<Awaited<ReturnType<ReturnType<typeof useThePoolz>["getChaincoinInfo"]>>>
 
 const Intro = () => {
   const [chainInfoMap, setChainInfoMap] = useState<Map<string, ChainInfo>>(new Map());

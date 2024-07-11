@@ -13,7 +13,11 @@ export default {
         textBoxBg: "#0a193a",
         textBorder: "#152655",
         tokenBg: "#0b193a",
-        csvIndexBg: "#0d1d41"
+        csvIndexBg: "#0d1d41",
+        tableHeaderBg: "#081430",
+        tableBorder: "#152755",
+        chainBg: "#11224b",
+        chainIconBg: "#162a57"
       },
       screens: {
         '3xl': '1600px',

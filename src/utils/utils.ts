@@ -19,6 +19,17 @@ export const Icons: {[key: number]: string} = {
   169: MantaIcon
 }
 
+export const chainSymbol: {[key: number]: string} = {
+  1: "ETH",
+  56: "BSC",
+  137: "MATIC",
+  97: "BSC",
+  42161: "ARB",
+  8453: "BASE",
+  40: "TLOS",
+  169: "MANTA"
+}
+
 export const zeroAdddress = "0x0000000000000000000000000000000000000000";
 
 export const toHumanNumber = (
