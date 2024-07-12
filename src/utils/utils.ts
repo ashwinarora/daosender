@@ -30,6 +30,17 @@ export const chainSymbol: {[key: number]: string} = {
   169: "MANTA"
 }
 
+export const StableCoinMap: {[key: number]: string} = {
+  1: "0xdac17f958d2ee523a2206206994597c13d831ec7", // USDT
+  56: "0x55d398326f99059ff775485246999027b3197955", // USDT
+  137: "0xc2132d05d31c914a87c6611c10748aeb04b58e8f", // USDT
+  97: "0xA4f66E9103e114faF02CCA4aBA7a43f43420152C", // Poolz USD
+  42161: "0xFd086bC7CD5C481DCC9C85ebE478A1C0b69FCbb9", // USDT
+  8453: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913", // USDC because USDT is not available on Base
+  40: "0x975Ed13fa16857E83e7C493C7741D556eaaD4A3f", // USDT
+  169: "0xf417f5a458ec102b90352f697d6e2ac3a3d2851f" // USDT
+}
+
 export const zeroAdddress = "0x0000000000000000000000000000000000000000";
 
 export const toHumanNumber = (
