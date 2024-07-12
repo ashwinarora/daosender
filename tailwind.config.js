@@ -18,13 +18,26 @@ export default {
         tableBorder: "#152755",
         chainBg: "#11224b",
         chainIconBg: "#162a57",
-        approveInfoBg: "#0b1a3c"
+        approveInfoBg: "#0b1a3c",
+        modaCloseBtnBg: "#11234B",
+        modalCloseBtnBorder: "#172B56",
+        modalDescription: "#A7AFC2",
+        csvBtnBg: "#2860F0",
+        closeBtnBg: '#132F71'
       },
       screens: {
         '3xl': '1600px',
         '4xl': '1920px',
         '5xl': '2560px',
-      }
+      },
+      fontSize: {
+        'modal-title': '20px',
+        'modal-description': '14px',
+        'example-data': '12px',
+      },
+      lineHeight: {
+        'modal-description': '18.2px',
+      },
     },
   },
   plugins: [],
