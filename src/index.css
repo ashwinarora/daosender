@@ -4,7 +4,7 @@
 @tailwind utilities;
 
 body {
-    font-family: 'ABCNormal', circular;
+    font-family: 'ABCNormal', circular, sans-serif;
 }
 
 
