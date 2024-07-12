@@ -63,7 +63,7 @@ const Example = ({displayText, classes}: IExampleProps) => {
         >
           <div
             ref={modalRef}
-            className="flex flex-col items-center relative text-left top-40 bg-tokenBg mx-auto w-5/12 shadow-lg rounded-md p-10"
+            className="flex flex-col items-center relative text-left top-40 bg-tokenBg mx-auto w-4/5 2xl:w-5/12 shadow-lg rounded-md p-10"
           >
             <div className="w-full text-3xl flex justify-between items-center mb-8">
               <div>Example</div>
@@ -87,7 +87,9 @@ const Example = ({displayText, classes}: IExampleProps) => {
                 </svg>
               </button>
             </div>
-            <div className="text-xl w-full">To utilize the tool, simply enter the wallet address in "Column A" and the token airdrop amount in "Column B".</div>
+            <div className="text-xl w-full flex justify-start">
+              <p className="w-full lg:w-7/12 text-justify">To utilize the tool, simply enter the wallet address in "Column A" and the token airdrop amount in "Column B".</p>
+            </div>
             <div className="bg-gray-900 w-full rounded-lg h-auto m-2 px-4 py-6">
               {
                 sampleData.map((data) => (
