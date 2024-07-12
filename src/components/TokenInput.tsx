@@ -3,6 +3,7 @@ import BigNumber from "bignumber.js";
 import {
   fetchTokenData,
   fetchUserBalance,
+  StableCoinMap,
   toHumanNumber,
   zeroAdddress,
 } from "../utils/utils";
@@ -32,13 +33,16 @@ const TokenInput = ({
   const [tokenAddress, setTokenAddress] = useState<string>("");
   const [error, setError] = useState<string | null>(null);
   const thePoolz = useThePoolz();
-  const [sendMainCoin, setSendMainCoin] = useState<boolean>(false);
+  const [isSendMainCoin, setIsSendMainCoin] = useState<boolean>(false);
   const [mainCoin, setMainCoin] = useState<IERC20Info | null>(null);
+  const [stableCoin, setStableCoin] = useState<IERC20Info | null>(null);
+  const [isSendStableCoin, setIsSendStableCoin] = useState<boolean>(false);
   const [userTokens, setUserTokens] = useState<IUserToken[]>([]);
   const [isSearching, setIsSearching] = useState<boolean>(false);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const { account: address, web3, chainId } = thePoolz;
 
+  // effect to get user tokens
   useEffect(() => {
     const getUserTokens = async () => {
       if(!address) return
@@ -74,6 +78,7 @@ const TokenInput = ({
     getUserTokens()
   }, [chainId, address]);
 
+  // effect to get main coin and stable coin
   useEffect(() => {
     const getMainCoin = async () => {
       const mainCoin = await thePoolz.getChaincoinInfo();
@@ -83,16 +88,29 @@ const TokenInput = ({
         address: zeroAdddress,
         decimals: mainCoin?.nativeCurrency.decimals ?? 18,
       };
-      if (sendMainCoin) {
+      if (isSendMainCoin) {
         setTokenAddress(zeroAdddress);
         setTokenData(coinInfo);
         setBalance(new BigNumber(thePoolz.balance));
       }
       setMainCoin(coinInfo);
     };
+    const getStableCoin = async () => {
+      const stableCoinAddress = StableCoinMap[chainId];
+      if(!stableCoinAddress) return
+      try {
+        const coin = await fetchTokenData(thePoolz, stableCoinAddress);
+        console.log(coin)
+        setStableCoin(coin);
+      } catch (error) {
+        console.log(error)
+      }
+    }
     getMainCoin();
+    getStableCoin();
   }, [chainId]);
 
+  // effect to fetch token data and balance
   useEffect(() => {
     setIsSearching(false)
     if (!web3) return;
@@ -102,14 +120,15 @@ const TokenInput = ({
     const fetchTokenInfo = async () => {
       try {
         if (!address) return;
-        const fetchedTokenData = await fetchTokenData(thePoolz, tokenAddress);
-        const fetchedBalance = await fetchUserBalance(
-          thePoolz,
-          tokenAddress,
-          address
-        );
+        const [fetchedTokenData, fetchedBalance] = await Promise.all([
+          fetchTokenData(thePoolz, tokenAddress),
+          fetchUserBalance(thePoolz, tokenAddress, address),
+        ]);
         if (tokenAddress !== zeroAdddress) {
-          setSendMainCoin(false);
+          setIsSendMainCoin(false);
+        }
+        if (tokenAddress !== stableCoin?.address) {
+          setIsSendStableCoin(false);
         }
         setTokenData(fetchedTokenData);
         setBalance(fetchedBalance);
@@ -124,9 +143,11 @@ const TokenInput = ({
     fetchTokenInfo();
   }, [tokenAddress, address]);
 
+  // effect to handle main coin
   useEffect(() => {
     const mainCoinCheck = async () => {
-      if (!sendMainCoin) {
+      if (!isSendMainCoin) {
+        if(isSendStableCoin) return
         if (tokenAddress === zeroAdddress) {
           setTokenData(null);
           setBalance(null);
@@ -138,9 +159,30 @@ const TokenInput = ({
       setTokenAddress(zeroAdddress);
       setTokenData({ ...mainCoin });
       setBalance(new BigNumber(thePoolz.balance));
+      setIsSendStableCoin(false)
     };
     mainCoinCheck();
-  }, [sendMainCoin]);
+  }, [isSendMainCoin]);
+
+  // effect to handle stable coin
+  useEffect(() => {
+    const stableCoinCheck = async () => {
+      if (!isSendStableCoin) {
+        if(isSendMainCoin) return
+        if (tokenAddress === zeroAdddress) {
+          setTokenData(null);
+          setBalance(null);
+          setTokenAddress("");
+        }
+        return;
+      }
+      if (!mainCoin) return;
+      setTokenAddress(stableCoin?.address || "");
+      setTokenData(stableCoin);
+      setIsSendMainCoin(false)
+    };
+    stableCoinCheck();
+  }, [isSendStableCoin]);
 
 
   return (
@@ -151,23 +193,42 @@ const TokenInput = ({
       <div className="flex justify-between">
         <div className="w-full h-8 justify-between items-center inline-flex">
           <div className="font-medium">Select token to send</div>
-          <div className="h-8 justify-end items-center gap-1.5 flex">
-            <div className={`border border-textBorder rounded-lg px-5 py-[0.28rem] text-base text-neutral-200 font-light ${sendMainCoin && "bg-blue-950"}`} >
+          <div className="flex justify-end items-center gap-x-2">
+            <div className={`h-8 my-2 justify-end items-center gap-1.5 flex border border-textBorder rounded-lg px-5 py-[0.28rem] text-base text-neutral-200 font-light ${isSendMainCoin && "bg-blue-950"}`} >
               <label
-                htmlFor="sendMainCoinCheckbox"
+                htmlFor="isSendMainCoinCheckbox"
                 className="flex items-center gap-x-1 w-full cursor-pointer"
               >
                 <input
                   type="checkbox"
-                  id="sendMainCoinCheckbox"
-                  checked={sendMainCoin}
+                  id="isSendMainCoinCheckbox"
+                  checked={isSendMainCoin}
                   className={`h-4 w-4 border border-blue-700 rounded bg-slate-900 checked:bg-blue-500 checked:border-transparent focus:outline-none
-                    ${!sendMainCoin && "appearance-none"}
+                    ${!isSendMainCoin && "appearance-none"}
                   `}
-                  onChange={() => setSendMainCoin(!sendMainCoin)}
+                  onChange={() => setIsSendMainCoin(!isSendMainCoin)}
                 />
                 <span className="ml-2">
                   Send Main Coin ({mainCoin?.symbol})
+                </span>
+              </label>
+            </div>
+            <div className={`h-8 my-2 justify-end items-center gap-1.5 flex border border-textBorder rounded-lg px-5 py-[0.28rem] text-base text-neutral-200 font-light ${isSendStableCoin && "bg-blue-950"}`} >
+              <label
+                htmlFor="sendStableCoin"
+                className="flex items-center gap-x-1 w-full cursor-pointer"
+              >
+                <input
+                  type="checkbox"
+                  id="sendStableCoin"
+                  checked={isSendStableCoin}
+                  className={`h-4 w-4 border border-blue-700 rounded bg-slate-900 checked:bg-blue-500 checked:border-transparent focus:outline-none
+                    ${!isSendStableCoin && "appearance-none"}
+                  `}
+                  onChange={() => setIsSendStableCoin(!isSendStableCoin)}
+                />
+                <span className="ml-2">
+                  Send Stable Coin ({stableCoin?.symbol})
                 </span>
               </label>
             </div>
@@ -184,6 +245,8 @@ const TokenInput = ({
                   onClick={() => {
                     setTokenAddress("")
                     setTokenData(null)
+                    setIsSendStableCoin(false)
+                    setIsSendMainCoin(false)
                   }}
                 >
                   <svg fill="currentColor" className="w-6 h-6" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
