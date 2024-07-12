@@ -67,7 +67,7 @@ const VIPDialog = ({ className }: IExampleProps) => {
                     <div className="w-80 text-center text-white text-vip-desc leading-7">VIP Level gives you discounted access to DaoSender. For more info, </div>
                     <div className="w-80 text-center text-neutral-400 text-modal-description">DM the project Dev on TG: @GuyOren.</div>
                 </div>
-                <a className="px-8 py-3 bg-csvBtnBg rounded-md flex justify-evenly items-center gap-x-4 text-modal-description text-white" href="https://t.me/GuyOren" target="_blank" >
+                <a className="px-8 py-3 bg-csvBtnBg rounded-md flex justify-evenly items-center gap-x-4 text-modal-description text-white hover:bg-blue-700" href="https://t.me/MR_oreng" target="_blank" >
                     <img src={TelegramWhite} alt="" />
                     <div>Telegram</div>
                 </a>
