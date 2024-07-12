@@ -7,9 +7,18 @@ export default {
   theme: {
     extend: {
       colors: {
-        slate: {
-          950: '#050d22'
-        },
+        background: "#050D22",
+        disabledButton: "#11244E",
+        stageBackground: "#081430",
+        textBoxBg: "#0a193a",
+        textBorder: "#152655",
+        tokenBg: "#0b193a",
+        csvIndexBg: "#0d1d41",
+        tableHeaderBg: "#081430",
+        tableBorder: "#152755",
+        chainBg: "#11224b",
+        chainIconBg: "#162a57",
+        approveInfoBg: "#0b1a3c"
       },
       screens: {
         '3xl': '1600px',

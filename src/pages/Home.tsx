@@ -82,7 +82,7 @@ const Home = () => {
         goToApprove={goToApprove}
         goToMultisend={goToMultisend}
       />
-      <div className="w-full h-auto bg-slate-900 rounded-2xl px-4 py-6 mt-8" >
+      <div className="w-full h-auto bg-stageBackground rounded-2xl px-6 py-8 mt-8" >
         <PrepareStage
           tokenData={tokenData}
           setTokenData={setTokenData}

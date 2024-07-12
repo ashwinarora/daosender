@@ -152,15 +152,18 @@ const TokenInput = ({
         <div className="w-full h-8 justify-between items-center inline-flex">
           <div className="font-medium">Select token to send</div>
           <div className="h-8 justify-end items-center gap-1.5 flex">
-            <div className="border border-slate-500 rounded-lg px-4">
+            <div className={`border border-textBorder rounded-lg px-5 py-[0.28rem] text-base text-neutral-200 font-light ${sendMainCoin && "bg-blue-950"}`} >
               <label
                 htmlFor="sendMainCoinCheckbox"
-                className="flex items-center space-x-1 w-full cursor-pointer"
+                className="flex items-center gap-x-1 w-full cursor-pointer"
               >
                 <input
                   type="checkbox"
                   id="sendMainCoinCheckbox"
                   checked={sendMainCoin}
+                  className={`h-4 w-4 border border-blue-700 rounded bg-slate-900 checked:bg-blue-500 checked:border-transparent focus:outline-none
+                    ${!sendMainCoin && "appearance-none"}
+                  `}
                   onChange={() => setSendMainCoin(!sendMainCoin)}
                 />
                 <span className="ml-2">
@@ -194,7 +197,7 @@ const TokenInput = ({
         </div>
         <input
           type="text"
-          className="w-full px-4 py-2 mt-1 text-neutral-300 bg-gray-900 rounded-lg border border-slate-600"
+          className="w-full px-4 py-2 mt-1 text-neutral-300 bg-textBoxBg rounded-lg border border-textBorder"
           value={tokenAddress}
           onChange={(e) => setTokenAddress(e.target.value)}
           placeholder="Search by Token Name/Symbol or Input Token Address"
@@ -204,12 +207,14 @@ const TokenInput = ({
       </div>
       {
         tokenData && balance && (
-          <div className="w-8/12 h-9 pl-4 mt-2 bg-slate-700 rounded-lg flex items-center justify-between">
-            <div>{tokenData.name}</div>
-            <div>{tokenData.decimals} Decimals</div>
-            <div className="px-3 py-1.5 bg-green-900 rounded-md justify-start items-center gap-2.5 flex">
-              <div className="text-green-500 text-base">
-                {toHumanNumber(balance, tokenData.decimals)} {tokenData?.symbol}
+          <div className="inline-block">
+            <div className="h-9 pl-5 mt-2 bg-tokenBg rounded-lg inline-flex items-center justify-start gap-x-8 text-base">
+              <div>{tokenData.name}</div>
+              <div>{tokenData.decimals} Decimals</div>
+              <div className="px-3 py-1.5 bg-green-900 rounded-md justify-start items-center gap-2.5 flex">
+                <div className="text-green-500 text-base">
+                  {toHumanNumber(balance, tokenData.decimals)} {tokenData?.symbol}
+                </div>
               </div>
             </div>
           </div>
@@ -217,14 +222,14 @@ const TokenInput = ({
       }
       {
         isSearching && userTokens && (
-          <div className="text-lg w-full max-h-96 overflow-y-scroll px-6 absolute top-24 z-20 bg-[#181E2F] bg-opacity-95 rounded-2xl">
+          <div className="text-lg w-full max-h-96 overflow-y-scroll px-6 absolute top-24 z-20 bg-textBoxBg bg-opacity-95 rounded-2xl">
             {
               userTokens.filter(token => {
                 if(!token.name || !token.symbol) return false
                 return token.name.toLowerCase().includes(tokenAddress.toLowerCase()) || token.symbol.toLowerCase().includes(tokenAddress.toLowerCase())
               }).map(token => {
                 return (
-                  <button key={token.address} className="grid grid-cols-[auto_1fr_1fr] gap-x-5 border-b border-neutral-600 w-full text-left h-14 pl-4 mt-2 hover:bg-gray-800 "
+                  <button key={token.address} className="grid grid-cols-[auto_1fr_1fr] gap-x-5 border-b border-neutral-600 w-full text-left h-14 pl-4 mt-2 hover:bg-blue-950 "
                     onClick={(e) => {
                       e.preventDefault()
                       console.log(token)

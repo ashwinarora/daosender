@@ -4,8 +4,11 @@ import GitHub from "../assets/GitHub.svg";
 
 const Footer = () => {
   return (
-    <div className="w-full flex justify-center items-center mt-36 mb-20">
-      <div className="justify-start items-center gap-12 inline-flex">
+    <div className="w-auto mx-96 flex justify-between items-center mt-36 mb-12">
+      <div>
+        © Copyright {new Date().getFullYear()} Daosender. All rights reserved.
+      </div>
+      <div className="justify-start items-center gap-6 inline-flex">
         <div className="justify-start items-center gap-2.5 flex">
           <div className="w-11 h-11 bg-gray-800 rounded-md">
             <a href="https://x.com/Poolz__" target="_blank">

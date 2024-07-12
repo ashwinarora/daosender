@@ -2,10 +2,10 @@ import { useState, useRef, useEffect } from "react";
 import TelegramWhite from "../assets/TelegramWhite.svg";
 
 interface IExampleProps {
-  classes?: string;
+  className?: string;
 }
 
-const VIPDialog = ({ classes }: IExampleProps) => {
+const VIPDialog = ({ className }: IExampleProps) => {
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
   const modalRef = useRef<HTMLDivElement>(null);
 
@@ -24,10 +24,10 @@ const VIPDialog = ({ classes }: IExampleProps) => {
   }, []);
 
   return (
-    <div className={classes}>
+    <div>
       <button
         onClick={() => setIsModalOpen(true)}
-        className="px-5 py-2 rounded-lg border border-slate-800 justify-center items-center gap-2.5 flex text-xl hover:bg-slate-900"
+        className={className}
       >
         VIP
       </button>
