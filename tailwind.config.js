@@ -23,6 +23,7 @@ export default {
         modalCloseBtnBorder: "#172B56",
         modalDescription: "#A7AFC2",
         csvBtnBg: "#2860F0",
+        closeBtnBg: '#132F71'
       },
       screens: {
         '3xl': '1600px',

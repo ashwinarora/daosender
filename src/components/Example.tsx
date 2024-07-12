@@ -69,7 +69,7 @@ const Example = ({displayText, classes}: IExampleProps) => {
               <div className="text-modal-title font-normal">Example</div>
               <button
                 onClick={() => setIsModalOpen(false)}
-                className="cursor-pointer bg-modaCloseBtnBg w-[40px] h-[40px] rounded-full hover:bg-slate-900 flex justify-center items-center border border-1 border-modalCloseBtnBorder"
+                className="cursor-pointer bg-modaCloseBtnBg w-[40px] h-[40px] rounded-full hover:bg-closeBtnBg flex justify-center items-center border border-1 border-modalCloseBtnBorder"
               >
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
@@ -95,10 +95,10 @@ const Example = ({displayText, classes}: IExampleProps) => {
               <div className="pl-3 absolute flex flex-col w-full pt-1">
               {
                 sampleData.map((data, index) => (
-                  <div key={JSON.stringify(data)} className="flex  flex-row pt-1 items-center">
+                  <div key={JSON.stringify(data)} className="flex  flex-row pt-2 items-center justify-start">
                     <div className="text-white text-modal-description w-[5px] mr-6">{index+1}</div>
                     <div className="w-full flex flex-col sm:flex-row">
-                      <div className="text-example-data text-modalDescription w-[80%] xs:w-[290px] overflow-hidden">{data.address},</div>
+                      <div className="text-example-data text-modalDescription w-[80%] sm:w-[290px] overflow-hidden">{data.address} ,</div>
                       <div className="text-example-data text-modalDescription">{data.amount}</div>
                     </div>
                   </div>
@@ -111,7 +111,7 @@ const Example = ({displayText, classes}: IExampleProps) => {
                 data={sampleData.map(data => [data.address, data.amount])}
                 fileName="example"
                 headers={["Address", "Amount"]}
-                className="p-2 mt-2 w-full sm:w-6/12 border border-tableBorder text-center text-white rounded-md cursor-pointer hover:bg-gray-900 text-modal-description"
+                className="p-2 mt-2 w-full sm:w-6/12 border border-tableBorder text-center text-white rounded-md cursor-pointer hover:bg-closeBtnBg text-modal-description"
               >
                 Download Example CSV
               </CSVDownloader>
