@@ -58,12 +58,12 @@ const Example = ({displayText, classes}: IExampleProps) => {
 
       {isModalOpen && (
         <div
-          className="fixed inset-0 bg-black bg-opacity-50 overflow-y-auto h-full w-full z-20"
+          className="fixed inset-0 bg-black bg-opacity-50 overflow-y-auto h-screen w-full z-20 flex justify-center items-center"
           id="my-modal"
         >
           <div
             ref={modalRef}
-            className="flex flex-col items-center relative text-left top-40 bg-tokenBg mx-auto w-4/5 2xl:w-5/12 shadow-lg rounded-2xl p-8"
+            className="flex flex-col items-center relative text-left bg-tokenBg mx-auto w-4/5 xl:w-5/12 2xl:w-4/12 shadow-lg rounded-2xl p-8 f"
           >
             <div className="w-full text-3xl flex justify-between items-center mb-14">
               <div className="text-modal-title font-normal">Example</div>
@@ -90,7 +90,7 @@ const Example = ({displayText, classes}: IExampleProps) => {
             <div className="text-xl w-full flex justify-start">
               <p className="w-full lg:w-7/12 text-justify text-modal-description text-modalDescription leading-modal-description mb-3">To utilize the tool, simply enter the wallet address in "Column A" and the token airdrop amount in "Column B".</p>
             </div>
-            <div className="bg-tokenBg w-full rounded-lg m-2 border border-1 border-tableBorder h-[278px] flex flex-row relative">
+            <div className="bg-tokenBg w-full rounded-lg m-2 border border-1 border-tableBorder h-[278px] flex flex-row relative  overflow-y-auto">
               <div className="w-[33px] bg-csvIndexBg rounded-tl-lg rounded-bl-lg"></div>
               <div className="pl-3 absolute flex flex-col w-full pt-1">
               {

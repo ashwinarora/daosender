@@ -33,12 +33,12 @@ const VIPDialog = ({ className }: IExampleProps) => {
       </button>
       {isModalOpen && (
         <div
-          className="fixed inset-0 bg-black bg-opacity-50 overflow-y-auto h-full w-full z-20"
+          className="fixed inset-0 bg-black bg-opacity-50 overflow-y-auto w-full h-screen z-20  flex justify-center items-center"
           id="my-modal"
         >
           <div
             ref={modalRef}
-            className="flex flex-col items-center relative text-left top-40 bg-tokenBg mx-auto w-4/5 xl:w-5/12 shadow-lg rounded-2xl p-8"
+            className="flex flex-col items-center relative text-left bg-tokenBg mx-auto w-4/5 xl:w-5/12 shadow-lg rounded-2xl p-8"
           >
             <div className="w-full text-3xl flex justify-between items-center mb-16">
               <div className="text-modal-title font-normal">VIP access</div>
