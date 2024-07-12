@@ -63,17 +63,17 @@ const Example = ({displayText, classes}: IExampleProps) => {
         >
           <div
             ref={modalRef}
-            className="flex flex-col items-center relative text-left top-40 bg-tokenBg mx-auto w-4/5 2xl:w-5/12 shadow-lg rounded-md p-10"
+            className="flex flex-col items-center relative text-left top-40 bg-tokenBg mx-auto w-4/5 2xl:w-5/12 shadow-lg rounded-2xl p-8"
           >
-            <div className="w-full text-3xl flex justify-between items-center mb-8">
-              <div>Example</div>
+            <div className="w-full text-3xl flex justify-between items-center mb-14">
+              <div className="text-modal-title font-normal">Example</div>
               <button
                 onClick={() => setIsModalOpen(false)}
-                className="cursor-pointer bg-slate-700 p-2 rounded-full hover:bg-slate-900"
+                className="cursor-pointer bg-modaCloseBtnBg w-[40px] h-[40px] rounded-full hover:bg-slate-900 flex justify-center items-center border border-1 border-modalCloseBtnBorder"
               >
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
-                  className="h-6 w-6"
+                  className="h-5 w-5"
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
@@ -88,23 +88,30 @@ const Example = ({displayText, classes}: IExampleProps) => {
               </button>
             </div>
             <div className="text-xl w-full flex justify-start">
-              <p className="w-full lg:w-7/12 text-justify">To utilize the tool, simply enter the wallet address in "Column A" and the token airdrop amount in "Column B".</p>
+              <p className="w-full lg:w-7/12 text-justify text-modal-description text-modalDescription leading-modal-description mb-3">To utilize the tool, simply enter the wallet address in "Column A" and the token airdrop amount in "Column B".</p>
             </div>
-            <div className="bg-gray-900 w-full rounded-lg h-auto m-2 px-4 py-6">
+            <div className="bg-tokenBg w-full rounded-lg m-2 border border-1 border-tableBorder h-[278px] flex flex-row relative">
+              <div className="w-[33px] bg-csvIndexBg rounded-tl-lg rounded-bl-lg"></div>
+              <div className="pl-3 absolute flex flex-col w-full pt-1">
               {
-                sampleData.map((data) => (
-                  <div key={JSON.stringify(data)} className="flex justify-between">
-                    <div>{data.address} , {data.amount}</div>
+                sampleData.map((data, index) => (
+                  <div key={JSON.stringify(data)} className="flex  flex-row pt-1 items-center">
+                    <div className="text-white text-modal-description w-[5px] mr-6">{index+1}</div>
+                    <div className="w-full flex flex-col sm:flex-row">
+                      <div className="text-example-data text-modalDescription w-[80%] xs:w-[290px] overflow-hidden">{data.address},</div>
+                      <div className="text-example-data text-modalDescription">{data.amount}</div>
+                    </div>
                   </div>
                 ))
               }
+              </div>
             </div>
-            <div className="w-full flex justify-between items-center gap-x-2 text-lg">
+            <div className="w-full flex justify-between items-center gap-x-2 text-lg flex-col sm:flex-row">
               <CSVDownloader
                 data={sampleData.map(data => [data.address, data.amount])}
                 fileName="example"
                 headers={["Address", "Amount"]}
-                className="p-2 mt-2 w-6/12 border border-neutral-500 text-center text-white rounded-md cursor-pointer hover:bg-gray-900"
+                className="p-2 mt-2 w-full sm:w-6/12 border border-tableBorder text-center text-white rounded-md cursor-pointer hover:bg-gray-900 text-modal-description"
               >
                 Download Example CSV
               </CSVDownloader>
@@ -114,7 +121,7 @@ const Example = ({displayText, classes}: IExampleProps) => {
                     sampleData.map(data => [data.address, data.amount]).join("\n")
                   );
                 }}
-                className="p-2 mt-2 w-6/12 bg-blue-500 text-white rounded-md cursor-pointer hover:bg-blue-700"
+                className="p-2 mt-2 w-full sm:w-6/12 bg-csvBtnBg text-white rounded-md cursor-pointer hover:bg-blue-700 text-modal-description"
               >
                 Copy CSV
               </button>

@@ -49,7 +49,7 @@ const Home = () => {
       setCredits(credits);
     };
     getFeeMSv2();
-  }, [thePoolz]);
+  }, [thePoolz, address]);
 
   useEffect(() => {
     setSelectedMethod(undefined)
