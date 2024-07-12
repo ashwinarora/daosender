@@ -3,11 +3,6 @@
 @tailwind components;
 @tailwind utilities;
 
-body {
-    font-family: 'ABCNormal', circular, sans-serif;
-}
-
-
 @layer base {
   html {
     @apply scroll-smooth;
