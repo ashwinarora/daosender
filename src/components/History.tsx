@@ -17,16 +17,16 @@ export const History = () => {
     if (!history) return;
     if (loading) return;
     const getExplorers = async () => {
-      history.daoSenderHistory.items.forEach(async (item: any) => {
-        if (chainToExplorer.has(item.ChainId)) return;
+      const newMap = new Map(chainToExplorer);
+      await Promise.all(history.daoSenderHistory.items.map(async (item: any) => {
+        if (newMap.has(item.ChainId)) return;
         const chainInfo = await thePoolz.getChaincoinInfo(item.ChainId);
         const explorers = chainInfo?.explorers;
         if (!explorers) return;
         const url = explorers[0]?.url;
-        const newMap = new Map(chainToExplorer);
         newMap.set(item.ChainId, url);
-        setChainToExplorer(newMap);
-      });
+      }));
+      setChainToExplorer(newMap);
     };
     getExplorers();
   }, [history]);
@@ -59,7 +59,7 @@ export const History = () => {
               const { TxHash, Token, TotalAmount, UserCount, ChainId } = item
               const isLast = index === history.daoSenderHistory.items.length - 1
               return (
-                <div className={`grid grid-cols-5 justify-evenly gap-x-4 gap-y-4 text-base px-4 py-2 items-center bg-csvIndexBg  border border-tableBorder
+                <div key={TxHash} className={`grid grid-cols-5 justify-evenly gap-x-4 gap-y-4 text-base px-4 py-2 items-center bg-csvIndexBg  border border-tableBorder
                   ${isLast ? 'rounded-b-2xl' : ''}
                 `}>
                   <div className="text-lect">{UserCount}</div>
