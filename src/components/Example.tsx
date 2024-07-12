@@ -63,7 +63,7 @@ const Example = ({displayText, classes}: IExampleProps) => {
         >
           <div
             ref={modalRef}
-            className="flex flex-col items-center relative text-left top-40 bg-gray-800 mx-auto w-5/12 shadow-lg rounded-md p-10"
+            className="flex flex-col items-center relative text-left top-40 bg-tokenBg mx-auto w-5/12 shadow-lg rounded-md p-10"
           >
             <div className="w-full text-3xl flex justify-between items-center mb-8">
               <div>Example</div>
