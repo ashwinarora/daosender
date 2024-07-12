@@ -44,7 +44,7 @@ const Intro = () => {
           Requires zero tech skills
         </div>
       </div>
-      <div className="self-stretch w-6/12 xl:w-5/12 2xl:w-4/12 mx-auto px-7 py-5 bg-gray-900 rounded-3xl border border-slate-800 flex-col justify-start items-start gap-2.5 flex">
+      <div className="self-stretch w-6/12 xl:w-5/12 2xl:w-4/12 mx-auto px-7 py-5 bg-stageBackground rounded-3xl border border-slate-800 flex-col justify-start items-start gap-2.5 flex">
         <div className="justify-between items-center inline-flex h-full w-full">
           {Object.entries(Icons).map(([chainId, image]) => {
             if(chainId === "97") return null
