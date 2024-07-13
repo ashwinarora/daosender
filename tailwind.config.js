@@ -34,6 +34,7 @@ export default {
         'modal-title': '20px',
         'modal-description': '14px',
         'example-data': '12px',
+        'vip-desc': '18px',
       },
       lineHeight: {
         'modal-description': '18.2px',
