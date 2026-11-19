@@ -11,8 +11,8 @@ export const ChainIcon = ({ network, size = 24 }: { network?: Network; size?: nu
   network ? (
     <span
       aria-hidden
-      className="inline-grid shrink-0 place-items-center rounded-full bg-white p-[12%] ring-1 ring-line [&>svg]:size-full"
-      style={{ width: size, height: size }}
+      className="inline-grid shrink-0 place-items-center rounded-full bg-white ring-1 ring-line [&>svg]:size-full"
+      style={{ width: size, height: size, padding: Math.round(size * 0.14) }}
       dangerouslySetInnerHTML={{ __html: network.icon }}
     />
   ) : (
