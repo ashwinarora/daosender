@@ -7,7 +7,16 @@ import { ChainIcon } from './NetworkField';
 const SHOWN = 3;
 
 /// The sends saved in this browser, at the foot of the composer
-export const RecentSends = ({ runs, onRemove }: { runs: Run[]; onRemove: (id: string) => void }) => {
+export const RecentSends = ({
+  runs,
+  onRemove,
+  onReuse,
+}: {
+  runs: Run[];
+  onRemove: (id: string) => void;
+  /// Absent while a send is in progress
+  onReuse?: (run: Run) => void;
+}) => {
   const [showAll, setShowAll] = useState(false);
   if (!runs.length) return null;
   const visible = showAll ? runs : runs.slice(0, SHOWN);
@@ -18,11 +27,11 @@ export const RecentSends = ({ runs, onRemove }: { runs: Run[]; onRemove: (id: st
         <h2 id="recent-heading" className="text-lg font-semibold">
           Your recent sends
         </h2>
-        <p className="text-sm text-ink-soft">Saved in this browser only.</p>
+        <p className="text-sm text-ink-soft">Saved only in this browser. Download a receipt for your records.</p>
       </div>
       <ul className="mt-3 divide-y divide-line border-y border-line">
         {visible.map((run) => (
-          <SendRow key={run.id} run={run} onRemove={() => onRemove(run.id)} />
+          <SendRow key={run.id} run={run} onRemove={() => onRemove(run.id)} onReuse={onReuse && (() => onReuse(run))} />
         ))}
       </ul>
       {runs.length > SHOWN && (
@@ -34,7 +43,7 @@ export const RecentSends = ({ runs, onRemove }: { runs: Run[]; onRemove: (id: st
   );
 };
 
-const SendRow = ({ run, onRemove }: { run: Run; onRemove: () => void }) => {
+const SendRow = ({ run, onRemove, onReuse }: { run: Run; onRemove: () => void; onReuse?: () => void }) => {
   const network = networkById(run.chainId);
   const total = run.rows.reduce((t, [, a]) => t + BigInt(a), 0n);
   const finished = isFinished(run);
@@ -67,6 +76,11 @@ const SendRow = ({ run, onRemove }: { run: Run; onRemove: () => void }) => {
           <button onClick={() => downloadReceipt(run)} className="font-medium text-blue hover:underline">
             Receipt
           </button>
+          {onReuse && (
+            <button onClick={onReuse} className="font-medium text-blue hover:underline">
+              Use this list again
+            </button>
+          )}
         </div>
       </div>
       {open && (

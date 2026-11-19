@@ -9,14 +9,14 @@ import { RecipientsEditor } from './components/RecipientsEditor';
 import { ReviewDialog } from './components/ReviewDialog';
 import { RpcDialog } from './components/RpcDialog';
 import { useOpenConnect } from './components/Wallet';
-import { MAINNET_COUNT, chainById } from './config/chains';
+import { MAINNET_COUNT, chainById, networkById } from './config/chains';
 import { type AssetChoice, useAsset } from './hooks/useAsset';
 import { useAirdrop } from './hooks/useAirdrop';
 import { formatAmount, formatExact, plural } from './lib/format';
 import { gasBudgetFor, planBatches } from './lib/plan';
 import { fingerprint, mergeDuplicates, parseRecipients, removeLines, sumRows } from './lib/recipients';
 import { estimatePerUserGas } from './lib/runner';
-import { isFinished, unpaidList } from './lib/runs';
+import { type Run, isFinished, unpaidList } from './lib/runs';
 
 const DRAFT_KEY = 'daosender.draft.v1';
 type Draft = { choice: AssetChoice; text: string };
@@ -148,6 +148,16 @@ export const Home = () => {
   })();
 
   const active = airdrop.active;
+
+  /// Loads a past send's network, coin or token and full list back into the composer
+  const reuse = (run: Run) => {
+    setDraft({
+      choice: run.asset.kind === 'erc20' ? { mode: 'token', address: run.asset.address } : { mode: 'native' },
+      text: run.rows.map(([address, amount]) => `${address}, ${formatExact(BigInt(amount), run.asset.decimals)}`).join('\n'),
+    });
+    if (run.chainId !== chainId) switchChain({ chainId: run.chainId });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
   const startOver = () => {
     if (!active) return;
     setDraft((d) => ({ ...d, text: isFinished(active) ? '' : unpaidList(active) }));
@@ -165,7 +175,7 @@ export const Home = () => {
           </p>
         </div>
 
-        <div className="airmail">
+        <div className="airmail shadow-[0_24px_60px_-34px_rgb(20_33_61/0.55)]">
           <div className="grid grid-cols-1 bg-sheet lg:grid-cols-[minmax(0,1fr)_380px]">
             <fieldset disabled={!!active} className={`min-w-0 space-y-10 p-5 sm:p-8 ${active ? 'opacity-60' : ''}`}>
               <legend className="sr-only">Send details</legend>
@@ -209,7 +219,11 @@ export const Home = () => {
             </aside>
           </div>
           <div className="bg-sheet">
-            <RecentSends runs={airdrop.runs} onRemove={airdrop.remove} />
+            <RecentSends
+              runs={airdrop.runs}
+              onRemove={airdrop.remove}
+              onReuse={active ? undefined : reuse}
+            />
           </div>
         </div>
       </main>
@@ -224,6 +238,8 @@ export const Home = () => {
             airdrop.start({ chainId, from: address, asset, rows, plan });
           }}
           chain={chain}
+          chainIdLabel={networkById(chainId)?.displayId}
+          practice={!!networkById(chainId)?.testnet}
           asset={asset}
           recipients={rows.length}
           total={total}

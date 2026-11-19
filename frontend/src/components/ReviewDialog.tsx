@@ -19,6 +19,8 @@ export const ReviewDialog = ({
   plan,
   fee,
   listFingerprint,
+  chainIdLabel,
+  practice,
 }: {
   open: boolean;
   onClose: () => void;
@@ -31,6 +33,9 @@ export const ReviewDialog = ({
   plan: Plan;
   fee?: bigint;
   listFingerprint: string;
+  /// The chain ID to show, when it differs from the one used (documentation builds)
+  chainIdLabel?: number;
+  practice: boolean;
 }) => {
   const batches = plan.batches.length;
   const token = asset.kind === 'erc20';
@@ -44,7 +49,10 @@ export const ReviewDialog = ({
         </p>
         <dl className="divide-y divide-line border-y border-line text-sm">
           <Row term="To">{plural(recipients, 'wallet')}</Row>
-          <Row term="On">{chain.name}</Row>
+          <Row term="On">
+            {chain.name}, {practice ? 'a practice network' : 'mainnet'}
+            <span className="block text-xs font-normal text-ink-soft">Chain {chainIdLabel ?? chain.id}</span>
+          </Row>
           <Row term={token ? 'Token' : 'Coin'}>
             {token ? (
               <span>
@@ -91,8 +99,9 @@ export const ReviewDialog = ({
           </li>
           {token && (
             <li>
-              <strong className="font-semibold text-ink">Your wallet may warn about the approval.</strong> It allows exactly the
-              batch total to an address with no code yet: the single-use contract your next transaction creates. That's expected.
+              <strong className="font-semibold text-ink">Your wallet will first ask permission</strong> to use exactly each batch's
+              total, then ask you to send it. That's expected. Some wallets warn that the permission goes to a new address: it's
+              the one-time contract your next transaction creates, and only it can use the permission.
             </li>
           )}
           <li>Keep this tab open, and don't send other transactions from this wallet until every batch is delivered.</li>
@@ -101,7 +110,7 @@ export const ReviewDialog = ({
         <div className="flex flex-col gap-2">
           <button
             onClick={onConfirm}
-            className="btn-airmail min-h-14 w-full bg-blue px-5 text-[1.05rem] font-semibold text-on-blue hover:bg-blue-strong"
+            className="min-h-14 w-full bg-blue px-5 text-[1.05rem] font-semibold text-on-blue hover:bg-blue-strong"
             autoFocus
           >
             Confirm and open wallet
