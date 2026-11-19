@@ -8,6 +8,16 @@ import type { Asset } from '../lib/senders';
 
 export type Action = { label: string; onClick?: () => void; note?: ReactNode };
 
+/// The headline total steps down in size as it grows, so the token symbol never gets cut off
+const totalSize = (text: string) =>
+  text.length > 18 ? 'text-[1.35rem]' : text.length > 13 ? 'text-[1.6rem]' : 'text-[2rem]';
+
+const Total = ({ amount, symbol }: { amount: string; symbol: string }) => (
+  <p className={`label-type mt-1 break-words tabular ${totalSize(`${amount} ${symbol}`)}`}>
+    {amount} <span className="text-ink-soft">{symbol}</span>
+  </p>
+);
+
 const PRIMARY =
   'btn-airmail min-h-14 w-full bg-blue px-5 py-3 text-[1.05rem] font-semibold text-on-blue hover:bg-blue-strong disabled:cursor-not-allowed disabled:bg-line disabled:text-ink-soft';
 const SECONDARY = 'min-h-11 w-full border border-line font-semibold hover:border-ink-soft';
@@ -42,9 +52,7 @@ export const DispatchSummary = ({
     <div className="flex flex-col gap-6">
       <div>
         <p className="text-ink-soft">Total to send</p>
-        <p className="label-type mt-1 truncate text-[2rem] tabular" title={amount(total)}>
-          {asset && recipients ? formatAmount(total, asset.decimals) : '0'} <span className="text-ink-soft">{asset?.symbol ?? ''}</span>
-        </p>
+        <Total amount={asset && recipients ? formatAmount(total, asset.decimals) : '0'} symbol={asset?.symbol ?? ''} />
         <p className="mt-1 text-ink-soft">to {plural(recipients, 'wallet')}</p>
       </div>
 
@@ -106,9 +114,7 @@ export const DispatchProgress = ({
     <div className="flex flex-col gap-6">
       <div>
         <p className="text-ink-soft">{finished ? 'Sent' : running ? 'Sending' : 'Stopped'}</p>
-        <p className="label-type mt-1 truncate text-[2rem] tabular">
-          {formatAmount(total, run.asset.decimals)} <span className="text-ink-soft">{run.asset.symbol}</span>
-        </p>
+        <Total amount={formatAmount(total, run.asset.decimals)} symbol={run.asset.symbol} />
         <p className="mt-1 text-ink-soft" aria-live="polite">
           {delivered.toLocaleString('en-US')} of {plural(run.rows.length, 'wallet')} paid on {chain?.name ?? 'this chain'}
         </p>

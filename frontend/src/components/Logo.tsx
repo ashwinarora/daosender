@@ -43,6 +43,6 @@ export const StampMark = ({ size = 32, title }: { size?: number; title?: string 
 export const Logo = () => (
   <span className="flex items-center gap-2.5">
     <StampMark size={30} />
-    <span className="label-type text-[1.15rem] text-ink">DaoSender</span>
+    <span className="label-type text-[1rem] text-ink sm:text-[1.15rem]">DaoSender</span>
   </span>
 );
