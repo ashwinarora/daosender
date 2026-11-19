@@ -48,7 +48,7 @@ import telosIcon from '@web3icons/core/svgs/networks/branded/telos.svg.js';
 
 /// A network DaoSender offers. Senders are disposable, so adding one needs no deployment —
 /// only an EVM that accepts standard CREATE transactions (zkSync-style VMs do not).
-export type Network = { chain: Chain; icon: string; testnet: boolean };
+export type Network = { chain: Chain; icon: string; testnet: boolean; displayId?: number };
 
 /// viem's chain names are inconsistent ("Linea Mainnet", "Neon EVM MainNet"); show what people call them
 const named = (chain: Chain, name: string): Chain => ({ ...chain, name });
@@ -106,12 +106,17 @@ const testnets: [Chain, string][] = [
 export const E2E = import.meta.env.VITE_E2E === '1';
 const e2eNetwork: Network =
   import.meta.env.VITE_E2E_AS_BASE === '1'
-    ? { chain: { ...hardhat, name: 'Base', nativeCurrency: base.nativeCurrency }, icon: baseIcon, testnet: false }
+    ? {
+        chain: { ...hardhat, name: 'Base', nativeCurrency: base.nativeCurrency, blockExplorers: base.blockExplorers },
+        icon: baseIcon,
+        testnet: false,
+        displayId: base.id,
+      }
     : { chain: hardhat, icon: ethereumIcon, testnet: true };
 
 export const NETWORKS: Network[] = [
   ...(E2E ? [e2eNetwork] : []),
-  ...mainnets.map(([chain, icon]) => ({ chain, icon, testnet: false })),
+  ...mainnets.filter(([chain]) => !(E2E && e2eNetwork.displayId === chain.id)).map(([chain, icon]) => ({ chain, icon, testnet: false })),
   ...testnets.map(([chain, icon]) => ({ chain, icon, testnet: true })),
 ];
 

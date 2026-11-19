@@ -6,28 +6,36 @@ import { Link } from '../router';
 /// Regenerate with `npm run docs:screenshots` (see scripts/docs-screenshots.mjs).
 const Shot = ({ name, alt, caption }: { name: string; alt: string; caption?: ReactNode }) => (
   <figure className="mt-5">
-    <picture>
-      <source srcSet={`/how-it-works/${name}-dark.png`} media="(prefers-color-scheme: dark)" />
-      <img
-        src={`/how-it-works/${name}-light.png`}
-        alt={alt}
-        loading="lazy"
-        className="w-full border border-line bg-sheet shadow-[0_1px_0_var(--line),0_18px_40px_-24px_rgb(20_33_61/0.35)]"
-      />
-    </picture>
+    <div className="border border-line bg-sheet p-4 shadow-[0_18px_40px_-24px_rgb(20_33_61/0.35)] sm:p-6">
+      {/* Captured at 1.5x, so the 1.5x descriptor shows them at the app's real size */}
+      <picture>
+        <source srcSet={`/how-it-works/${name}-dark.png 1.5x`} media="(prefers-color-scheme: dark)" />
+        <img
+          src={`/how-it-works/${name}-light.png`}
+          srcSet={`/how-it-works/${name}-light.png 1.5x`}
+          alt={alt}
+          loading="lazy"
+          className="mx-auto block h-auto max-w-full"
+        />
+      </picture>
+    </div>
     {caption && <figcaption className="mt-2 text-sm text-ink-soft">{caption}</figcaption>}
   </figure>
 );
 
-const Step = ({ n, title, children }: { n: number; title: string; children: ReactNode }) => (
-  <li className="grid gap-x-10 gap-y-2 border-t border-line pt-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-    <div>
-      <span className="stamp-badge" aria-hidden>
-        {n}
-      </span>
-      <h2 className="mt-3 text-2xl font-semibold">{title}</h2>
+/// Text and narrow screenshots sit beside the step title; `wide` screenshots span the page beneath it
+const Step = ({ n, title, children, wide }: { n: number; title: string; children: ReactNode; wide?: ReactNode }) => (
+  <li className="border-t border-line pt-10">
+    <div className="grid gap-x-10 gap-y-2 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)]">
+      <div>
+        <span className="stamp-badge" aria-hidden>
+          {n}
+        </span>
+        <h2 className="mt-3 text-2xl font-semibold">{title}</h2>
+      </div>
+      <div className="max-w-2xl text-ink-soft [&_strong]:font-semibold [&_strong]:text-ink">{children}</div>
     </div>
-    <div className="max-w-2xl text-ink-soft [&_strong]:font-semibold [&_strong]:text-ink">{children}</div>
+    {wide}
   </li>
 );
 
@@ -68,13 +76,16 @@ export const HowItWorksPage = () => (
         <Shot name="asset" alt="A token address entered, showing the token name and the wallet's balance" />
       </Step>
 
-      <Step n={3} title="Add your recipients">
+      <Step
+        n={3}
+        title="Add your recipients"
+        wide={<Shot name="recipients" alt="A list of recipients with every line valid and the summary filled in" />}
+      >
         <p>
           One wallet per line: the address, then the amount. Paste straight from a spreadsheet or upload a CSV; column names on
           the first line are skipped. The summary on the right updates as you type: total, largest payment, batches and fees.
         </p>
-        <Shot name="recipients" alt="A list of recipients with every line valid and the summary filled in" />
-        <p className="mt-6">
+        <p className="mt-4">
           Problems are flagged by line, with one-click fixes. Repeated addresses are never merged silently: you choose whether
           to keep the first line or pay the amounts added up.
         </p>
