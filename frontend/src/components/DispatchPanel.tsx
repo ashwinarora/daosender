@@ -235,9 +235,15 @@ const BatchRow = ({
   ].filter(Boolean) as { label: string; hash: string; href?: string }[];
 
   return (
-    <li className={`flex items-start gap-3 border-b border-line py-3 last:border-b-0 ${current ? '-mx-3 bg-blue-wash px-3' : ''}`}>
-      <div className="min-w-0 flex-1">
+    <li className={`border-b border-line py-3 last:border-b-0 ${current ? '-mx-3 bg-blue-wash px-3' : ''}`}>
+      <div className="flex items-baseline justify-between gap-3">
         <p className="font-semibold">{count > 1 ? `Batch ${index + 1}` : 'All wallets'}</p>
+        <p className="text-right">
+          <span className={`text-sm font-semibold ${status.tone}`}>{status.label}</span>
+          {status.detail && <span className="ml-2 text-xs text-ink-soft">{status.detail}</span>}
+        </p>
+      </div>
+      <div className="min-w-0">
         <p className="text-sm text-ink-soft tabular">
           {plural(batch.end - batch.start, 'wallet')}, {formatAmount(BigInt(batch.total), run.asset.decimals)} {run.asset.symbol}
         </p>
@@ -260,10 +266,6 @@ const BatchRow = ({
           </p>
         )}
       </div>
-      <div className="shrink-0 text-right">
-        <p className={`text-sm font-semibold ${status.tone}`}>{status.label}</p>
-        {status.detail && <p className="text-xs text-ink-soft">{status.detail}</p>}
-      </div>
     </li>
   );
 };
@@ -280,7 +282,7 @@ const CopyHash = ({ label, hash }: { label: string; hash: string }) => {
         });
       }}
       title={hash}
-      className="text-ink-soft hover:text-ink"
+      className="whitespace-nowrap text-ink-soft hover:text-ink"
     >
       {label} <span className="font-mono text-[0.8rem]">{shortAddress(hash)}</span>
       <span className="ml-1 text-xs text-blue">{copied ? 'Copied' : 'Copy'}</span>
