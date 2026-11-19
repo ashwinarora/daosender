@@ -197,3 +197,85 @@
 dialog::backdrop {
   background: rgb(15 23 48 / 0.45);
 }
+
+/* Hero illustration: one stamp, dashed routes, recipients checked off as packets land */
+.flight-route {
+  fill: none;
+  stroke: var(--blue);
+  stroke-opacity: 0.45;
+  stroke-width: 1.5;
+  stroke-dasharray: 3 7;
+  animation: route-drift 2.4s linear infinite;
+}
+.flight-packet {
+  fill: var(--red);
+}
+.flight-chip-box {
+  fill: var(--sheet);
+  stroke: var(--line);
+}
+.flight-chip-address {
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  fill: var(--ink);
+}
+.flight-chip-amount {
+  font-family: var(--font-sans);
+  font-weight: 650;
+  font-size: 14px;
+  fill: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+.flight-chip {
+  animation: chip-in 380ms ease-out both;
+}
+.flight-check {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: check-in 320ms cubic-bezier(0.2, 0.9, 0.3, 1.4) both;
+}
+.flight-check circle {
+  fill: var(--green-text);
+}
+.flight-check path {
+  fill: none;
+  stroke: var(--sheet);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@keyframes route-drift {
+  to {
+    stroke-dashoffset: -20;
+  }
+}
+@keyframes chip-in {
+  from {
+    opacity: 0;
+    transform: translateX(10px);
+  }
+}
+@keyframes check-in {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flight-route,
+  .flight-chip {
+    animation: none;
+  }
+  .flight-check {
+    animation: none;
+    opacity: 1;
+  }
+  .flight-packet {
+    display: none;
+  }
+}

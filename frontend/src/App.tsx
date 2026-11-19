@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useAccount, useBalance, useBlock, useBytecode, useChainId, useGasPrice, usePublicClient, useSwitchChain } from 'wagmi';
 import { AssetField } from './components/AssetField';
 import { type Action, DispatchProgress, DispatchSummary } from './components/DispatchPanel';
+import { FlightPaths } from './components/FlightPaths';
 import { NetworkField } from './components/NetworkField';
 import { RecentSends } from './components/RecentSends';
 import { RecipientsEditor } from './components/RecipientsEditor';
@@ -157,12 +158,17 @@ export const Home = () => {
   return (
     <>
       <main className="mx-auto max-w-[1180px] px-4 pb-16 sm:px-6">
-        <div className="max-w-3xl pt-3 pb-6 sm:pt-8 sm:pb-8">
-          <h1 className="label-type text-[1.65rem] sm:text-[3rem]">Send tokens to thousands of wallets.</h1>
-          <p className="mt-3 max-w-2xl text-ink-soft sm:text-lg">
-            Paste addresses and amounts, review, and confirm in your wallet. No fees and no sign-up, on {MAINNET_COUNT} networks
-            and their testnets. Works with regular wallets; Safe multisigs aren't supported.
-          </p>
+        <div className="grid items-center gap-x-10 pt-3 pb-6 sm:pt-6 sm:pb-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,520px)]">
+          <div className="max-w-2xl">
+            <h1 className="label-type text-[1.65rem] sm:text-[3rem]">Send tokens to thousands of wallets.</h1>
+            <p className="mt-3 text-ink-soft sm:text-lg">
+              Paste addresses and amounts, review, and confirm in your wallet. No fees and no sign-up, on {MAINNET_COUNT} networks
+              and their testnets. Works with regular wallets; Safe multisigs aren't supported.
+            </p>
+          </div>
+          <div className="hidden w-full lg:block">
+            <FlightPaths />
+          </div>
         </div>
 
         <div className="airmail">
