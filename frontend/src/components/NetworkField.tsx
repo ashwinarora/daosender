@@ -187,7 +187,7 @@ const NetworkDialog = ({
                   {n.testnet && <TestnetTag />}
                 </span>
                 <span className="block text-xs text-ink-soft tabular">
-                  {n.chain.nativeCurrency.symbol}, chain {n.chain.id}
+                  {n.chain.nativeCurrency.symbol}, chain {n.displayId ?? n.chain.id}
                 </span>
               </span>
               {n.chain.id === chainId && <span className="text-sm font-semibold text-blue">Selected</span>}
