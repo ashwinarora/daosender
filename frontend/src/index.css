@@ -1,35 +1,152 @@
-@import '@poolzfinance/csvhandler/dist/style.css';
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import '@fontsource-variable/archivo/wdth.css';
+@import '@fontsource-variable/jetbrains-mono';
+@import 'tailwindcss';
+
+/* Airmail: cool paper, navy ink, and the red/blue envelope stripe as the one loud element */
+:root {
+  --paper: #f5f7fb;
+  --sheet: #ffffff;
+  --ink: #14213d;
+  --ink-soft: #4a5672;
+  --muted: #7d879c;
+  --line: #dce2ec;
+  --field: #f8f9fc;
+  --blue: #2340c8;
+  --blue-strong: #1a31a3;
+  --blue-wash: #e8ecfb;
+  --red: #e03a3e;
+  --red-wash: #fdecec;
+  --red-text: #b42318;
+  --green: #1e8e5a;
+  --green-wash: #e5f4ec;
+  --green-text: #157f3c;
+  --on-blue: #ffffff;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #0f1730;
+    --sheet: #152043;
+    --ink: #e9edf7;
+    --ink-soft: #b3bdd4;
+    --muted: #8691ad;
+    --line: #2a3866;
+    --field: #111b38;
+    --blue: #8ea2ff;
+    --blue-strong: #b0bfff;
+    --blue-wash: #1f2d5e;
+    --red: #ff6b6e;
+    --red-wash: #3a1d2e;
+    --red-text: #ff8a8c;
+    --green: #4cc38a;
+    --green-wash: #163a37;
+    --green-text: #5fd39b;
+    --on-blue: #0f1730;
+    color-scheme: dark;
+  }
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-sheet: var(--sheet);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-field: var(--field);
+  --color-blue: var(--blue);
+  --color-blue-strong: var(--blue-strong);
+  --color-blue-wash: var(--blue-wash);
+  --color-red: var(--red);
+  --color-red-wash: var(--red-wash);
+  --color-green: var(--green);
+  --color-green-wash: var(--green-wash);
+  --color-red-text: var(--red-text);
+  --color-green-text: var(--green-text);
+  --color-on-blue: var(--on-blue);
+  --font-sans: 'Archivo Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+}
 
 @layer base {
   html {
-    @apply scroll-smooth;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
   }
-  ::-webkit-scrollbar {
-    @apply w-[10px];
-  }
-
-  ::-webkit-scrollbar-track {
-    @apply w-[6px] bg-transparent;
-  }
-
-  ::-webkit-scrollbar-thumb {
-    @apply rounded-[10px] bg-[#5e5e5e];
-  }
-
   body {
-    @apply bg-background text-white;
+    background: var(--paper);
+    min-height: 100dvh;
   }
-  
+  :focus-visible {
+    outline: 2px solid var(--blue);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: var(--blue-wash);
+  }
 }
 
-.main-button {
-  @apply bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 w-full rounded flex items-center justify-center;
+@layer components {
+  /* Parcel-label display type: Archivo at full width and heavy weight */
+  .label-type {
+    font-stretch: 125%;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    line-height: 1.05;
+  }
+
+  /* The airmail envelope edge around the composer; slimmer on phones to save width */
+  .airmail {
+    --stripe: 10px;
+    padding: 6px;
+    background: repeating-linear-gradient(
+      -45deg,
+      var(--red) 0 var(--stripe),
+      var(--sheet) var(--stripe) calc(var(--stripe) * 1.5),
+      var(--blue) calc(var(--stripe) * 1.5) calc(var(--stripe) * 2.5),
+      var(--sheet) calc(var(--stripe) * 2.5) calc(var(--stripe) * 3)
+    );
+  }
+  @media (min-width: 640px) {
+    .airmail {
+      --stripe: 16px;
+      padding: 9px;
+    }
+  }
+
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
 }
 
-/* debug border */
-.db {
-  @apply border border-solid border-red-600;
+/* Postmark landing on a delivered batch — the app's only unprompted motion, and it answers an action */
+@keyframes postmark {
+  from {
+    opacity: 0;
+    transform: scale(1.8) rotate(-20deg);
+  }
+  to {
+    opacity: 0.92;
+    transform: scale(1) rotate(-9deg);
+  }
+}
+.postmark {
+  animation: postmark 420ms cubic-bezier(0.2, 0.9, 0.3, 1.25) both;
+  opacity: 0.92;
+  transform: rotate(-9deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .postmark {
+    animation: none;
+  }
+}
+
+dialog::backdrop {
+  background: rgb(15 23 48 / 0.45);
 }
