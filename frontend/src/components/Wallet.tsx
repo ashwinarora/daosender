@@ -87,8 +87,8 @@ export const ConnectButton = () => {
 
   if (!isConnected || !address) {
     return (
-      <button onClick={openConnect} className="h-10 bg-blue px-4 font-semibold text-on-blue hover:bg-blue-strong">
-        Connect wallet
+      <button onClick={openConnect} aria-label="Connect wallet" className="h-10 bg-blue px-4 font-semibold whitespace-nowrap text-on-blue hover:bg-blue-strong">
+        Connect<span className="hidden sm:inline"> wallet</span>
       </button>
     );
   }
