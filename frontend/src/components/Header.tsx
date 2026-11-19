@@ -20,10 +20,19 @@ export const Header = ({ route }: { route: Route }) => (
 
 export const Footer = () => (
   <footer className="border-t border-line">
-    <p className="mx-auto max-w-[1180px] px-4 py-6 text-sm text-ink-soft sm:px-6">
-      Made with love by{' '}
-      <a href="https://ashwinarora.com" target="_blank" rel="noreferrer" className="font-semibold text-ink underline-offset-4 hover:underline">
+    <p className="mx-auto max-w-[1180px] px-4 py-6 text-center text-sm text-ink-soft sm:px-6">
+      Made with <span role="img" aria-label="love">❤️</span> by{' '}
+      <a
+        href="https://ashwinarora.com"
+        target="_blank"
+        rel="noreferrer"
+        className="inline-flex items-center gap-1 font-semibold text-blue underline decoration-blue/40 underline-offset-4 hover:decoration-blue"
+      >
         Ashwin Arora
+        <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden className="shrink-0">
+          <path d="M4.5 2.5h5v5M9.5 2.5 3 9" stroke="currentColor" strokeWidth="1.6" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+        <span className="sr-only">(opens ashwinarora.com in a new tab)</span>
       </a>
     </p>
   </footer>
