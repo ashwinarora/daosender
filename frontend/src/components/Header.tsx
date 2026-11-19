@@ -3,14 +3,14 @@ import { Logo } from './Logo';
 import { ConnectButton } from './Wallet';
 
 export const Header = ({ route }: { route: Route }) => (
-  <header className="mx-auto flex w-full max-w-[1180px] items-center gap-x-2 px-4 py-4 sm:gap-x-4 sm:px-6 sm:py-5">
-    <Link href="/" className="mr-auto" aria-label="DaoSender home">
+  <header className="mx-auto flex w-full max-w-[1180px] items-center gap-x-1 px-4 py-4 sm:gap-x-4 sm:px-6 sm:py-5">
+    <Link href="/" className="mr-auto min-w-0" aria-label="DaoSender home">
       <Logo />
     </Link>
     <Link
       href="/how-it-works"
       aria-current={route === 'how-it-works' ? 'page' : undefined}
-      className="h-10 content-center px-2 font-medium whitespace-nowrap text-ink-soft hover:text-ink aria-[current=page]:text-ink sm:px-3"
+      className="h-10 content-center px-2 text-[0.95rem] font-medium whitespace-nowrap text-ink-soft hover:text-ink aria-[current=page]:text-ink sm:px-3 sm:text-base"
     >
       How it works
     </Link>

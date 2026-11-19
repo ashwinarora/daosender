@@ -31,8 +31,8 @@ export const Dialog = ({
       aria-label={title}
       className={
         side
-          ? 'm-0 ml-auto h-dvh max-h-dvh w-full max-w-[440px] bg-sheet text-ink shadow-2xl'
-          : 'm-auto w-[calc(100%-2rem)] max-w-[440px] bg-sheet text-ink shadow-2xl'
+          ? 'm-0 ml-auto h-dvh max-h-dvh w-full max-w-[440px] border-0 bg-sheet text-ink shadow-2xl'
+          : 'm-auto w-[calc(100%-2rem)] max-w-[440px] border-0 bg-sheet text-ink shadow-2xl'
       }
     >
       <div className="flex h-full flex-col">
