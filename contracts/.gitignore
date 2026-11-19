@@ -1,0 +1,39 @@
+# Created by https://www.toptal.com/developers/gitignore/api/soliditytruffle
+# Edit at https://www.toptal.com/developers/gitignore?templates=soliditytruffle
+
+### SolidityTruffle ###
+# depedencies
+node_modules
+
+# testing
+coverage
+coverage.json
+cache
+artifacts
+typechain
+typechain-types
+
+# production
+build
+build_webpack
+
+# misc
+.DS_Store
+.env
+npm-debug.log
+.truffle-solidity-loader
+.vagrant/**
+blockchain/geth/**
+blockchain/keystore/**
+blockchain/history
+
+#truffle
+.tern-port
+yarn.lock
+gasReporterOutput.json
+gas-report.txt
+md_gas_report.txt
+
+flat.sol
+
+# End of https://www.toptal.com/developers/gitignore/api/soliditytruffle
