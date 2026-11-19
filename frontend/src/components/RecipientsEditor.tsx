@@ -112,7 +112,7 @@ export const RecipientsEditor = ({
           wrap="off"
           rows={12}
           placeholder={PLACEHOLDER}
-          className="h-[20.4em] max-h-[70vh] min-h-[10em] w-full resize-y bg-transparent px-3 py-3 font-mono text-[12px] leading-[1.7] whitespace-pre outline-none placeholder:text-muted sm:text-[13px]"
+          className="h-[calc(20.4em+1.5rem)] max-h-[70vh] min-h-[10em] w-full resize-y bg-transparent px-3 py-3 font-mono text-[12px] leading-[1.7] whitespace-pre outline-none placeholder:text-muted sm:text-[13px]"
         />
       </div>
 

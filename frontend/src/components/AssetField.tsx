@@ -18,7 +18,7 @@ export const AssetField = ({
 
   const option = (active: boolean) =>
     `flex-1 border-2 px-4 py-2.5 text-left font-semibold ${
-      active ? 'border-blue bg-blue-wash text-ink' : 'border-transparent text-ink-soft hover:text-ink'
+      active ? 'border-blue bg-blue-wash text-ink' : 'border-transparent text-ink hover:bg-blue-wash/50'
     }`;
 
   return (
@@ -30,7 +30,7 @@ export const AssetField = ({
       <div role="radiogroup" aria-label="Asset type" className="mt-4 flex max-w-md border border-line bg-field p-1">
         <button role="radio" aria-checked={choice.mode === 'native'} className={option(choice.mode === 'native')} onClick={() => onChange({ mode: 'native' })}>
           {nativeSymbol}
-          <span className="block text-sm font-normal opacity-75">{chain?.name ?? 'Native'} coin</span>
+          <span className="block text-sm font-normal text-ink-soft">{chain?.name ?? 'Native'} coin</span>
         </button>
         <button
           role="radio"
@@ -39,7 +39,7 @@ export const AssetField = ({
           onClick={() => onChange({ mode: 'token', address: tokenAddress })}
         >
           A token
-          <span className="block text-sm font-normal opacity-75">Your project's token, or any ERC-20</span>
+          <span className="block text-sm font-normal text-ink-soft">Your project's token, or any ERC-20</span>
         </button>
       </div>
 

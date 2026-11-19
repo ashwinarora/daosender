@@ -151,7 +151,7 @@
 
 /* Network shortcuts as small perforated stamps; they straighten and lift when pointed at */
 .stamp-chip {
-  background: var(--blue-wash);
+  background: color-mix(in srgb, var(--blue-wash) 82%, var(--blue) 18%);
   color: var(--ink);
   transform: rotate(-0.6deg);
   transition: transform 140ms ease-out, background-color 140ms ease-out;
@@ -166,7 +166,7 @@
 .stamp-chip:hover,
 .stamp-chip:focus-visible {
   transform: translateY(-1px) rotate(0deg);
-  background: color-mix(in srgb, var(--blue-wash) 70%, var(--blue) 30%);
+  background: color-mix(in srgb, var(--blue-wash) 62%, var(--blue) 38%);
 }
 @media (prefers-reduced-motion: reduce) {
   .stamp-chip {

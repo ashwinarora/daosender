@@ -56,19 +56,29 @@ export const DispatchSummary = ({
         <p className="mt-1 text-ink-soft">to {plural(recipients, 'wallet')}</p>
       </div>
 
-      <dl className="divide-y divide-line border-y border-line">
-        <Fact term="Your balance">{balance !== undefined ? amount(balance) : '—'}</Fact>
-        <Fact term="Largest payment">{recipients ? amount(largest) : '—'}</Fact>
-        <Fact term="Batches">
-          {batches
-            ? batches === 1
-              ? '1'
-              : `${batches}, up to ${Math.max(...plan!.batches.map((b) => b.end - b.start)).toLocaleString('en-US')} wallets each`
-            : '—'}
-        </Fact>
-        <Fact term="Wallet pop-ups">{prompts || '—'}</Fact>
-        <Fact term={`Network fee, in ${nativeSymbol}`}>{fee !== undefined && recipients ? `about ${formatAmount(fee, 18, 5)}` : '—'}</Fact>
-      </dl>
+      {/* Until wallets are added the facts are all blank, so one line says what will appear */}
+      {recipients === 0 ? (
+        <p className="border-y border-line py-4 text-sm text-ink-soft">
+          Add wallets and this shows your balance, the largest payment, how many wallet pop-ups to expect and the network fee.
+        </p>
+      ) : (
+        <div>
+          <dl className="divide-y divide-line border-y border-line">
+            <Fact term="Your balance">{balance !== undefined ? amount(balance) : '—'}</Fact>
+            <Fact term="Largest payment">{amount(largest)}</Fact>
+            <Fact term="Batches">
+              {batches
+                ? batches === 1
+                  ? '1'
+                  : `${batches}, up to ${Math.max(...plan!.batches.map((b) => b.end - b.start)).toLocaleString('en-US')} wallets each`
+                : '—'}
+            </Fact>
+            <Fact term="Wallet pop-ups">{prompts || '—'}</Fact>
+            <Fact term="Network fee">{fee !== undefined ? `about ${formatAmount(fee, 18, 5)} ${nativeSymbol}` : '—'}</Fact>
+          </dl>
+          <p className="mt-2 text-xs text-ink-soft">DaoSender charges nothing. The network fee goes to the network, paid in {nativeSymbol}.</p>
+        </div>
+      )}
 
       <div>
         <button onClick={action.onClick} disabled={!action.onClick} className={PRIMARY}>
