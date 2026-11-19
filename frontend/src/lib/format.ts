@@ -13,6 +13,11 @@ export const formatAmount = (value: bigint, decimals: number, maxFraction = 4): 
   return trimmed ? `${grouped}.${trimmed}` : grouped;
 };
 
+/// Short form for lists: dust below a millionth of a unit reads as "<0.000001", not a row of zeros.
+/// Use formatAmount wherever the exact value matters (review, receipts).
+export const formatCompact = (value: bigint, decimals: number): string =>
+  value > 0n && decimals > 6 && value < 10n ** BigInt(decimals - 6) ? '<0.000001' : formatAmount(value, decimals);
+
 /// Exact amount for round-tripping through the recipients editor
 export const formatExact = (value: bigint, decimals: number) => formatUnits(value, decimals);
 

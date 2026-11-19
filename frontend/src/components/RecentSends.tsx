@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { explorerTx, networkById } from '../config/chains';
-import { formatAmount, plural, shortAddress } from '../lib/format';
+import { formatCompact, plural, shortAddress } from '../lib/format';
 import { type Run, deliveredCount, downloadHistory, downloadReceipt, isFinished } from '../lib/runs';
 import { ChainIcon } from './NetworkField';
 
@@ -35,12 +35,18 @@ export const RecentSends = ({
         </h2>
         {runs.length > 0 && (
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
-            <button onClick={() => downloadHistory(runs)} className="font-medium text-blue hover:underline">
-              Download history
+            <span className="text-ink-soft">Download</span>
+            <button onClick={() => downloadHistory(runs, 'csv')} className="-ml-2 font-medium text-blue hover:underline">
+              CSV
+            </button>
+            <button onClick={() => downloadHistory(runs, 'json')} className="-ml-2 font-medium text-blue hover:underline">
+              JSON
             </button>
             {confirmDelete ? (
               <span className="flex flex-wrap items-center gap-x-3">
-                <span className="text-ink-soft">Delete all {runs.length} from this browser? Payments aren't affected.</span>
+                <span className="text-ink-soft">
+                  Delete all {runs.length} from this browser? This doesn't undo any payment.
+                </span>
                 <button
                   onClick={() => {
                     onRemoveAll();
@@ -58,7 +64,7 @@ export const RecentSends = ({
               <button
                 onClick={() => setConfirmDelete(true)}
                 disabled={busy}
-                className="font-medium text-ink-soft hover:text-red-text disabled:opacity-50 disabled:hover:text-ink-soft"
+                className="font-medium text-red-text hover:underline disabled:opacity-50 disabled:hover:no-underline"
               >
                 Delete history
               </button>
@@ -91,7 +97,7 @@ export const RecentSends = ({
             <rect x="2" y="5.5" width="8" height="5.5" rx="1" fill="none" stroke="currentColor" strokeWidth="1.3" />
             <path d="M4 5.5V4a2 2 0 0 1 4 0v1.5" fill="none" stroke="currentColor" strokeWidth="1.3" />
           </svg>
-          Kept only in this browser, never on a server. Download or delete it any time.
+          Kept only in this browser, never on a server. Clearing your browser data deletes it, so download a copy after each send.
         </p>
       </div>
     </section>
@@ -107,44 +113,47 @@ const SendRow = ({ run, onRemove, onReuse }: { run: Run; onRemove: () => void; o
 
   return (
     <li className="py-3">
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+      <div className="flex flex-wrap items-start gap-x-4 gap-y-2 sm:items-center">
         <ChainIcon network={network} size={28} />
         <div className="min-w-0 flex-1">
-          <p className="truncate font-semibold tabular">
-            {formatAmount(total, run.asset.decimals)} {run.asset.symbol}
+          <p className="font-semibold break-words tabular">
+            {formatCompact(total, run.asset.decimals)} {run.asset.symbol}
             <span className="ml-2 font-normal text-ink-soft">to {plural(run.rows.length, 'wallet')}</span>
           </p>
           <p className="text-sm text-ink-soft">
             {network?.chain.name ?? `Chain ${run.chainId}`},{' '}
             {new Date(run.createdAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}
           </p>
-        </div>
-        <span className={`text-sm font-semibold ${finished ? 'text-green-text' : 'text-red-text'}`}>
-          {finished
-            ? '✓ Delivered'
-            : `${deliveredCount(run).toLocaleString('en-US')} of ${run.rows.length.toLocaleString('en-US')} paid`}
-        </span>
-        <div className="flex gap-3 text-sm">
-          <button onClick={() => setOpen((v) => !v)} aria-expanded={open} className="font-medium text-blue hover:underline">
-            {open ? 'Hide details' : 'Details'}
-          </button>
-          <button onClick={() => downloadReceipt(run)} className="font-medium text-blue hover:underline">
-            Receipt
-          </button>
-          {onReuse && (
-            <button onClick={onReuse} className="font-medium text-blue hover:underline">
-              Use this list again
-            </button>
+          {run.fingerprint && (
+            <p className="text-xs text-ink-soft">
+              List fingerprint <span className="font-mono">{run.fingerprint}</span>
+            </p>
           )}
+        </div>
+        {/* On phones the status and actions drop beneath the details instead of squeezing beside them */}
+        <div className="flex basis-full flex-wrap items-center gap-x-4 gap-y-1 pl-11 sm:basis-auto sm:pl-0">
+          <span className={`text-sm font-semibold ${finished ? 'text-green-text' : 'text-red-text'}`}>
+            {finished
+              ? `✓ Delivered${run.batches.length > 1 ? `, all ${run.batches.length} batches` : ''}`
+              : `${deliveredCount(run).toLocaleString('en-US')} of ${run.rows.length.toLocaleString('en-US')} paid`}
+          </span>
+          <div className="flex gap-3 text-sm">
+            <button onClick={() => setOpen((v) => !v)} aria-expanded={open} className="font-medium text-blue hover:underline">
+              {open ? 'Hide transactions' : 'Transactions'}
+            </button>
+            <button onClick={() => downloadReceipt(run)} className="font-medium text-blue hover:underline">
+              Receipt
+            </button>
+            {onReuse && (
+              <button onClick={onReuse} className="font-medium text-blue hover:underline">
+                Use again
+              </button>
+            )}
+          </div>
         </div>
       </div>
       {open && (
         <div className="mt-3 ml-11 space-y-2 text-sm">
-          {run.fingerprint && (
-            <p className="text-ink-soft">
-              List fingerprint <span className="font-mono">{run.fingerprint}</span>
-            </p>
-          )}
           <ul className="space-y-1">
             {run.batches.map((b, i) => {
               const href = b.sendHash && explorerTx(network?.chain, b.sendHash);

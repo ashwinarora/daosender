@@ -88,14 +88,54 @@ export const receiptCsv = (run: Run) => {
   return lines.join('\n');
 };
 
-/// Everything this browser keeps about past sends, as one JSON file
-export const downloadHistory = (runs: Run[]) => {
+/// Every payment of every saved send, one row each, for audits and spreadsheets
+export const historyCsv = (runs: Run[]) => {
+  const lines = ['sent_at,network,chain_id,token,token_address,list_fingerprint,batch,address,amount,status,transaction,explorer'];
+  for (const run of runs) {
+    const chain = chainById(run.chainId);
+    const tokenAddress = run.asset.kind === 'erc20' ? run.asset.address : 'native';
+    run.batches.forEach((batch, i) => {
+      const paid = batch.status === 'delivered';
+      const hash = paid ? (batch.sendHash ?? '') : '';
+      const link = hash ? (explorerTx(chain, hash) ?? '') : '';
+      for (const [address, amount] of run.rows.slice(batch.start, batch.end)) {
+        lines.push(
+          [
+            new Date(run.createdAt).toISOString(),
+            `"${chain?.name ?? ''}"`,
+            run.chainId,
+            run.asset.symbol,
+            tokenAddress,
+            run.fingerprint ?? '',
+            i + 1,
+            address,
+            formatExact(BigInt(amount), run.asset.decimals),
+            paid ? 'paid' : 'unpaid',
+            hash,
+            link,
+          ].join(','),
+        );
+      }
+    });
+  }
+  return lines.join('\n');
+};
+
+const save = (content: string, type: string, name: string) => {
   const link = document.createElement('a');
-  link.href = URL.createObjectURL(new Blob([JSON.stringify(runs, null, 2)], { type: 'application/json' }));
-  link.download = `daosender-history-${new Date().toISOString().slice(0, 10)}.json`;
+  link.href = URL.createObjectURL(new Blob([content], { type }));
+  link.download = name;
   link.click();
   URL.revokeObjectURL(link.href);
 };
+
+const today = () => new Date().toISOString().slice(0, 10);
+
+/// Everything this browser keeps about past sends: CSV for people, JSON for tools
+export const downloadHistory = (runs: Run[], format: 'csv' | 'json') =>
+  format === 'csv'
+    ? save(historyCsv(runs), 'text/csv', `daosender-history-${today()}.csv`)
+    : save(JSON.stringify(runs, null, 2), 'application/json', `daosender-history-${today()}.json`);
 
 export const downloadReceipt = (run: Run) => {
   const link = document.createElement('a');

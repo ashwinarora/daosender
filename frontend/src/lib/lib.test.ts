@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { getAddress, size } from 'viem';
-import { formatAmount } from './format';
+import { formatAmount, formatCompact } from './format';
+import { historyCsv, type Run } from './runs';
 import { gasBudgetFor, planBatches, TX_GAS_CAP } from './plan';
 import { fingerprint, mergeDuplicates, parseAmount, parseRecipients, removeLines, type Row } from './recipients';
 import { type Asset, INITCODE_LIMIT, candidatesFor, deployData, initcodeCapacity } from './senders';
@@ -27,6 +28,40 @@ describe('formatAmount', () => {
     expect(formatAmount(2n, 18)).toBe('0.000000000000000002');
     expect(formatAmount(123n * 10n ** 9n, 18)).toBe('0.00000012');
     expect(formatAmount(0n, 18)).toBe('0');
+  });
+});
+
+describe('formatCompact', () => {
+  it('shortens dust for lists but leaves normal amounts alone', () => {
+    expect(formatCompact(2n, 18)).toBe('<0.000001');
+    expect(formatCompact(5n, 6)).toBe('0.000005');
+    expect(formatCompact(15n * 10n ** 17n, 18)).toBe('1.5');
+    expect(formatCompact(0n, 18)).toBe('0');
+  });
+});
+
+describe('historyCsv', () => {
+  it('writes one row per payment with its batch, status and fingerprint', () => {
+    const run: Run = {
+      id: 'r1',
+      chainId: 8453,
+      from: A,
+      asset: { kind: 'erc20', address: B, symbol: 'USDC', name: 'USD Coin', decimals: 6 },
+      rows: [
+        [A, '1500000'],
+        [B, '2000000'],
+      ],
+      batches: [
+        { start: 0, end: 1, total: '1500000', status: 'delivered', sendHash: '0xabc' },
+        { start: 1, end: 2, total: '2000000', status: 'failed' },
+      ],
+      createdAt: Date.UTC(2026, 10, 19),
+      fingerprint: '0x1234',
+    };
+    const lines = historyCsv([run]).split('\n');
+    expect(lines).toHaveLength(3);
+    expect(lines[1]).toBe(`2026-11-19T00:00:00.000Z,"Base",8453,USDC,${B},0x1234,1,${A},1.5,paid,0xabc,https://basescan.org/tx/0xabc`);
+    expect(lines[2]).toContain(',2,' + B + ',2,unpaid,,');
   });
 });
 
