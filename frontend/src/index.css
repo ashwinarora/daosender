@@ -230,10 +230,15 @@ dialog::backdrop {
 }
 
 /* Hero illustration: one stamp, dashed routes, recipients checked off as packets land */
+@media (prefers-color-scheme: dark) {
+  .flight-route {
+    stroke-opacity: 0.7;
+  }
+}
 .flight-route {
   fill: none;
   stroke: var(--blue);
-  stroke-opacity: 0.45;
+  stroke-opacity: 0.5;
   stroke-width: 1.5;
   stroke-dasharray: 2 6;
   stroke-linecap: round;
@@ -246,26 +251,26 @@ dialog::backdrop {
   stroke: color-mix(in srgb, var(--ink-soft) 40%, transparent);
 }
 .flight-chip-name {
-  font-family: var(--font-sans);
-  font-weight: 600;
-  font-size: 14px;
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 15px;
   fill: var(--ink);
 }
 .flight-chip-amount {
   font-family: var(--font-sans);
   font-weight: 650;
-  font-size: 14px;
+  font-size: 15px;
   fill: var(--ink-soft);
   font-variant-numeric: tabular-nums;
 }
 .flight-chip {
-  animation: chip-in 380ms ease-out both;
+  animation: chip-in 380ms ease-out backwards;
 }
+/* Only the start of each animation is held, so the resting (finished) state never depends on it */
 .flight-check {
-  opacity: 0;
   transform-box: fill-box;
   transform-origin: center;
-  animation: check-in 320ms cubic-bezier(0.2, 0.9, 0.3, 1.4) both;
+  animation: check-in 320ms cubic-bezier(0.2, 0.9, 0.3, 1.4) backwards;
 }
 .flight-check circle {
   fill: var(--green-text);
@@ -288,10 +293,6 @@ dialog::backdrop {
     opacity: 0;
     transform: scale(0.3);
   }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   .flight-chip {
@@ -299,7 +300,6 @@ dialog::backdrop {
   }
   .flight-check {
     animation: none;
-    opacity: 1;
   }
   .flight-packet {
     display: none;

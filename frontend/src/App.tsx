@@ -168,14 +168,14 @@ export const Home = () => {
   return (
     <>
       <main className="mx-auto max-w-[1180px] px-4 pb-16 sm:px-6">
-        <div className="grid items-center gap-x-12 pt-3 pb-6 sm:pt-6 sm:pb-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,440px)]">
+        <div className="grid items-center gap-x-12 pt-3 pb-6 sm:pt-6 sm:pb-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,460px)]">
           <div className="max-w-[40rem]">
             <h1 className="label-type text-[1.65rem] sm:text-[2.9rem]">
               Send tokens to <span className="sm:whitespace-nowrap">thousands of wallets.</span>
             </h1>
-            <p className="mt-3 text-ink-soft sm:text-lg">
-              Paste addresses and amounts, review, and confirm in your wallet. No fees and no sign-up, on {MAINNET_COUNT} networks
-              and their testnets. Works with regular wallets; Safe multisigs aren't supported.
+            <p className="mt-3 max-w-[60ch] text-ink-soft sm:text-lg">
+              Paste addresses and amounts, review, and confirm in your wallet. DaoSender charges nothing and needs no sign-up, on{' '}
+              {MAINNET_COUNT} networks and their testnets.
             </p>
             <div className="mt-6 max-w-[360px] lg:hidden">
               <FlightPaths compact />
