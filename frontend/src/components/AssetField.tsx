@@ -23,7 +23,7 @@ export const AssetField = ({
 
   return (
     <section aria-labelledby="asset-heading">
-      <SectionHeading id="asset-heading" step={1}>
+      <SectionHeading id="asset-heading" step={2}>
         What are you sending?
       </SectionHeading>
 
@@ -103,8 +103,8 @@ const TokenStatus = ({ state, chainName }: { state: AssetState; chainName?: stri
 };
 
 export const SectionHeading = ({ id, step, children }: { id: string; step: number; children: string }) => (
-  <h2 id={id} className="flex items-baseline gap-3 text-xl font-semibold">
-    <span className="font-bold text-blue tabular" aria-hidden>
+  <h2 id={id} className="flex items-center gap-3 text-xl font-semibold">
+    <span className="stamp-badge !size-9 !text-base" aria-hidden>
       {step}
     </span>
     {children}

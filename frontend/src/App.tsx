@@ -3,14 +3,13 @@ import { useEffect, useMemo, useState } from 'react';
 import { useAccount, useBalance, useBlock, useBytecode, useChainId, useGasPrice, usePublicClient, useSwitchChain } from 'wagmi';
 import { AssetField } from './components/AssetField';
 import { type Action, DispatchProgress, DispatchSummary } from './components/DispatchPanel';
-import { Header } from './components/Header';
-import { HistoryDialog } from './components/HistoryDialog';
-import { HowItWorks } from './components/HowItWorks';
+import { NetworkField } from './components/NetworkField';
+import { RecentSends } from './components/RecentSends';
 import { RecipientsEditor } from './components/RecipientsEditor';
 import { ReviewDialog } from './components/ReviewDialog';
 import { RpcDialog } from './components/RpcDialog';
 import { useOpenConnect } from './components/Wallet';
-import { CHAINS, chainById } from './config/chains';
+import { MAINNET_COUNT, chainById } from './config/chains';
 import { type AssetChoice, useAsset } from './hooks/useAsset';
 import { useAirdrop } from './hooks/useAirdrop';
 import { formatAmount, formatExact, plural } from './lib/format';
@@ -30,7 +29,6 @@ const loadDraft = (): Draft => {
   }
 };
 
-const MAINNETS = CHAINS.filter((c) => !c.testnet).length;
 
 /// Spare native coin, as a multiple of the fee estimate, below which the app warns before sending
 const FEE_HEADROOM = 5n;
@@ -38,14 +36,13 @@ const FEE_HEADROOM = 5n;
 /// EIP-7702 accounts are still EOAs that can create contracts; any other code means a smart-contract wallet
 const isContractWallet = (code: string | undefined) => !!code && code !== '0x' && !code.startsWith('0xef0100');
 
-export const App = () => {
+export const Home = () => {
   const chainId = useChainId();
   const chain = chainById(chainId);
   const { address, isConnected, chainId: walletChainId } = useAccount();
   const { switchChain } = useSwitchChain();
   const openConnect = useOpenConnect();
   const airdrop = useAirdrop();
-  const [historyOpen, setHistoryOpen] = useState(false);
   const [rpcOpen, setRpcOpen] = useState(false);
   const [reviewOpen, setReviewOpen] = useState(false);
 
@@ -158,15 +155,13 @@ export const App = () => {
   };
 
   return (
-    <div className="min-h-dvh">
-      <Header onHistory={() => setHistoryOpen(true)} historyCount={airdrop.runs.length} locked={airdrop.running} />
-
+    <>
       <main className="mx-auto max-w-[1180px] px-4 pb-16 sm:px-6">
         <div className="max-w-3xl pt-3 pb-6 sm:pt-8 sm:pb-8">
           <h1 className="label-type text-[1.65rem] sm:text-[3rem]">Send tokens to thousands of wallets.</h1>
           <p className="mt-3 max-w-2xl text-ink-soft sm:text-lg">
-            Paste addresses and amounts, review, and confirm in your wallet. No fees and no sign-up, on {MAINNETS} chains. Works
-            with regular wallets; Safe multisigs aren't supported.
+            Paste addresses and amounts, review, and confirm in your wallet. No fees and no sign-up, on {MAINNET_COUNT} networks
+            and their testnets. Works with regular wallets; Safe multisigs aren't supported.
           </p>
         </div>
 
@@ -174,6 +169,7 @@ export const App = () => {
           <div className="grid grid-cols-1 bg-sheet lg:grid-cols-[minmax(0,1fr)_380px]">
             <fieldset disabled={!!active} className={`min-w-0 space-y-10 p-5 sm:p-8 ${active ? 'opacity-60' : ''}`}>
               <legend className="sr-only">Send details</legend>
+              <NetworkField locked={!!active} onRpcSettings={() => setRpcOpen(true)} />
               <AssetField choice={draft.choice} onChange={(choice) => setDraft((d) => ({ ...d, choice }))} state={assetState} />
               <RecipientsEditor
                 text={draft.text}
@@ -212,21 +208,12 @@ export const App = () => {
               </div>
             </aside>
           </div>
+          <div className="bg-sheet">
+            <RecentSends runs={airdrop.runs} onRemove={airdrop.remove} />
+          </div>
         </div>
-
-        <HowItWorks />
       </main>
 
-      <footer className="border-t border-line">
-        <div className="mx-auto flex max-w-[1180px] flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-6 text-sm text-ink-soft sm:px-6">
-          <p>DaoSender runs entirely in your browser. No server, no fees.</p>
-          <button onClick={() => setRpcOpen(true)} className="font-medium text-blue hover:underline">
-            Network connection
-          </button>
-        </div>
-      </footer>
-
-      <HistoryDialog open={historyOpen} onClose={() => setHistoryOpen(false)} runs={airdrop.runs} onRemove={airdrop.remove} />
       <RpcDialog open={rpcOpen} onClose={() => setRpcOpen(false)} />
       {asset && plan && chain && address && (
         <ReviewDialog
@@ -246,6 +233,6 @@ export const App = () => {
           listFingerprint={fingerprint(rows)}
         />
       )}
-    </div>
+    </>
   );
 };

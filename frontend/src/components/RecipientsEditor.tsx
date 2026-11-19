@@ -60,7 +60,7 @@ export const RecipientsEditor = ({
   return (
     <section aria-labelledby="recipients-heading">
       <div className="flex flex-wrap items-end gap-x-4 gap-y-2">
-        <SectionHeading id="recipients-heading" step={2}>
+        <SectionHeading id="recipients-heading" step={3}>
           Who receives it?
         </SectionHeading>
         {!locked && (

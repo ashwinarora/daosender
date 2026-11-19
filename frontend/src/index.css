@@ -122,6 +122,25 @@
   .tabular {
     font-variant-numeric: tabular-nums;
   }
+
+  /* A postage stamp with perforated edges: a solid inner panel united with a grid of holes */
+  .stamp-badge {
+    display: inline-grid;
+    place-items: center;
+    width: 2.6rem;
+    height: 2.6rem;
+    background: var(--blue);
+    color: var(--on-blue);
+    font-stretch: 125%;
+    font-weight: 800;
+    font-size: 1.15rem;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    --hole: radial-gradient(circle at 4px 4px, #0000 2.1px, #000 2.5px) -4px -4px / 8px 8px;
+    --panel: linear-gradient(#000 0 0) center / calc(100% - 9px) calc(100% - 9px) no-repeat;
+    -webkit-mask: var(--panel), var(--hole);
+    mask: var(--panel), var(--hole);
+  }
 }
 
 /* Postmark landing on a delivered batch — the app's only unprompted motion, and it answers an action */
