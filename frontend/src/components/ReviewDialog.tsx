@@ -101,7 +101,7 @@ export const ReviewDialog = ({
         <div className="flex flex-col gap-2">
           <button
             onClick={onConfirm}
-            className="min-h-14 w-full bg-blue px-5 text-[1.05rem] font-semibold text-on-blue hover:bg-blue-strong"
+            className="btn-airmail min-h-14 w-full bg-blue px-5 text-[1.05rem] font-semibold text-on-blue hover:bg-blue-strong"
             autoFocus
           >
             Confirm and open wallet

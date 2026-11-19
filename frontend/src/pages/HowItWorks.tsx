@@ -153,7 +153,7 @@ export const HowItWorksPage = () => (
     </section>
 
     <div className="mt-16">
-      <Link href="/" className="inline-flex min-h-14 items-center bg-blue px-6 text-[1.05rem] font-semibold text-on-blue hover:bg-blue-strong">
+      <Link href="/" className="btn-airmail inline-flex min-h-14 items-center bg-blue px-6 text-[1.05rem] font-semibold text-on-blue hover:bg-blue-strong">
         Start a send
       </Link>
     </div>

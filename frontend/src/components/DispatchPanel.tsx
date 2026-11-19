@@ -9,7 +9,7 @@ import type { Asset } from '../lib/senders';
 export type Action = { label: string; onClick?: () => void; note?: ReactNode };
 
 const PRIMARY =
-  'min-h-14 w-full bg-blue px-5 py-3 text-[1.05rem] font-semibold text-on-blue hover:bg-blue-strong disabled:cursor-not-allowed disabled:bg-line disabled:text-ink-soft';
+  'btn-airmail min-h-14 w-full bg-blue px-5 py-3 text-[1.05rem] font-semibold text-on-blue hover:bg-blue-strong disabled:cursor-not-allowed disabled:bg-line disabled:text-ink-soft';
 const SECONDARY = 'min-h-11 w-full border border-line font-semibold hover:border-ink-soft';
 
 /// Summary before sending: what goes out, what it costs, and the one button that moves on

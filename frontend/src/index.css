@@ -143,6 +143,33 @@
   }
 }
 
+/* Primary actions: an airmail edge slides in along the bottom on hover */
+.btn-airmail {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.btn-airmail::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 5px;
+  background: repeating-linear-gradient(-45deg, var(--red) 0 7px, var(--on-blue) 7px 11px, var(--blue-strong) 11px 18px, var(--on-blue) 18px 22px);
+  background-size: 31.1px 100%;
+  transform: translateY(100%);
+  transition: transform 160ms ease-out;
+}
+.btn-airmail:hover:not(:disabled)::after,
+.btn-airmail:focus-visible::after {
+  transform: none;
+  animation: airmail-slide 900ms linear infinite;
+}
+@keyframes airmail-slide {
+  to {
+    background-position: 31.1px 0;
+  }
+}
+
 /* Postmark landing on a delivered batch — the app's only unprompted motion, and it answers an action */
 @keyframes postmark {
   from {
@@ -161,8 +188,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .postmark {
-    animation: none;
+  .postmark,
+  .btn-airmail::after {
+    animation: none !important;
   }
 }
 
