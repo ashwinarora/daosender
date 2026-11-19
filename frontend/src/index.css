@@ -235,19 +235,20 @@ dialog::backdrop {
   stroke: var(--blue);
   stroke-opacity: 0.45;
   stroke-width: 1.5;
-  stroke-dasharray: 3 7;
-  animation: route-drift 2.4s linear infinite;
+  stroke-dasharray: 2 6;
+  stroke-linecap: round;
 }
 .flight-packet {
   fill: var(--red);
 }
 .flight-chip-box {
   fill: var(--sheet);
-  stroke: var(--line);
+  stroke: color-mix(in srgb, var(--ink-soft) 40%, transparent);
 }
-.flight-chip-address {
-  font-family: var(--font-mono);
-  font-size: 13.5px;
+.flight-chip-name {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 14px;
   fill: var(--ink);
 }
 .flight-chip-amount {
@@ -276,11 +277,6 @@ dialog::backdrop {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-@keyframes route-drift {
-  to {
-    stroke-dashoffset: -20;
-  }
-}
 @keyframes chip-in {
   from {
     opacity: 0;
@@ -298,7 +294,6 @@ dialog::backdrop {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .flight-route,
   .flight-chip {
     animation: none;
   }
