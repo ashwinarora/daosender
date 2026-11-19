@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useAccount, useBalance, useBlock, useBytecode, useChainId, useGasPrice, usePublicClient, useSwitchChain } from 'wagmi';
 import { AssetField } from './components/AssetField';
 import { type Action, DispatchProgress, DispatchSummary } from './components/DispatchPanel';
@@ -150,6 +150,25 @@ export const Home = () => {
 
   const active = airdrop.active;
 
+  // The phone bar appears only while the summary panel (and its button) is scrolled out of view
+  const summary = useRef<HTMLElement>(null);
+  const [summaryVisible, setSummaryVisible] = useState(true);
+  useEffect(() => {
+    const el = summary.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(([entry]) => setSummaryVisible(!!entry?.isIntersecting), { threshold: 0.15 });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+  const showBar = !active && rows.length > 0 && errors.length === 0 && !!action.onClick && !summaryVisible;
+  // Room under the footer so the fixed bar never covers the end of the page
+  useEffect(() => {
+    document.body.style.paddingBottom = showBar && window.innerWidth < 1024 ? '76px' : '';
+    return () => {
+      document.body.style.paddingBottom = '';
+    };
+  }, [showBar]);
+
   /// Loads a past send's network, coin or token and full list back into the composer
   const reuse = (run: Run) => {
     setDraft({
@@ -203,7 +222,7 @@ export const Home = () => {
                 locked={!!active}
               />
             </fieldset>
-            <aside aria-label="Summary" className="border-t border-line bg-sheet p-5 sm:p-8 lg:border-t-0 lg:border-l">
+            <aside ref={summary} aria-label="Summary" className="border-t border-line bg-sheet p-5 sm:p-8 lg:border-t-0 lg:border-l">
               <div className="lg:sticky lg:top-8">
                 {active ? (
                   <DispatchProgress
@@ -241,6 +260,23 @@ export const Home = () => {
         </div>
       </main>
 
+      {/* Phones: once the list is ready, keep the total and next step in reach while the summary is off-screen */}
+      {showBar && asset && (
+        <div className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-sheet/95 px-4 py-3 shadow-[0_-12px_30px_-20px_rgb(20_33_61/0.5)] backdrop-blur lg:hidden">
+          <div className="mx-auto flex max-w-[1180px] items-center gap-3">
+            <p className="min-w-0 flex-1 truncate text-sm">
+              <span className="font-semibold tabular">
+                {formatAmount(total, asset.decimals)} {asset.symbol}
+              </span>
+              <span className="text-ink-soft"> to {plural(rows.length, 'wallet')}</span>
+            </p>
+            <button onClick={action.onClick} className="h-11 shrink-0 bg-blue px-4 font-semibold text-on-blue hover:bg-blue-strong">
+              {action.label}
+            </button>
+          </div>
+        </div>
+      )}
+
       <RpcDialog open={rpcOpen} onClose={() => setRpcOpen(false)} />
       {asset && plan && chain && address && (
         <ReviewDialog
@@ -260,6 +296,7 @@ export const Home = () => {
           plan={plan}
           fee={fee}
           listFingerprint={fingerprint(rows)}
+          payments={rows}
         />
       )}
     </>

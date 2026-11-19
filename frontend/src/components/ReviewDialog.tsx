@@ -21,6 +21,7 @@ export const ReviewDialog = ({
   listFingerprint,
   chainIdLabel,
   practice,
+  payments,
 }: {
   open: boolean;
   onClose: () => void;
@@ -36,6 +37,7 @@ export const ReviewDialog = ({
   /// The chain ID to show, when it differs from the one used (documentation builds)
   chainIdLabel?: number;
   practice: boolean;
+  payments: { address: string; amount: bigint }[];
 }) => {
   const batches = plan.batches.length;
   const token = asset.kind === 'erc20';
@@ -89,8 +91,28 @@ export const ReviewDialog = ({
           )}
           <Row term="List fingerprint">
             <span className="font-mono">{listFingerprint}</span>
+            <span className="block text-xs font-normal text-ink-soft">
+              Share it, for example in a proposal, so others can confirm they reviewed this exact list.
+            </span>
           </Row>
         </dl>
+
+        <details className="group border border-line">
+          <summary className="cursor-pointer list-none px-3 py-2 text-sm font-semibold text-blue">
+            <span className="mr-1 inline-block transition-transform group-open:rotate-90">›</span>
+            View all {payments.length.toLocaleString('en-US')} payments
+          </summary>
+          <ol className="max-h-60 overflow-y-auto border-t border-line text-sm">
+            {payments.map((p, i) => (
+              <li key={i} className="flex justify-between gap-3 px-3 py-1.5 odd:bg-field">
+                <span className="font-mono text-[0.8rem] break-all">{p.address}</span>
+                <span className="shrink-0 font-medium tabular">
+                  {formatAmount(p.amount, asset.decimals, asset.decimals)} {asset.symbol}
+                </span>
+              </li>
+            ))}
+          </ol>
+        </details>
 
         <ul className="space-y-2.5 text-sm text-ink-soft">
           <li>
