@@ -13,7 +13,6 @@ const RPC = process.env.RPC ?? 'http://127.0.0.1:8545';
 const CHROME = process.env.CHROME ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const OUT = new URL('../public/how-it-works/', import.meta.url).pathname;
 const ACCOUNT = '0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266';
-const DEAD = '0x000000000000000000000000000000000000dEaD';
 
 const rpc = async (method, params = []) => {
   const res = await fetch(RPC, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }) });
@@ -28,25 +27,20 @@ const receipt = async (hash) => {
     await new Promise((resolve) => setTimeout(resolve, 200));
   }
 };
-const word = (v) => BigInt(v).toString(16).padStart(64, '0');
 
-// A token with a believable balance: deploy the test token, then burn all but 250,000.
-// Each colour scheme gets a fresh one so both sets of screenshots show the same numbers.
-const artifact = JSON.parse(readFileSync(new URL('../../contracts/artifacts/contracts/mocks/Mocks.sol/MockERC20.json', import.meta.url)));
+// A believable community token (Brushstroke, 250,000 BRUSH), fresh for each colour scheme
+// so both sets of screenshots show the same numbers
+const artifact = JSON.parse(readFileSync(new URL('../../contracts/artifacts/contracts/mocks/Mocks.sol/ExampleToken.json', import.meta.url)));
 const freshToken = async () => {
   await rpc('evm_setAutomine', [true]);
   await rpc('hardhat_setBalance', [ACCOUNT, '0x' + (125n * 10n ** 17n).toString(16)]);
   const deployed = await receipt(await rpc('eth_sendTransaction', [{ from: ACCOUNT, data: artifact.bytecode }]));
-  const keep = 250_000n * 10n ** 18n;
-  const supply = 2n ** 128n - 1n;
-  await receipt(
-    await rpc('eth_sendTransaction', [{ from: ACCOUNT, to: deployed.contractAddress, data: '0xa9059cbb' + word(DEAD) + word(supply - keep) }]),
-  );
   return deployed.contractAddress;
 };
 
 const addr = (i) => '0x' + createHash('sha256').update(`daosender-docs-${i}`).digest('hex').slice(0, 40);
-const LIST = Array.from({ length: 640 }, (_, i) => `${addr(i)}, ${[250, 120.5, 75, 1000, 42, 310, 88][i % 7]}`).join('\n');
+// A community rewarding its 120 members: one batch, two wallet pop-ups
+const LIST = Array.from({ length: 120 }, (_, i) => `${addr(i)}, ${[250, 120.5, 75, 500, 42, 310, 88][i % 7]}`).join('\n');
 const PROBLEMS = [`address,amount`, `${addr(1)}, 250`, `0x12ab, 120`, `${addr(2)}`, `${addr(1)}, 75`, `${addr(3)}, 1.2.5`].join('\n');
 
 const browser = await chromium.launch({ executablePath: CHROME, headless: true });
@@ -79,7 +73,7 @@ for (const scheme of process.argv.slice(2).length ? process.argv.slice(2) : ['li
   // 2. Token chosen
   await page.getByRole('radio', { name: /A token/ }).click();
   await page.getByLabel('Token contract address').fill(TOKEN);
-  await page.locator('#token-status', { hasText: 'TEST (TestToken)' }).waitFor();
+  await page.locator('#token-status', { hasText: 'BRUSH (Brushstroke)' }).waitFor();
   await save('asset', page.locator('section[aria-labelledby="asset-heading"]'));
 
   // 3. Problems, then a clean list with the summary filled in

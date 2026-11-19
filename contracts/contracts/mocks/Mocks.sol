@@ -10,6 +10,13 @@ contract MockERC20 is ERC20 {
     }
 }
 
+/// @dev A believable community token for documentation screenshots
+contract ExampleToken is ERC20 {
+    constructor() ERC20("Brushstroke", "BRUSH") {
+        _mint(msg.sender, 250_000 ether);
+    }
+}
+
 /// @dev Takes a 1% fee on every transfer, like many meme tokens
 contract FeeOnTransferToken is ERC20 {
     constructor() ERC20("FeeToken", "FEE") {

@@ -6,7 +6,9 @@ import { Link } from '../router';
 /// Regenerate with `npm run docs:screenshots` (see scripts/docs-screenshots.mjs).
 const Shot = ({ name, alt, caption }: { name: string; alt: string; caption?: ReactNode }) => (
   <figure className="mt-5">
-    <div className="border border-line bg-sheet p-4 shadow-[0_18px_40px_-24px_rgb(20_33_61/0.35)] sm:p-6">
+    {/* A tinted tray marks these as pictures of the app, not controls on this page */}
+    <div className="pointer-events-none relative bg-blue-wash p-4 select-none sm:p-6" aria-hidden={false}>
+      <span className="absolute top-2 right-3 text-xs font-semibold text-ink-soft">Example</span>
       {/* Captured at 1.5x, so the 1.5x descriptor shows them at the app's real size */}
       <picture>
         <source srcSet={`/how-it-works/${name}-dark.png 1.5x`} media="(prefers-color-scheme: dark)" />
@@ -27,7 +29,7 @@ const Shot = ({ name, alt, caption }: { name: string; alt: string; caption?: Rea
 const Step = ({ n, title, children, wide }: { n: number; title: string; children: ReactNode; wide?: ReactNode }) => (
   <li className="border-t border-line pt-10">
     <div className="grid gap-x-10 gap-y-2 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)]">
-      <div>
+      <div className="lg:sticky lg:top-6 lg:self-start">
         <span className="stamp-badge" aria-hidden>
           {n}
         </span>
@@ -54,8 +56,8 @@ export const HowItWorksPage = () => (
     <div className="max-w-3xl pt-3 pb-10 sm:pt-8">
       <h1 className="label-type text-[1.65rem] sm:text-[3rem]">How DaoSender works</h1>
       <p className="mt-3 text-ink-soft sm:text-lg">
-        Six steps from a spreadsheet to paid wallets. A few hundred recipients take about a minute, most of it spent clicking
-        confirm in your wallet.
+        Six steps from a spreadsheet to paid wallets. The example below rewards a community's 120 members with its own token:
+        one batch, two wallet pop-ups, about a minute.
       </p>
     </div>
 
@@ -79,7 +81,13 @@ export const HowItWorksPage = () => (
       <Step
         n={3}
         title="Add your recipients"
-        wide={<Shot name="recipients" alt="A list of recipients with every line valid and the summary filled in" />}
+        wide={
+          <Shot
+            name="recipients"
+            alt="A list of recipients with every line valid and the summary filled in"
+            caption="The whole form with 120 members added: the summary on the right shows the total, the largest payment and that it all fits in one batch."
+          />
+        }
       >
         <p>
           One wallet per line: the address, then the amount. Paste straight from a spreadsheet or upload a CSV; column names on
