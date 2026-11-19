@@ -1,50 +1,61 @@
+# DaoSender contracts
 
-# MultiSenderV2
+Disposable multisender contracts. Each contract performs its whole airdrop **inside its constructor** and deploys no runtime code. A user deploys a fresh sender for every batch, so there is no canonical deployment to maintain on any chain — if a chain runs the EVM, DaoSender already works there.
 
-This project allows for the efficient batch sending of MainCoin(ETH, BNB etc) and ERC20 tokens to multiple recipients. It's designed to facilitate operations such as airdrops, payroll distributions, and any scenario requiring mass payments. The project is built on Solidity ^0.8.0 and utilizes OpenZeppelin's contracts for security features, along with Poolz Finance's helper contracts for fee management.
+## Senders
 
+| Contract | Sends | Constructor |
+| --- | --- | --- |
+| `NativeSender` | native coin, different amounts | `(address[] users, uint256[] amounts)` payable, `msg.value == sum(amounts)` |
+| `NativeSenderSameValue` | native coin, same amount | `(address[] users, uint256 amount)` payable, `msg.value == amount * users.length` |
+| `ERC20DirectSender` | ERC20 via `transferFrom` per user | `(address token, address[] users, uint256[] amounts)` |
+| `ERC20DirectSenderSameValue` | ERC20 via `transferFrom` per user | `(address token, address[] users, uint256 amount)` |
+| `ERC20IndirectSender` | ERC20, pulled once then `transfer` per user | `(address token, uint256 totalAmount, address[] users, uint256[] amounts)` |
+| `ERC20IndirectSenderSameValue` | ERC20, pulled once then `transfer` per user | `(address token, address[] users, uint256 amount)` |
 
-## Conceptual Overview
+The frontend estimates gas for every sender that fits the user's data and deploys the cheapest. Indirect senders revert for fee-on-transfer tokens, so estimation naturally falls back to the direct ones.
 
-The MultiSender contract offers a versatile solution for distributing MainCoin and ERC20 tokens to multiple addresses in a cost-efficient manner. It provides several methods for batch sending, allowing the sender to select the most gas-efficient approach based on the specific distribution needs. The sender's responsibility is to evaluate each method's gas consumption and choose the optimal one, whether for sending varying amounts to individual addresses or the same amount to all recipients. This design ensures flexibility while optimizing for gas efficiency and transaction cost savings.
+## ERC20 flow
 
-## Contracts Overview
+A constructor can only `transferFrom` if the deployer already approved the contract's address, so the frontend predicts it:
 
-### MultiSenderETH
+1. `predicted = getCreateAddress({ from: deployer, nonce: currentNonce + 1 })`
+2. `token.approve(predicted, total)` — uses `currentNonce`
+3. Send the creation transaction — uses `currentNonce + 1`, lands on `predicted`
 
-Extends `MultiManageable` to enable multi-sending of MainCoin.
+If any other transaction takes that nonce, the deployment simply reverts (no allowance at the new address) and nothing is lost; the user approves again. This flow requires an EOA: Safe and other smart-contract wallets cannot send raw creation transactions.
 
-#### Key Functions:
+Deploy with a raw transaction (`signer.sendTransaction(factory.getDeployTransaction(...))`) and read `receipt.contractAddress`. Helpers like ethers' `waitForDeployment` wait for runtime code, which these contracts never leave.
 
-- `MultiSendETH(MultiSendData[] calldata _multiSendData)`: Sends ETH to multiple addresses with different amounts.
+## Batch limits
 
-- `MultiSendETHSameValue(address[] calldata _users, uint _amount)`: Sends the same amount of ETH to multiple addresses.
+Two limits cap the users per deployment; the frontend must split lists to fit both:
 
-### MultiSenderERC20Direct
+- **Initcode size** (EIP-3860, 49152 bytes): constructor arguments are part of the initcode.
+- **Per-transaction gas cap** (EIP-7825, 2^24 = 16,777,216 gas, Ethereum mainnet since Osaka).
 
-Extends `MultiSenderETH` for direct multi-sending of ERC20 tokens. This sends the tokens directly from the sender to the recipients.
+`npm run gas-report` (fresh recipients, OpenZeppelin ERC20):
 
-#### Key Functions:
+| Sender | gas / user @400 | max users (initcode) | max users (gas cap) |
+| --- | --- | --- | --- |
+| NativeSender | 35,648 | 749 | 470 |
+| NativeSenderSameValue | 35,178 | 1,508 | 477 |
+| ERC20DirectSender | 27,652 | 748 | 608 |
+| ERC20DirectSenderSameValue | 27,147 | 1,507 | 619 |
+| ERC20IndirectSender | 26,764 | 745 | 628 |
+| ERC20IndirectSenderSameValue | 26,255 | 1,503 | 640 |
 
-- `MultiSendERC20Direct(address _token, MultiSendData[] calldata _multiSendData)`: Sends specified amounts of an ERC20 token to multiple addresses.
+Recipients that already hold the token/coin cost much less gas, so the initcode limit can bind first.
 
-- `MultiSendERC20DirectSameValue(address _token, address[] calldata _users, uint _amount)`: Sends the same amount of an ERC20 token to multiple addresses.
+## Compatibility
 
-### MultiSenderV2
+- Compiled with `evmVersion: paris` (no `PUSH0`) so the same bytecode runs on chains that haven't adopted Shanghai.
+- Token transfers use Solady's `SafeTransferLib`: tokens that return nothing (USDT) work, tokens that return `false` revert, and addresses without code revert.
 
-Extends `MultiSenderERC20Direct` to support indirect multi-sending of ERC20 tokens. This first collects the tokens from the sender before distributing them to the recipients.
+## Development
 
-#### Key Functions:
-
-- `MultiSendERC20Indirect(address _token, uint256 _totalAmount, MultiSendData[] calldata _multiSendData)`: Collects a specified total amount of ERC20 tokens and sends varying amounts to multiple addresses.
-
-- `MultiSendERC20IndirectSameValue(address _token, address[] calldata _users, uint _amount)`: Collects a total amount of ERC20 tokens based on a fixed amount per recipient and sends this amount to each address.
-
-
-## How to Interact with the Contracts
-
-1. **Deploy the Contracts**: Begin by deploying the `MultiSenderV2` contract, which includes all functionalities.
-2. **Choose the Right Function**: Depending on your needs, select the appropriate multi-send function and provide the necessary parameters, such as recipient addresses, amounts, and, for ERC20 transfers, the token address.
-3. **Consider Fee Management**: Be aware of the fee structure implemented by the contract and account for it in your transactions.
-
-This README provides a comprehensive guide to understanding and interacting with the `MultiSender` project's smart contracts. Always conduct thorough testing in a development environment before deploying to the main network.
+```bash
+npm install
+npm test
+npm run gas-report
+```
