@@ -1,6 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useAccount, useChainId, useSwitchChain } from 'wagmi';
 import { type Network, NETWORKS, networkById } from '../config/chains';
+import { loadRecentNetworks, rememberNetwork } from '../lib/recentNetworks';
 import { SectionHeading } from './AssetField';
 import { Dialog } from './Dialog';
 
@@ -19,29 +20,11 @@ export const ChainIcon = ({ network, size = 24 }: { network?: Network; size?: nu
     <span aria-hidden className="inline-block shrink-0 rounded-full bg-line" style={{ width: size, height: size }} />
   );
 
-const RECENT_KEY = 'daosender.recent-networks';
 const POPULAR = [1, 8453, 42161, 56, 137, 10, 43114];
-
-const loadRecent = (): number[] => {
-  try {
-    const parsed = JSON.parse(localStorage.getItem(RECENT_KEY) ?? '[]');
-    return Array.isArray(parsed) ? parsed.filter((id) => typeof id === 'number') : [];
-  } catch {
-    return [];
-  }
-};
-
-const rememberNetwork = (id: number) => {
-  try {
-    localStorage.setItem(RECENT_KEY, JSON.stringify([id, ...loadRecent().filter((r) => r !== id)].slice(0, 4)));
-  } catch {
-    // Recents are a convenience; the switch itself still happens
-  }
-};
 
 /// Up to five one-click shortcuts: networks used recently, then popular ones
 const quickNetworks = (current: number) =>
-  [...new Set([...loadRecent(), ...POPULAR])]
+  [...new Set([...loadRecentNetworks(), ...POPULAR])]
     .filter((id) => id !== current)
     .map(networkById)
     .filter((n): n is Network => !!n)

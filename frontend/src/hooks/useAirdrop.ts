@@ -5,6 +5,7 @@ import { useConfig } from 'wagmi';
 import { getAccount, getPublicClient, getWalletClient, switchChain } from 'wagmi/actions';
 import { chainById } from '../config/chains';
 import type { Plan } from '../lib/plan';
+import { rememberNetwork } from '../lib/recentNetworks';
 import { type Row, fingerprint } from '../lib/recipients';
 import { describeError, sendBatch } from '../lib/runner';
 import { type Run, type RunBatch, loadRuns, saveRuns } from '../lib/runs';
@@ -91,6 +92,7 @@ export const useAirdrop = () => {
         fingerprint: fingerprint(params.rows),
       };
       commit([run, ...runsRef.current]);
+      rememberNetwork(run.chainId);
       void execute(run.id);
     },
     [commit, execute],
