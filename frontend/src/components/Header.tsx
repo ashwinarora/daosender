@@ -10,7 +10,7 @@ export const Header = ({ route }: { route: Route }) => (
     <Link
       href="/how-it-works"
       aria-current={route === 'how-it-works' ? 'page' : undefined}
-      className="h-10 content-center px-2 font-medium text-ink-soft hover:text-ink aria-[current=page]:text-ink sm:px-3"
+      className="h-10 content-center px-2 font-medium whitespace-nowrap text-ink-soft hover:text-ink aria-[current=page]:text-ink sm:px-3"
     >
       How it works
     </Link>
