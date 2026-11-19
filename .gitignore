@@ -1,0 +1,4 @@
+# Throwaway test wallets with private keys — never commit
+labs/
+.e2e-tmp/
+.DS_Store
