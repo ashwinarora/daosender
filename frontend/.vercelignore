@@ -1,0 +1,5 @@
+# Kept out of `vercel deploy` uploads: Vercel installs packages and builds on its own servers
+.env*
+node_modules
+dist
+*.tsbuildinfo
