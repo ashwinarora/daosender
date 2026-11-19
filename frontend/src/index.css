@@ -1,0 +1,35 @@
+@import '@poolzfinance/csvhandler/dist/style.css';
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    @apply scroll-smooth;
+  }
+  ::-webkit-scrollbar {
+    @apply w-[10px];
+  }
+
+  ::-webkit-scrollbar-track {
+    @apply w-[6px] bg-transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    @apply rounded-[10px] bg-[#5e5e5e];
+  }
+
+  body {
+    @apply bg-background text-white;
+  }
+  
+}
+
+.main-button {
+  @apply bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 w-full rounded flex items-center justify-center;
+}
+
+/* debug border */
+.db {
+  @apply border border-solid border-red-600;
+}
