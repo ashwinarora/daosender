@@ -88,6 +88,15 @@ export const receiptCsv = (run: Run) => {
   return lines.join('\n');
 };
 
+/// Everything this browser keeps about past sends, as one JSON file
+export const downloadHistory = (runs: Run[]) => {
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([JSON.stringify(runs, null, 2)], { type: 'application/json' }));
+  link.download = `daosender-history-${new Date().toISOString().slice(0, 10)}.json`;
+  link.click();
+  URL.revokeObjectURL(link.href);
+};
+
 export const downloadReceipt = (run: Run) => {
   const link = document.createElement('a');
   link.href = URL.createObjectURL(new Blob([receiptCsv(run)], { type: 'text/csv' }));

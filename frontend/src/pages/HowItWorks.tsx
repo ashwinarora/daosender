@@ -150,6 +150,13 @@ export const HowItWorksPage = () => (
             signed a request after the page closed, DaoSender finds that payment on chain instead of sending it again.
           </p>
         </Faq>
+        <Faq q="Where is my history kept? Can I delete it?">
+          <p>
+            Only in this browser. DaoSender has no server, so your lists, sends and receipts never leave your device. Under the
+            form you can download your whole history as a file, or delete it at any time. Deleting it doesn't affect payments
+            already made; they stay on chain.
+          </p>
+        </Faq>
         <Faq q="How many wallets can I send to?">
           <p>
             As many as you like. Each batch holds a few hundred wallets, sized to the network's limits, and batches are sent one

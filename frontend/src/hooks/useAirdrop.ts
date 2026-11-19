@@ -98,9 +98,10 @@ export const useAirdrop = () => {
 
   const dismiss = useCallback((id: string) => updateRun(id, (r) => ({ ...r, dismissed: true })), [updateRun]);
   const remove = useCallback((id: string) => commit(runsRef.current.filter((r) => r.id !== id)), [commit]);
+  const removeAll = useCallback(() => commit([]), [commit]);
 
   /// The airdrop on screen until the user starts a new one: in progress, stopped part way, or delivered
   const active = runs.find((r) => !r.dismissed);
 
-  return { runs, active, running: runningId !== undefined, start, resume: execute, dismiss, remove };
+  return { runs, active, running: runningId !== undefined, start, resume: execute, dismiss, remove, removeAll };
 };

@@ -1,44 +1,99 @@
 import { useState } from 'react';
 import { explorerTx, networkById } from '../config/chains';
 import { formatAmount, plural, shortAddress } from '../lib/format';
-import { type Run, deliveredCount, downloadReceipt, isFinished } from '../lib/runs';
+import { type Run, deliveredCount, downloadHistory, downloadReceipt, isFinished } from '../lib/runs';
 import { ChainIcon } from './NetworkField';
 
 const SHOWN = 3;
 
-/// The sends saved in this browser, at the foot of the composer
+/// The sends saved in this browser, at the foot of the composer. Always shown, so a first visit
+/// learns that sends are kept here, privately, and can be downloaded or deleted.
 export const RecentSends = ({
   runs,
   onRemove,
+  onRemoveAll,
   onReuse,
+  busy,
 }: {
   runs: Run[];
   onRemove: (id: string) => void;
+  onRemoveAll: () => void;
   /// Absent while a send is in progress
   onReuse?: (run: Run) => void;
+  /// A send is running, so its record must not be deleted from under it
+  busy?: boolean;
 }) => {
   const [showAll, setShowAll] = useState(false);
-  if (!runs.length) return null;
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const visible = showAll ? runs : runs.slice(0, SHOWN);
 
   return (
     <section aria-labelledby="recent-heading" className="border-t border-line px-5 py-6 sm:px-8">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
         <h2 id="recent-heading" className="text-lg font-semibold">
-          Your recent sends
+          Your recent sends{runs.length > 0 && <span className="ml-2 font-normal text-ink-soft tabular">{runs.length}</span>}
         </h2>
-        <p className="text-sm text-ink-soft">Saved only in this browser. Download a receipt for your records.</p>
+        {runs.length > 0 && (
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+            <button onClick={() => downloadHistory(runs)} className="font-medium text-blue hover:underline">
+              Download history
+            </button>
+            {confirmDelete ? (
+              <span className="flex flex-wrap items-center gap-x-3">
+                <span className="text-ink-soft">Delete all {runs.length} from this browser? Payments aren't affected.</span>
+                <button
+                  onClick={() => {
+                    onRemoveAll();
+                    setConfirmDelete(false);
+                  }}
+                  className="font-semibold text-red-text hover:underline"
+                >
+                  Delete
+                </button>
+                <button onClick={() => setConfirmDelete(false)} className="font-medium text-ink-soft hover:underline">
+                  Keep
+                </button>
+              </span>
+            ) : (
+              <button
+                onClick={() => setConfirmDelete(true)}
+                disabled={busy}
+                className="font-medium text-ink-soft hover:text-red-text disabled:opacity-50 disabled:hover:text-ink-soft"
+              >
+                Delete history
+              </button>
+            )}
+          </div>
+        )}
       </div>
-      <ul className="mt-3 divide-y divide-line border-y border-line">
-        {visible.map((run) => (
-          <SendRow key={run.id} run={run} onRemove={() => onRemove(run.id)} onReuse={onReuse && (() => onReuse(run))} />
-        ))}
-      </ul>
-      {runs.length > SHOWN && (
-        <button onClick={() => setShowAll((v) => !v)} className="mt-3 text-sm font-semibold text-blue hover:underline">
-          {showAll ? 'Show fewer' : `Show all ${runs.length} sends`}
-        </button>
+
+      {runs.length === 0 ? (
+        <p className="mt-3 border-y border-dashed border-line py-6 text-center text-ink-soft">
+          Nothing sent yet. Each send is saved here with its receipt, so you can check it or send the same list again later.
+        </p>
+      ) : (
+        <ul className="mt-3 divide-y divide-line border-y border-line">
+          {visible.map((run) => (
+            <SendRow key={run.id} run={run} onRemove={() => onRemove(run.id)} onReuse={onReuse && (() => onReuse(run))} />
+          ))}
+        </ul>
       )}
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        {runs.length > SHOWN ? (
+          <button onClick={() => setShowAll((v) => !v)} className="text-sm font-semibold text-blue hover:underline">
+            {showAll ? 'Show fewer' : `Show all ${runs.length} sends`}
+          </button>
+        ) : (
+          <span />
+        )}
+        <p className="flex items-center gap-1.5 text-xs text-ink-soft">
+          <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden className="shrink-0">
+            <rect x="2" y="5.5" width="8" height="5.5" rx="1" fill="none" stroke="currentColor" strokeWidth="1.3" />
+            <path d="M4 5.5V4a2 2 0 0 1 4 0v1.5" fill="none" stroke="currentColor" strokeWidth="1.3" />
+          </svg>
+          Kept only in this browser, never on a server. Download or delete it any time.
+        </p>
+      </div>
     </section>
   );
 };

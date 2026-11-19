@@ -222,7 +222,9 @@ export const Home = () => {
             <RecentSends
               runs={airdrop.runs}
               onRemove={airdrop.remove}
+              onRemoveAll={airdrop.removeAll}
               onReuse={active ? undefined : reuse}
+              busy={airdrop.running}
             />
           </div>
         </div>
