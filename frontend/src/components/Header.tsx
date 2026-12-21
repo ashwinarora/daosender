@@ -1,3 +1,4 @@
+import { PORTFOLIO_HOST, PORTFOLIO_URL } from '../lib/noContact';
 import { Link, type Route } from '../router';
 import { Logo } from './Logo';
 import { ConnectButton } from './Wallet';
@@ -18,12 +19,14 @@ export const Header = ({ route }: { route: Route }) => (
   </header>
 );
 
+// `|| …` puts each constant where Rolldown inlines it, so the built footer holds the literal
+// URL as before rather than a variable. See src/lib/noContact.ts.
 export const Footer = () => (
   <footer className="border-t border-line">
     <p className="mx-auto max-w-[1180px] px-4 py-6 text-center text-sm text-ink-soft sm:px-6">
       Made with <span role="img" aria-label="love">❤️</span> by{' '}
       <a
-        href="https://ashwinarora.com"
+        href={PORTFOLIO_URL || undefined}
         target="_blank"
         rel="noreferrer"
         className="inline-flex items-center gap-1 font-semibold text-blue underline decoration-blue/40 underline-offset-4 hover:decoration-blue"
@@ -32,7 +35,7 @@ export const Footer = () => (
         <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden className="shrink-0">
           <path d="M4.5 2.5h5v5M9.5 2.5 3 9" stroke="currentColor" strokeWidth="1.6" fill="none" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
-        <span className="sr-only">(opens ashwinarora.com in a new tab)</span>
+        <span className="sr-only">{`(opens ${PORTFOLIO_HOST || ''} in a new tab)`}</span>
       </a>
     </p>
   </footer>

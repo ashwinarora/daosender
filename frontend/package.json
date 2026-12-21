@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "typecheck": "tsc -b",
+    "check:no-contact": "node scripts/check-no-contact.mjs",
     "docs:screenshots": "node scripts/docs-screenshots.mjs"
   },
   "dependencies": {
