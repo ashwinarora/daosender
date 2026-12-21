@@ -1,0 +1,25 @@
+name: Showcase
+
+# The showcase deployment (no-contact mode, see README) builds from the `showcase` branch, which
+# Vercel builds with NO_CONTACT=true. This keeps that branch equal to main, but only once main
+# has no-contact mode, so the showcase domain never serves a build that links to the normal sites.
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Point showcase at main
+        run: |
+          if [ ! -f frontend/src/lib/noContact.ts ]; then
+            echo "main has no no-contact mode (frontend/src/lib/noContact.ts); showcase left as it is"
+            exit 0
+          fi
+          git push origin HEAD:refs/heads/showcase --force
