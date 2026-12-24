@@ -10,5 +10,5 @@
 /** The footer credit link: my portfolio. */
 export const portfolioUrl = {
   normal: 'https://ashwinarora.com',
-  showcase: 'https://showcase.ashwinarora.com',
+  fiverr: 'https://fiverr.ashwinarora.com',
 };

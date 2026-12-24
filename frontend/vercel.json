@@ -2,7 +2,7 @@
   "headers": [
     {
       "source": "/(.*)",
-      "has": [{ "type": "host", "value": "showcase.daosender.com" }],
+      "has": [{ "type": "host", "value": "fiverr.daosender.com" }],
       "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
     }
   ]

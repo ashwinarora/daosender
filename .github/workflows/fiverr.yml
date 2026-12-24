@@ -1,0 +1,30 @@
+name: Fiverr
+
+# The Fiverr deployment (no-contact mode, see README) builds from the `fiverr` branch, which
+# Vercel builds with NO_CONTACT=true. This keeps that branch equal to main, but only once main
+# has no-contact mode, so the Fiverr domain never serves a build that links to the normal sites.
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+# Two quick pushes to main must not leave the older one on the fiverr branch
+concurrency:
+  group: fiverr
+  cancel-in-progress: true
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Point the fiverr branch at main
+        run: |
+          if [ ! -f frontend/src/lib/noContact.ts ]; then
+            echo "main has no no-contact mode (frontend/src/lib/noContact.ts); fiverr left as it is"
+            exit 0
+          fi
+          git push origin HEAD:refs/heads/fiverr --force

@@ -6,7 +6,7 @@ import { portfolioUrl } from './site.config';
 
 // No-contact mode. NO_CONTACT is the only variable a deployment sets. See README "No-contact mode".
 const NO_CONTACT = process.env.NO_CONTACT === 'true';
-const PORTFOLIO_URL = NO_CONTACT ? portfolioUrl.showcase : portfolioUrl.normal;
+const PORTFOLIO_URL = NO_CONTACT ? portfolioUrl.fiverr : portfolioUrl.normal;
 
 /** Marks every HTML entry noindex in a no-contact build. A no-op otherwise. */
 const noContact = (): Plugin => ({

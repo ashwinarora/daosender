@@ -28,7 +28,7 @@ if (!skipBuild) {
 
 const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-// The normal deployments of my sites. Each has a no-contact deployment on its `showcase.`
+// The normal deployments of my sites. Each has a no-contact deployment on its `fiverr.`
 // subdomain, which is the only form allowed in this build.
 const NORMAL_DOMAINS = [
   'ashwinarora.com',
@@ -53,7 +53,7 @@ const FORBIDDEN = [
   { name: 'open source', pattern: /open[- ]source/gi },
   ...NORMAL_DOMAINS.map((domain) => ({
     name: `normal domain ${domain}`,
-    pattern: new RegExp(`(?<!showcase\\.)(?<![a-z0-9-])${escapeRegExp(domain)}`, 'gi'),
+    pattern: new RegExp(`(?<!fiverr\\.)(?<![a-z0-9-])${escapeRegExp(domain)}`, 'gi'),
   })),
 ];
 
