@@ -1,8 +1,10 @@
 name: Showcase
 
 # The showcase deployment (no-contact mode, see README) builds from the `showcase` branch, which
-# Vercel builds with NO_CONTACT=true. This keeps that branch equal to main, but only once main
-# has no-contact mode, so the showcase domain never serves a build that links to the normal sites.
+# Vercel builds with NO_CONTACT=true. This keeps that branch at main plus one empty commit, but
+# only once main has no-contact mode, so the showcase domain never serves a build that links to the
+# normal sites. Without the empty commit Vercel builds nothing: it has already seen main's commit.
+# The commit keeps the author of main's last one, whom Vercel already accepts.
 
 on:
   push:
@@ -11,15 +13,22 @@ on:
 permissions:
   contents: write
 
+# Two quick pushes to main must not leave the older one on showcase
+concurrency:
+  group: showcase
+  cancel-in-progress: true
+
 jobs:
   sync:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Point showcase at main
+      - name: Point showcase at main, plus an empty commit
         run: |
           if [ ! -f frontend/src/lib/noContact.ts ]; then
             echo "main has no no-contact mode (frontend/src/lib/noContact.ts); showcase left as it is"
             exit 0
           fi
+          git -c user.name="$(git log -1 --format=%an)" -c user.email="$(git log -1 --format=%ae)" \
+            commit --quiet --allow-empty -m "Showcase build of ${GITHUB_SHA}"
           git push origin HEAD:refs/heads/showcase --force
